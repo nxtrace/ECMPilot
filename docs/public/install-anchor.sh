@@ -6,8 +6,8 @@ set -euo pipefail
 umask 077
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 unset CDPATH
-version='1.1.0'
-rsa_sha='11984e40b69906c949610e41f3b5d265aebcb78469ac9cc1eb34b6257dcd498f'
+version='1.2.0'
+rsa_sha='b476abd6e1830afc0e045a57b3beb029f54328bb4ef65dc4c764c85c4a8e00a1'
 repo=https://github.com/nxtrace/ECMPilot/releases/download
 etc=/etc/ecmpilot-anchor
 lib=/usr/local/lib/ecmpilot-anchor
