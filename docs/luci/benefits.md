@@ -4,7 +4,7 @@
 
 Under **Gains → Summary**, choose one WAN, one target and a period spent entirely in Live mode. Check paired samples and target coverage first. Then compare milliseconds saved, percentage reduction and handshake success. Start at 24 hours or select a shorter period if little history exists.
 
-![Synthetic results with 500 matched live handshakes and 1,536 matched retests](../assets/guide/en/benefits.png)
+![Example with 500 matched handshakes, 8.70% mean gain, 8.74% median gain and no anomalies](../assets/guide/en/benefits.png)
 
 ## Start with the denominators
 

@@ -30,6 +30,8 @@ The list covers tracked states for this target. Excluded ports are omitted. A no
 
 The difference is live RTT minus the latest earlier valid retest on that source port in the same exploration cycle. The gap must be under 60 minutes. Without that reference, the difference is unavailable.
 
+In the example, port `61100` recorded a 90.57 ms live handshake after a 90.00 ms retest. The difference is **+0.57 ms**.
+
 - **Observed retransmission** means the monitor saw a repeated SYN. That handshake contributes no RTT.
 - **Possible retransmission** is a timing clue. A valid handshake took over one second, exceeded the retest by 900–1200 ms and took at least four times as long. The measured RTT still counts toward gain. Timing alone cannot establish packet loss.
 
