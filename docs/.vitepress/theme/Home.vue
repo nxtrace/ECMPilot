@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Download, ChevronRight, CircleCheck, CircleMi
 import { contentInfo, repository } from './paths'
 import { anchorRelease, armKits, fullRelease, memoryTiers } from './lab/selfCheck.js'
 import HeroNetwork from './HeroNetwork.vue'
+import InstallPaths from './widgets/InstallPaths.vue'
 import TaskLinks from './widgets/TaskLinks.vue'
 import day from '../../public/data/day.json'
 const { root, zh, text: t } = contentInfo()
@@ -38,7 +39,7 @@ const cases = [
           </dl>
           <div class="actions">
             <a class="primary" :href="root+'guide/fit'">{{ t('Check fit','适用自检') }} <ArrowRight :size="17"/></a>
-            <a class="secondary" :href="root+'start/preflight'">{{ t('Quick start','快速开始') }}</a>
+            <a class="secondary" href="#router-install">{{ t('Install','安装方式') }}</a>
             <a class="subtle-link" :href="root+'download'"><Download :size="16"/> {{ t('Download','下载套件') }}</a>
           </div>
         </div>
@@ -67,6 +68,15 @@ const cases = [
       The comparison with random probes weights {{ count(field.preferred_valid) }} matched handshakes by business volume.
       One target slowed down and weighted jitter rose {{ field.jitter_change_ms.toFixed(2) }} ms.
     </p>
+
+    <section class="wrap router-setup" id="router-install">
+      <div class="heading-row">
+        <h2>{{ t('Install on your router','路由器安装') }}</h2>
+        <a :href="root+'start/preflight'">{{ t('Preflight checks','安装前检查') }} <ArrowRight :size="16"/></a>
+      </div>
+      <InstallPaths :zh="zh" />
+      <a class="subtle-link" :href="root+'guide/anchor-server'">{{ t('Optional Linux server · ECMPilot Anchor', '可选 Linux 服务端 · ECMPilot Anchor') }}<ChevronRight :size="15"/></a>
+    </section>
 
     <section class="wrap band" id="experiment">
       <div class="heading-row">

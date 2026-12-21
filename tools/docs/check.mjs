@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { parse } from 'parse5'
 import { unzipSync } from 'fflate'
 import { anchorAssets } from './anchor.mjs'
+import { routerAssets, routerScript, verifiedInstaller } from './router.mjs'
 import { entries, sourcePath, locales, site } from './catalog.mjs'
 
 const dist = 'docs/.vitepress/dist'
@@ -22,12 +23,25 @@ const help = read('packages/luci-app-ecmp-optimizer/files/www/luci-static/resour
 
 const release = JSON.parse(read('docs/public/releases.json'))
 const anchor = anchorAssets(release)
+const router = routerAssets(release)
+const quick = verifiedInstaller(router)
+if (quick !== !!router?.installer || quick !== files.has(routerScript) ||
+    quick && !verifiedInstaller(router, dist + '/' + routerScript)) fail('Router installer publication mismatch')
 const script = dist + '/install-anchor.sh'
 if (anchor && (!existsSync(script) || sha(readFileSync(script)) !== anchor.installer.sha256)) fail('Anchor installer digest')
 if (!anchor && existsSync(script)) fail('Unexpected Anchor installer')
 if (!preview) for (const lang of locales) {
   const pack = read(dist + '/' + lang + '/ai/cgnat.txt')
   const first = read(dist + '/' + lang + '/ai/install.txt')
+  const guide = read(dist + '/' + lang + '/install.md')
+  if (!first.includes(guide) || !guide.includes('usign -V') || !guide.includes('sh install.sh verify'))
+    fail(lang + ' incomplete router installation instructions')
+  if (quick && (!guide.includes(router.installer.sha256) || !guide.includes(site + '/' + routerScript)))
+    fail(lang + ' missing router verification')
+  const html = read(dist + '/' + lang + '/install.html')
+  if (quick !== html.includes('id="quick-install"')) fail(lang + ' incorrect router installer section')
+  if (!quick && (first.includes(routerScript) || html.includes(routerScript)))
+    fail(lang + ' unpublished router script')
   for (const chapter of ['guide/cgnat', 'guide/anchor-server']) {
     if (![pack, first].every(text => text.includes(site + '/' + lang + '/' + chapter)))
       fail(lang + ' incomplete Anchor reference: ' + chapter)
@@ -149,6 +163,8 @@ for (const [name, bytes] of Object.entries(unzipSync(archive))) {
   if (posix.normalize(name) !== name || name.startsWith('/') || name.startsWith('../')) fail('Unsafe manual member')
   if (name.endsWith('.html') && /<script\b|<(?:img|iframe|source)\b[^>]*src="https?:/i.test(Buffer.from(bytes).toString()))
     fail('Active offline content: '+name)
+  if (/^(en|zh)\/(ai\/install\.txt|install\.md)$/.test(name) && sha(bytes) !== sha(readFileSync(dist + '/' + name)))
+    fail('Offline installation instructions differ: ' + name)
   privacy(name,Buffer.from(bytes))
 }
 for (const name of files) {

@@ -2,9 +2,19 @@ export const tasks = {
   overview: ['Suitability', '适用条件',
     'Check firmware, architecture, WAN ownership and upstream port mappings. Separate installation support from likely gains for new IPv4 TCP connections. List any missing evidence and confirm permission to probe.',
     '核对系统、架构、出口控制权和上游端口映射。分别判断能否安装、能否分配源端口、业务新建 IPv4 TCP 连接是否可能受益。列出待确认项和探测许可。'],
-  install: ['First installation', '首次安装',
-    'Check firmware, architecture and existing packages. Distinguish the complete kit from the LuCI-only update. Separate signature checks, observation, a single new connection, validation and recovery. Call out any unverified step.',
-    '根据系统、架构和已装包版本区分全新安装与单独更新面板。分开说明验签、观察、新建一次连接、验证与恢复。区分未验证步骤。'],
+  install: ['Router installation', '插件安装',
+    `Help me install ECMPilot on my router. Use only the permissions I granted. Never request passwords, keys, raw logs or full configuration.
+1. Start read-only. Check firmware, DISTRIB_ARCH, installed versions, RAM, disk, dependencies, the actual WAN and control of source ports. Ask for missing facts.
+2. Select a matching signed kit, core only or with LuCI. Use a verified router installer only when published. Otherwise verify the manual kit. Never substitute the Linux Anchor installer.
+3. Show the changes, backup and rollback plan. Get missing permission before writes, service changes or probes. Stop on any signature, dependency or compatibility failure.
+4. Check installed versions and LuCI access. Start with one authorized IPv4 TCP target in Observe. Preserve routing and firewall policy.
+5. Only with approval, switch to Live and open a new connection. Report installation, preferred-port allocation and RTT benefit separately. Use matched controls, P95, retries and fallback. Mark missing evidence unknown.`,
+    `请协助安装 ECMPilot 路由器插件。只在已授权范围内操作，不索取密码、密钥、原始日志或完整配置。
+1. 先只读核对固件、DISTRIB_ARCH、已装版本、内存、空间、依赖、实际出口和源端口控制权，缺少信息先问我。
+2. 按版本选择签名套件，区分仅核心和含 LuCI。没有已发布且验过的路由器脚本时走手动验签。不要用 Linux Anchor 脚本代替。
+3. 列出变更、备份和回退方案。写入、服务变更和探测须有相应授权。验签、依赖或兼容检查失败就停止。
+4. 核对已装版本和面板入口。先观察一个获准探测的 IPv4 TCP 目标，保留原选路和防火墙策略。
+5. 获准后再切换优选并新建连接。分别报告安装、端口命中和 RTT 收益，核对同窗对照、P95、重传和回退，缺少证据标记未知。`],
   cgnat: ['CGNAT / Anchor', '锚定部署',
     'Start with a read-only plan. Check the installed ECMPilot version, permitted probes, server access and TCP mapping evidence. Separate OpenWrt from the Linux server. Compare the installer, Docker Compose and a manual binary. Allow only the client’s public egress. Preserve firewall rules. Never ask for keys. Start with one target in observation mode. Explain what two matching echoes prove, what requires service-side evidence, when to stop and how to roll back. Do not deploy or probe without explicit permission.',
     '先给只读方案。核对版本、探测许可、主机权限及 TCP 映射证据，分清 OpenWrt 和 Linux 服务端。比较安装脚本、Docker Compose 和手动部署。限定出口来源，保留原防火墙，不索取密钥。先观察单个目标，区分两处回显、业务复用和延迟收益，列出停止条件及恢复步骤。未经明确授权不部署、不探测。'],

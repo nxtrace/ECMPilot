@@ -1,11 +1,12 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { Check, Copy, Download, FileText } from '@lucide/vue'
+import release from '../../generated/install.json'
 import { site } from '../../../../tools/docs/catalog.mjs'
 import { tasks } from '../../../../tools/docs/tasks.mjs'
 import { copyText } from '../copy.js'
-const props = defineProps({ zh:Boolean })
-const selected = ref('overview')
+const props = defineProps({ zh:Boolean, install:Boolean })
+const selected = ref(props.install ? 'install' : 'overview')
 const done = ref('')
 const href = computed(() => (props.zh ? '/zh/' : '/en/') + 'ai/' + selected.value + '.txt')
 function openTopic() {
@@ -16,6 +17,7 @@ function openTopic() {
   }
 }
 onMounted(() => {
+  if (props.install) return
   openTopic()
   window.addEventListener('hashchange', openTopic)
 })
@@ -25,7 +27,8 @@ async function copy(what) {
   const url = href.value
   try {
     const reference = props.zh ? '先阅读以下资料，无法访问时请向我索取离线文本。' : 'Read the following pack first. Ask me for its offline text if unavailable.'
-    let text = reference + '\n' + site + url + '\n\n' + prompt.value
+    const version = selected.value === 'install' ? 'ECMPilot ' + release.tag + '\n' : ''
+    let text = version + reference + '\n' + site + url + '\n\n' + prompt.value
     if (what === 'pack') {
       const response = await fetch(url, { referrerPolicy: 'no-referrer' })
       if (!response.ok || !response.headers.get('content-type')?.includes('text/plain')) throw Error()
@@ -38,15 +41,19 @@ async function copy(what) {
 }
 </script>
 <template>
-  <section class="pack" :aria-label="zh?'专题资料':'Topic packs'">
-    <div class="choices">
+  <section class="pack" :class="{ single: install }" :aria-label="zh?'专题资料':'Topic packs'">
+    <div v-if="!install" class="choices">
       <button v-for="(pair,key) in tasks" :key="key" :aria-pressed="selected===key" @click="selected=key; done=''">
         {{pair[zh?1:0]}}
       </button>
     </div>
     <div class="prompt">
       <span><FileText :size="15"/>{{ selected }}.txt</span>
-      <p>{{prompt}}</p>
+      <details v-if="selected === 'install'">
+        <summary>{{ zh ? '查看任务' : 'Review the task' }}</summary>
+        <p class="checklist">{{prompt}}</p>
+      </details>
+      <p v-else>{{prompt}}</p>
       <div class="controls">
         <button class="primary" @click="copy('pack')"><Copy :size="16"/>{{zh?'复制整包':'Copy pack'}}</button>
         <button class="secondary" @click="copy('task')">{{ zh?'复制任务':'Copy task' }}</button>
@@ -61,6 +68,9 @@ async function copy(what) {
 </template>
 <style scoped>
 .pack{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;grid-template-columns:minmax(140px,30%) 1fr;gap:14px}
+.pack.single{display:block;padding:0;background:transparent;border:0}
+.prompt summary{font-weight:580;font-size:15px;color:var(--ink)}
+.prompt .checklist{margin-top:12px;white-space:pre-line;font-size:15px;line-height:1.65}
 .choices{display:grid;gap:3px}
 .choices button{border-radius:8px;font-size:14px;padding:9px 13px;text-align:left;line-height:1.5;color:var(--muted)}
 .choices button[aria-pressed=true],.choices button:hover{color:var(--blue);background:var(--surface)}

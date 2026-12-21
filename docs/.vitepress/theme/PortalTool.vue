@@ -2,6 +2,7 @@
 import { defineAsyncComponent, computed, ref, onMounted, onUnmounted } from 'vue'
 const props = defineProps({ kind: String, zh: Boolean, compact: Boolean, defer: Boolean })
 const options = computed(() => {
+  if (props.kind === 'agent') return { install:true }
   if (props.kind === 'server') return { anchor: true }
   if (props.kind === 'panel') return { panel: true }
   return props.compact ? { compact: true } : {}
@@ -13,7 +14,7 @@ const toolFiles = import.meta.glob(['./lab/*.vue','./research/Results.vue','./he
 const tools = Object.fromEntries(Object.entries(toolFiles).map(([name, load]) => [name.split('/').pop().replace('.vue',''), defineAsyncComponent(load)]))
 const component = computed(() => tools[{
   path:'PathLab', fit:'SelfCheck', anchor:'AnchorLab', research:'Results', help:'HelpDemo', compatibility:'Compatibility',
-  downloads:'Downloads', server:'Downloads', panel:'Downloads', ai:'AiPacks', tasks:'TaskLinks', calculators:'Calculators'
+  paths:'InstallPaths', agent:'AiPacks', downloads:'Downloads', server:'Downloads', panel:'Downloads', ai:'AiPacks', tasks:'TaskLinks', calculators:'Calculators'
 }[props.kind]])
 onMounted(() => {
   if (visible.value) return

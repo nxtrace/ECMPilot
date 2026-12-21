@@ -6,9 +6,11 @@ The router must control the source port of new IPv4 TCP connections. Verify the 
 
 [Check fit](guide/fit.md) · [Pre-installation checklist](start/preflight.md) · [Tested versions](compatibility.md)
 
-## New installation
+## Router installation
 
-The full kit contains the core and both LuCI views. Use it for a core-only installation too. [Installation guide](install.md)
+<!-- install-paths -->[One-click install](install.md#quick-install) · [AI agent](install.md#ai-install) · [Manual / offline](install.md#manual-install)
+
+The full kit contains the core and both LuCI views. Use it for a core-only installation too. [Installation guide](install.md) · [Upgrade or roll back](start/upgrade.md)
 
 <!-- interactive -->
 

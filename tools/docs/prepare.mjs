@@ -4,9 +4,12 @@ import { entries, groups, locales, repository, route, site, sourcePath } from '.
 
 import { schemas } from './schema.mjs'
 import { anchorAssets, anchorMarkdown } from './anchor.mjs'
+import { routerAssets, routerMarkdown, verifiedInstaller, routerScript } from './router.mjs'
 
 const release = JSON.parse(readFileSync('docs/public/releases.json', 'utf8'))
 const anchor = anchorAssets(release)
+const router = routerAssets(release)
+const quick = verifiedInstaller(router)
 const published = release.tag.slice(1)
 
 const generated = 'docs/.vitepress/generated'
@@ -29,7 +32,8 @@ const catalog = groups.map(([key, en, zh, rows]) => ({ key, en, zh, rows: rows.f
 write(generated + '/navigation.json', JSON.stringify(catalog))
 const { icons } = JSON.parse(readFileSync('node_modules/@iconify-json/simple-icons/icons.json', 'utf8'))
 write(generated + '/github.json', JSON.stringify(icons.github.body))
-cpSync('docs/public', staging, { recursive: true })
+write(generated + '/install.json', JSON.stringify({ tag: release.tag, quick }))
+cpSync('docs/public', staging, { recursive: true, filter: path => quick || posix.basename(path) !== routerScript })
 schemas(staging + '/schemas')
 cpSync('docs/assets', staging + '/media', { recursive: true, filter: p => !p.endsWith('.DS_Store') })
 cpSync('examples', staging + '/examples', { recursive: true, filter: p => !p.endsWith('.DS_Store') })
@@ -89,6 +93,10 @@ for (const locale of locales) {
     }
     if (slug === 'reference/versions' && !anchor)
       src = src.split('\n').filter(line => !line.includes('1.1.0-r1')).join('\n')
+    if (slug === 'install') src = routerMarkdown(src, router, quick, zh)
+    if (!quick && ['index', 'install', 'download'].includes(slug)) {
+      src = src.replace(/\[(?:一键安装|One-click install)\]\((?:install\.md)?#quick-install\) · /, '')
+    }
     const heading = src.match(/^# (.+)$/m)?.[1] || (zh ? zhTitle : enTitle)
     const first = src.split('\n').find(s => s.length > 25 && !/^[\s[!#|<`>*-]/.test(s)) || heading
     const frontmatter = {
@@ -105,6 +113,11 @@ for (const locale of locales) {
       const entry = '\n\n<PortalTool kind="' + widget + '" :zh="' + zh + '" />\n\n'
       body = body.includes('<!-- interactive -->') ? body.replace('<!-- interactive -->', entry) : body.replace(/\n## /, entry + '## ')
       if (!body.includes('<PortalTool ')) body += entry
+    }
+    if (slug === 'install' || slug === 'download') {
+      body = body.replace(/<!-- install-paths -->[^\n]*/, '<PortalTool kind="paths" :zh="' + zh + '" />')
+        .replace(/<!-- router-offline -->[^\n]*/, '')
+        .replace('<!-- install-agent -->', '<PortalTool kind="agent" :zh="' + zh + '" />')
     }
     if (slug === 'download') {
       body = body.replace('<!-- panel -->', '<PortalTool kind="panel" :zh="' + zh + '" />')

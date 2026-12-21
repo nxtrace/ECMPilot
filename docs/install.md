@@ -8,7 +8,45 @@ Check the [memory tiers](compatibility.md#memory-tiers). Start with one target a
 
 Behind upstream NAT, [check TCP mappings](guide/cgnat.md#tcp-check) first. A stable mapping needs only the router kit. For frequent changes, assess a [separate Linux anchor](guide/anchor-server.md). Kits through v1.0.1 lack anchoring.
 
-## Install dependencies
+<!-- install-paths -->[One-click install](install.md#quick-install) · [AI agent](install.md#ai-install) · [Manual / offline](install.md#manual-install)
+
+<!-- router-online -->
+
+<a id="quick-install"></a>
+
+## One-click install
+
+Use a root shell on the **router**. Keep a separate management session and a configuration backup. Confirm the publisher and [release key fingerprint](download.md) through an independent trusted channel.
+
+This command downloads into a private directory under `/tmp`, checks the published digests, verifies the usign signature and checks the script against the signed manifest. Only then does it open the menu. Select **Preflight** first. Review any missing dependencies before installing.
+
+<!-- router-script -->[Get the verified command for this release](https://ecmpilot.nxtrace.org/en/install)
+
+The command prints the working directory. In that directory, `preflight` and `status` are local, read-only checks. `verify` downloads and checks the kit without installing packages.
+
+<!-- router-checks -->
+
+`install` installs the core and LuCI. `core` installs only the core. `upgrade` retains the installed scope. `uninstall` stops the service and removes the plugin rules, retaining settings and history. Non-interactive changes require `--yes`. Review the [rollback procedure](start/upgrade.md) first. With `--assets DIR`, supply the same four files as for offline installation. Keep the script and files on the same release.
+
+The checks report missing dependencies without changing package feeds. For agents, `--json` implies non-interactive mode. Exit 0 means the requested step succeeded. Exit 5 flags a download or verification failure. Exit 8 requires manual recovery. Preserve the recovery files and verify the previous signed packages before rollback.
+
+<!-- /router-online -->
+
+<a id="ai-install"></a>
+
+## AI-assisted installation
+
+Copy the task to an agent with the access you intend to grant. For an offline assistant attach [install.txt](https://ecmpilot.nxtrace.org/en/ai/install.txt). Start with read-only checks. The task grants no permission to connect, change settings or probe a service.
+
+<!-- install-agent -->
+
+<a id="manual-install"></a>
+
+## Manual or offline installation
+
+Run these commands on the router as root. Complete the dependency checks before installing either online or offline.
+
+### Install dependencies
 
 Keep an independent management connection and back up any existing `/etc/config/ecmp_optimizer`. On stock images, use the signed feeds for your firmware to install missing packages. The dashboard also requires LuCI.
 
@@ -19,7 +57,13 @@ Keep an independent management connection and back up any existing `/etc/config/
 
 On custom builds, also check fw4, nftables NAT, Conntrack and matching kernel modules. Stop if a dependency or signature check fails. [Troubleshoot installation](troubleshooting/install.md)
 
-## Verify and install the kit
+### Download and verify on the router
+
+Check the signing key against a trusted source first. You need `uclient-fetch` or `wget`, `sha256sum` and `usign`. This command uses the actual `DISTRIB_ARCH` and the published checksums for the selected release. It only downloads and verifies files. Enter the directory printed at the end, then continue with **Verify and install the kit**. Keep TLS checks enabled. Use the offline path when the router cannot reach the release.
+
+<!-- router-download -->[Copy the download command](https://ecmpilot.nxtrace.org/en/install#manual-install)
+
+### Transfer files offline
 
 Download `ECMPilot-v1.1.0-<arch>.tar.gz`, `ecmpilot.pub`, `SHA256SUMS` and `SHA256SUMS.sig` from the same [v1.1.0 release](download.md). Copy these four files to a new directory under `/tmp`. Authenticate the release page and compare the SHA-256 of `ecmpilot.pub` with the fingerprint in its release notes. A key downloaded alongside the archive does not independently establish who published it.
 
@@ -27,12 +71,15 @@ Download `ECMPilot-v1.1.0-<arch>.tar.gz`, `ecmpilot.pub`, `SHA256SUMS` and `SHA2
 sha256sum ecmpilot.pub
 ```
 
-Continue after the fingerprint matches. Run in that directory.
+### Verify and install the kit
+
+In the directory containing the four files, check the public key fingerprint and verify the selected kit again before making changes. The final command installs packages.
 
 ```sh
 (
   set -e
-  . /etc/openwrt_release
+  DISTRIB_ARCH=$(awk -F"['\"]" '$1=="DISTRIB_ARCH=" {print $2; exit}' /etc/openwrt_release)
+  case "$DISTRIB_ARCH" in ""|*[!a-zA-Z0-9_-]*) exit 1 ;; esac
   kit="ECMPilot-v1.1.0-${DISTRIB_ARCH}.tar.gz"
   usign -V -p ecmpilot.pub -m SHA256SUMS -x SHA256SUMS.sig
   awk -v name="$kit" '$2 == name { print }' SHA256SUMS > kit.sha256
@@ -47,11 +94,31 @@ Continue after the fingerprint matches. Run in that directory.
 
 Use `sh install.sh core` in place of the last command for a standalone service. The installer checks the signed inner manifest, architecture and package format. APK trust is scoped to the command. The system keyring is unchanged. Installing the LuCI package reloads rpcd. Reopen LuCI if your session expires.
 
-## Graphical installation
+### Graphical installation
 
 On **24.10**, substitute the exact architecture for `<arch>` and verify and unpack the kit on a trusted computer. In **System → Software → Upload Package**, install `ecmp-optimizer_1.1.0-r1_<arch>.ipk` first, then `luci-app-ecmp-optimizer_1.1.0-r1_<arch>.ipk`. Confirm dependencies at each step. Sign in again and open **Services → ECMPilot**.
 
 On **25.12**, use the signed kit above, then continue in LuCI. The default trust store may reject the project APK key. Keep signature verification enabled.
+
+## Confirm the installation
+
+Check the local package records. Expect `ecmp-optimizer` and, for the full kit, `luci-app-ecmp-optimizer` at the same package version. The LuCI menu is **Services → ECMPilot**. With a fresh install the service is disabled, so a missing runtime status alone does not indicate failure.
+
+```sh
+if [ -f /lib/apk/db/installed ]; then
+  awk '/^P:/{p=substr($0,3)} /^V:/&&(p=="ecmp-optimizer"||p=="luci-app-ecmp-optimizer"){print p,substr($0,3)}' /lib/apk/db/installed
+else
+  opkg list-installed | awk '$1=="ecmp-optimizer"||$1=="luci-app-ecmp-optimizer"{print $1,$3}'
+fi
+```
+
+| Question | Evidence |
+| --- | --- |
+| Installed? | Expected packages and versions, plus LuCI access when installed. |
+| Hit a preferred port? | After enabling live selection, a new independent TCP connection increases `issued` for that target. Check `fallback_empty` and `fallback_inactive` over the same interval. |
+| Faster handshakes? | Compare valid service RTTs with random probes for the same target, WAN and time window. Include P95, retries and fallback. Without matched samples the benefit is unknown. |
+
+To stop preferred allocations, switch the target back to Observe. Disable it to remove its port isolation. For full recovery see [rollback](start/upgrade.md) or [removal](start/uninstall.md).
 
 ## First target
 

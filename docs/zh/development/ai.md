@@ -2,6 +2,10 @@
 
 选择任务即可复制提示词，或下载包含对应章节的纯文本。每个资料包注明版本、源码提交、时间和操作边界。复制和下载在浏览器内完成，网站不调用模型。
 
+<a id="install"></a>
+
+**安装路由器插件**可[复制安装任务](../install.md#ai-install)或附上 [install.txt](https://ecmpilot.nxtrace.org/zh/ai/install.txt)。提供固件版本、软件包架构和授权范围，区分路由器与可选的 Linux 服务端。
+
 <a id="cgnat"></a>
 
 复制「锚定部署」任务给助手，或在离线环境直接附上 [cgnat.txt](https://ecmpilot.nxtrace.org/zh/ai/cgnat.txt)。提供路由器版本、服务器架构和脱敏后的映射结果，先要求只读方案。
