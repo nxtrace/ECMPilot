@@ -182,7 +182,7 @@ function review() {
   const before = routeKey.value
   const target = active.value ? { ...active.value, mode: 'live' } : checked.value
   const valid = () => before === routeKey.value && clean.value && !s.failure && confirmed.value
-  reviewSetup(target, valid, published => {
+  reviewSetup(target, route.value.address, valid, published => {
     checked.value = null
     warning.value = ''
     awaiting = published

@@ -622,7 +622,8 @@ async function invoke(method, data) {
   } catch (error) {
     if (!isActive()) return
     applying = false
-    if (['conflict', 'pending', 'incompatible', 'rolled_back', 'rollback_failed'].includes(error.code)) {
+    if (['conflict', 'pending', 'wan_changed', 'incompatible', 'rolled_back', 'rollback_failed'].includes(error.code)) {
+      if (error.code === 'wan_changed') error.message = tr('出口已变化，请重新检查', 'WAN changed. Check again.')
       if (error.code === 'conflict') s.conflict = true
       await tick(true)
     }
@@ -643,7 +644,7 @@ export async function review() {
 
 // Keep setup outside the editable draft. Cancel, skip and a failed preview
 // must never leave an enabled service behind the regular Save & Apply button.
-export function reviewSetup(target, current, applied) {
+export function reviewSetup(target, address, current, applied) {
   if (!guard() || !current() || changes.value.length || s.editor || s.inputDirty) return
   const { main, targets } = s.snapshot.config
   const prior = targets[0]
@@ -652,7 +653,7 @@ export function reviewSetup(target, current, applied) {
   } else if (target.mode !== 'live' || targets.length !== 1 || !main.enabled ||
       prior.mode !== 'observe' || !prior.enabled || !same({ ...prior, mode: 'live' }, target)) return
   const config = { main: { ...main, enabled: true }, targets: [target] }
-  return openPreview(config, { mode: target.mode, current, applied })
+  return openPreview(config, { mode: target.mode, address, current, applied })
 }
 
 // Preview assigns the first target's UCI name. No other normalization is
@@ -670,7 +671,7 @@ export function matchesSetup(input, output) {
 async function openPreview(config, setup) {
   const revision = baseRevision
   const input = clone(draftConfig.value)
-  const result = await invoke('preview', { revision, config })
+  const result = await invoke('preview', { revision, config, setup_ipv4: setup?.address })
   if (!result || !guard() || revision !== baseRevision) return
   if (!result.token || !validConfig(result.config) || !Array.isArray(result.changes))
     return say(tr('预览结果不完整', 'Incomplete preview'))
@@ -694,6 +695,7 @@ export async function confirmApply() {
   }
   const result = await invoke('apply', {
     revision: item.revision, config: item.config, token: item.token, confirm: true,
+    setup_ipv4: item.setup?.address,
   })
   if (result) {
     dismiss()
