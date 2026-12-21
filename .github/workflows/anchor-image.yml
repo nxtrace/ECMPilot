@@ -9,7 +9,7 @@ on:
         default: verify
         options: [verify, publish]
       release_run_id:
-        description: Successful Build and verify run for the v1.1.0 tag
+        description: Successful Build and verify run for the v1.2.0 tag
         type: string
         required: true
       rsa_sha256:
@@ -19,7 +19,7 @@ on:
 
 permissions: {}
 concurrency:
-  group: anchor-image-v1.1.0
+  group: anchor-image-v1.2.0
   cancel-in-progress: false
 env:
   IMAGE: ghcr.io/nxtrace/ecmpilot-anchor
@@ -28,7 +28,7 @@ env:
 
 jobs:
   publish:
-    if: github.repository == 'nxtrace/ECMPilot' && github.ref == 'refs/tags/v1.1.0' && inputs.mode == 'publish'
+    if: github.repository == 'nxtrace/ECMPilot' && github.ref == 'refs/tags/v1.2.0' && inputs.mode == 'publish'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -57,7 +57,7 @@ jobs:
   verify:
     needs: publish
     if: >-
-      !cancelled() && github.repository == 'nxtrace/ECMPilot' && github.ref == 'refs/tags/v1.1.0' &&
+      !cancelled() && github.repository == 'nxtrace/ECMPilot' && github.ref == 'refs/tags/v1.2.0' &&
       (inputs.mode == 'verify' || needs.publish.result == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 10

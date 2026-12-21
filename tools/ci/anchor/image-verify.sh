@@ -28,6 +28,6 @@ for arch in amd64 arm64; do
   cmp "$RUNNER_TEMP/pulled-$arch" "$RUNNER_TEMP/anchor-$arch/ecmpilot-anchor"
   sha256sum "$RUNNER_TEMP/pulled-$arch"
   if [[ "$arch" == amd64 ]]; then
-    test "$(docker run --rm --network none --cap-drop ALL --read-only --security-opt no-new-privileges:true "$target" -version)" = 'ECMPilot Anchor 1.1.0'
+    test "$(docker run --rm --network none --cap-drop ALL --read-only --security-opt no-new-privileges:true "$target" -version)" = 'ECMPilot Anchor 1.2.0'
   fi
 done
