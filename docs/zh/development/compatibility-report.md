@@ -1,6 +1,6 @@
 # 兼容性技术报告
 
-[系统要求](../compatibility.md) · [安装前检查](../start/preflight.md) · [v1.1.0 路由器与服务端验证](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [v1.0.1 发布与验证任务](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
+[系统要求](../compatibility.md) · [安装前检查](../start/preflight.md) · [v1.1.0 路由器与服务端验证](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 复测](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 发布与验证任务](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
 ## v1.0.1 · x86_64 升级
 

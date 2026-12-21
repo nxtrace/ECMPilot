@@ -1,6 +1,6 @@
 # Compatibility test report
 
-[System requirements](../compatibility.md) · [Pre-installation checklist](../start/preflight.md) · [v1.1.0 router and server checks](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [v1.0.1 builds and verification jobs](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
+[System requirements](../compatibility.md) · [Pre-installation checklist](../start/preflight.md) · [v1.1.0 router and server checks](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 retry](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 builds and verification jobs](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
 ## v1.0.1 · x86_64 upgrades
 
