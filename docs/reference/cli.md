@@ -29,7 +29,23 @@ Use `/etc/init.d/ecmp-optimizer` with one action. No additional flags are needed
 | `restart` | Rebuild the pool. New arrivals can use ordinary ports during warm-up. |
 | `withdraw` | Remove the plugin table only after shutdown. See [removal](../start/uninstall.md). |
 
-The service launches `/usr/sbin/ecmp-optimizer` without arguments. Its only positional forms are `withdraw`, `legacy-target` (legacy target history stream) and `panel` (internal JSON over standard input). The latter takes `kind` with `target`, `wan`, `from`, `to`, `port` and `action` as applicable. Kinds include `version`, `resource`, `target`, `daily`, `event`, `ports`, `timeline` and `command`. Use LuCI for state changes to retain preview and permission checks.
+The service launches `/usr/sbin/ecmp-optimizer` without arguments. In v1.0.1 the only positional forms are `withdraw`, `legacy-target` (legacy target history stream) and `panel` (internal JSON over standard input). The latter takes `kind` with `target`, `wan`, `from`, `to`, `port` and `action` as applicable. Kinds include `version`, `resource`, `target`, `daily`, `event`, `ports`, `timeline` and `command`. Use LuCI for state changes to retain preview and permission checks.
+
+<a id="pool-handoff"></a>
+
+## Pool handoff during upgrades (development only)
+
+**Absent from v1.0.1.** Both cores must support the same handoff format. The first upgrade from an older core, ordinary stops and restarts all start cold. The installer does not request a handoff.
+
+[Verify the signed release and packages](../start/upgrade.md#full-upgrade) first. Set `NEXT_BINARY_SHA256` to the 64 lowercase hexadecimal digits of the **new core executable’s** SHA-256. Run the current core’s command before replacement.
+
+```sh
+/usr/sbin/ecmp-optimizer prepare-upgrade "$NEXT_BINARY_SHA256"
+```
+
+The running core must receive `SIGTERM` within 15 seconds. Keep the plugin table in place. The new core has 45 seconds from the freeze to accept the one-use snapshot on the same boot.
+
+Only unanchored `live` targets can reuse eligible ports. The egress, endpoint, policy and kernel state must still match. Anchored targets always warm up again. Check `restored` for the initial count and `available` for current stock. New connections may use ordinary ports during warm-up.
 
 ## LuCI read methods
 

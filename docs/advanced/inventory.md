@@ -18,6 +18,8 @@ The [full-day run](../results.md) included two core upgrades. Revision r2 introd
 
 Public release v1.0.1 can prioritize startup using the day's new connections to the same target on the same uplink and address. A process restart rebuilds stock from the configured floor. Historical entries cannot be issued directly. Until a target activates, new connections use ordinary ports and existing mappings stay in place. A later shortage cannot reactivate the higher startup rate.
 
+The development branch supports [pool handoff for planned upgrades](../reference/cli.md#pool-handoff). The first upgrade from v1.0.1 still requires warm-up. The field day did not include a handoff.
+
 Routine work is capped at four starts per second and four in flight. When entries are about to expire and spares are scarce, the scheduler can [retest earlier](../development/algorithm.md). Quality, cooldown and occupancy checks still apply.
 
 ## Scale up and down

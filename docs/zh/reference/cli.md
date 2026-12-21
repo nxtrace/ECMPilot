@@ -29,7 +29,23 @@ ubus call luci.ecmp_optimizer snapshot
 | `restart` | 重建库存。预热时新连接可能使用普通端口。 |
 | `withdraw` | 仅在停服后撤销专表，见[卸载](../start/uninstall.md)。 |
 
-服务以无参数方式启动 `/usr/sbin/ecmp-optimizer`。位置参数仅支持 `withdraw`、`legacy-target`（兼容旧目标历史流）和 `panel`（标准输入中的内部 JSON）。后者按需接收 `kind`、`target`、`wan`、`from`、`to`、`port`、`action`。类型包括 `version`、`resource`、`target`、`daily`、`event`、`ports`、`timeline`、`command`。变更通过 LuCI 操作以保留预览和权限检查。
+服务以无参数方式启动 `/usr/sbin/ecmp-optimizer`。v1.0.1 的位置参数仅支持 `withdraw`、`legacy-target`（兼容旧目标历史流）和 `panel`（标准输入中的内部 JSON）。后者按需接收 `kind`、`target`、`wan`、`from`、`to`、`port`、`action`。类型包括 `version`、`resource`、`target`、`daily`、`event`、`ports`、`timeline`、`command`。变更通过 LuCI 操作以保留预览和权限检查。
+
+<a id="pool-handoff"></a>
+
+## 升级时交接库存（开发版）
+
+**v1.0.1 未包含此功能。** 新旧核心须支持同一交接格式。从不支持交接的旧版首次升级、普通停启和重启都要重新预热。安装器不会自动请求交接。
+
+先[验证发布签名和软件包](../start/upgrade.md#full-upgrade)。将 `NEXT_BINARY_SHA256` 设为**新核心可执行文件**的 SHA-256 摘要，用 64 位小写十六进制表示。替换前用当前核心执行以下命令。
+
+```sh
+/usr/sbin/ecmp-optimizer prepare-upgrade "$NEXT_BINARY_SHA256"
+```
+
+运行中的核心须在 15 秒内收到 `SIGTERM`。保留插件专表，不重启设备。自库存冻结起，新核心须在 45 秒内接收一次性快照。
+
+仅未开启锚定的 `live` 目标可复用合格端口，出口、端点、策略及内核状态均须匹配。锚定目标始终重新预热。`restored` 为启动时恢复的端口数，`available` 为当前可用量。预热期间新连接可走普通端口。
 
 ## 面板读取接口
 
