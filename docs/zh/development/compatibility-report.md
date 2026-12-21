@@ -2,6 +2,14 @@
 
 [系统要求](../compatibility.md) · [安装前检查](../start/preflight.md) · [v1.1.0 路由器与服务端验证](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 复测](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 发布与验证任务](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.2.0 · 安装与升级
+
+[路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/50874449596)覆盖 OpenWrt 24.10.8、25.12.7 和 ImmortalWrt 24.10.7、25.12.2。四套 x86_64 虚拟机升级和回退均保留配置。升级后的双目标突发测试共建立 288 条 TCP 连接，112 条获得优选端口，176 条在库存用尽后使用普通端口。
+
+OpenWrt 25.12.7 的 256、384、512、1024 MiB 四档内存压力测试中，保护暂停期间均未发起新探测，解除压力后分两阶段恢复。服务 CPU 采样峰值为单核的 0.732%，服务 RSS 采样峰值为 13.16 MiB。数据来自 KVM 模拟业务，不代表实机转发时延。
+
+16 组 ARM64 虚拟机完成 1,536 次初始探测，均分配了优选端口，冲突为 0。ImmortalWrt 24.10.7 的 `aarch64_generic` 虚拟机首轮触发 CPU 保护。[单项复测](https://github.com/nxtrace/ECMPilot/actions/runs/50878533099)沿用原来的实时模拟时钟和保护阈值，结果通过。同批签名 IPK 在本机单核硬件加速虚拟机上也通过。结果只覆盖模拟环境的功能。
+
 ## v1.0.1 · x86_64 升级
 
 四台 GitHub Actions 上的 KVM 虚拟机各分配 1024 MiB 内存，使用两个模拟 TCP 目标。24.10 从原始双包 `1.0.0-r1` 升级，25.12 从该核心及 `1.0.0-r2` 面板升级。升级后均为 `1.0.1-r1`，原配置和系统信任库保持不变。

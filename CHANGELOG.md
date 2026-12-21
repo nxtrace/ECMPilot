@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.0](docs/releases/v1.2.0.md)
+
+- Add a [signed router installer](docs/install.md) for preflight, verification, full or core-only installation, upgrades and removal. Keep new installations disabled.
+- Offer one-click, AI-assisted and offline installation in both languages. Verify installer files against the signed release before offering commands.
+- Add [first setup in LuCI](docs/start/first-target.md#guided-setup). Confirm observation and live selection separately, recheck the WAN on apply and compare probe results with fresh traffic.
+
+- 新增[路由器安装脚本](docs/zh/install.md)，支持预检、验签、整套或仅核心安装、升级与卸载。新装默认关闭。
+- 中英文官网和 AI 资料同步提供一键、辅助与离线安装入口。核对已签名的发行文件后再提供命令。
+- 新增 [LuCI 配置向导](docs/zh/start/first-target.md#guided-setup)，分开确认观察和优选。提交时复核出口，分别显示探测与业务收益。
+
 ## [1.1.0](docs/releases/v1.1.0.md)
 
 - Add experimental [TCP anchoring](docs/guide/cgnat.md), disabled by default. LuCI shows anchor health, shared limits and explicit TCP mapping checks for each target.

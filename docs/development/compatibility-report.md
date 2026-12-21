@@ -2,6 +2,14 @@
 
 [System requirements](../compatibility.md) · [Pre-installation checklist](../start/preflight.md) · [v1.1.0 router and server checks](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 retry](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 builds and verification jobs](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.2.0 · Installation and upgrades
+
+[Router checks](https://github.com/nxtrace/ECMPilot/actions/runs/50874449596) covered OpenWrt 24.10.8 and 25.12.7 and ImmortalWrt 24.10.7 and 25.12.2. All four x86_64 guests retained settings through upgrades and rollbacks. After upgrade, 288 TCP connections succeeded in bursts across two targets per guest. Of these, 112 received preferred ports and 176 used ordinary ports after the pools emptied.
+
+Under memory pressure on OpenWrt 25.12.7 at 256, 384, 512 and 1024 MiB, no probes started during the protective pause. Each guest resumed probing in two stages. Peak sampled service CPU was 0.732% of one core and peak sampled service RSS was 13.16 MiB. The KVM workload used synthetic traffic and did not measure hardware forwarding latency.
+
+Across 16 ARM64 guests, 1,536 initial probes connected. Every guest received a preferred port and no conflicts were recorded. CPU protection paused the first ImmortalWrt 24.10.7 `aarch64_generic` run. The [targeted retry](https://github.com/nxtrace/ECMPilot/actions/runs/50878533099) passed with the same real-time clock and protection thresholds. The original signed IPKs also passed on a local, single-vCPU hardware-accelerated guest. These are virtual machine functional checks.
+
 ## v1.0.1 · x86_64 upgrades
 
 Four GitHub Actions guests ran under KVM with 1024 MiB of RAM and two synthetic TCP targets. The 24.10 guests upgraded the original `1.0.0-r1` pair. The 25.12 guests started with that core and the `1.0.0-r2` dashboard. Both packages ended at `1.0.1-r1`. Settings and system trust stores stayed intact.
