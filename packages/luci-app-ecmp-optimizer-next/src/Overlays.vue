@@ -9,7 +9,7 @@ import {
 import {
   activeAction, addressSelection, canCommand, changeDetail, changes, chooseAddress, confirmApply,
   defaultLine, discardDraft, dismiss, dnsLocked, dnsRecord, dnsStatus, execute, importDraft, importRows,
-  leaveEditor, lineOptions, openAddress, previewChanges, problem, resolveAddress, resolving, restoreVersion,
+  leaveEditor, lineOptions, openAddress, previewChanges, problem, resolveAddress, resolving, restoreVersion, setupPreview,
 } from './config'
 import { download, exportRows } from './export'
 import Trend from './Trend.vue'
@@ -73,6 +73,7 @@ const addresses = computed(() => {
   })
 })
 const differences = computed(() => s.modal === tr('变更预览', 'Review changes') ? previewChanges.value : changes.value)
+const setupChanged = computed(() => setupPreview.value && !setupPreview.value.current())
 const risky = computed(() => differences.value.some((x) => x.field === 'delete' || x.field === 'enabled' && !x.after))
 const stopping = computed(() => differences.value.some((x) => x.target === 'main' && x.field === 'enabled' && !x.after))
 const costs = computed(() => kind.value === tr('探测开销', 'Probe cost'))
@@ -289,6 +290,13 @@ function close() {
       </template>
 
       <template v-if="s.modal === tr('变更预览', 'Review changes') || s.modal === tr('草稿详情', 'Draft')">
+        <n-alert v-if="setupChanged" type="warning">{{ tr('配置或出口变化，请重新检查', 'Configuration or WAN changed. Check again.') }}</n-alert>
+        <n-alert v-else-if="setupPreview?.mode === 'observe'" type="warning">
+          {{ tr('观察会主动探测，并改变匹配新连接的源 NAT。', 'Observation sends active probes and changes source NAT for matching new connections.') }}
+        </n-alert>
+        <n-alert v-else-if="setupPreview?.mode === 'live'" type="info">
+          {{ tr('优选只影响匹配的新连接。', 'Selection applies only to matching new connections.') }}
+        </n-alert>
         <n-alert v-if="s.conflict" type="warning">{{ tr('配置已更新，草稿待核对', 'Configuration changed. Review the draft.') }}</n-alert>
         <n-alert v-if="stopping" type="warning">{{ tr('停止服务仍保留回退规则，停用目标后恢复原 NAT。', 'Stopping preserves fallback rules. Disable the target to restore normal NAT.') }}</n-alert>
         <n-empty v-if="!differences.length" :description="tr('没有新更改', 'No changes')" />
@@ -303,9 +311,10 @@ function close() {
           <div class="row">
             <n-button :disabled="s.busy" @click="dismiss">{{ s.modal === tr('变更预览', 'Review changes') ? tr('取消', 'Cancel') : tr('关闭', 'Close') }}</n-button>
             <n-button
-              v-if="s.modal === tr('变更预览', 'Review changes')" :disabled="locked || !differences.length"
+              v-if="s.modal === tr('变更预览', 'Review changes')" :disabled="locked || !differences.length || setupChanged"
               :loading="s.busy" :type="risky ? 'error' : 'primary'" @click="confirmApply"
-            >{{ tr('确认应用', 'Apply') }}</n-button>
+            >{{ setupPreview?.mode === 'observe' ? tr('开始观察', 'Start observation') :
+              setupPreview?.mode === 'live' ? tr('确认优选', 'Enable selection') : tr('确认应用', 'Apply') }}</n-button>
           </div>
         </div>
       </template>

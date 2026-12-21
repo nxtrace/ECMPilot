@@ -4,17 +4,22 @@ import { s, states, clone, can, isActive, lineName, wanKey, request, tick, say, 
 
 const draftKey = 'ecmp-optimizer.draft.v1'
 const controls = /[\u0000-\u001f\u007f-\u009f]/
-const domainOf = (value) => value.trim().toLowerCase().replace(/\.$/, '')
+export const domainOf = (value) => value.trim().toLowerCase().replace(/\.$/, '')
 const validText = (value, limit) => !controls.test(value) && Array.from(value).length <= limit
 
-// The backend accepts public IPv4 only, including for an explicitly pinned address.
-export function goodIP(address) {
+// Upstream NAT is allowed on the WAN. The remote service must be public.
+export function wanIP(address) {
   if (typeof address !== 'string') return false
   const parts = address.split('.')
   if (parts.length !== 4 || !parts.every((p) => /^(0|[1-9]\d{0,2})$/.test(p) && +p <= 255)) return false
-  const [a, b, c] = parts.map(Number)
-  if (!a || a >= 224 || a === 10 || a === 127) return false
-  if ((a === 100 && b >= 64 && b <= 127) || (a === 169 && b === 254)) return false
+  const [a, b] = parts.map(Number)
+  return a > 0 && a < 224 && a !== 127 && !(a === 169 && b === 254)
+}
+
+export function goodIP(address) {
+  if (!wanIP(address)) return false
+  const [a, b, c] = address.split('.').map(Number)
+  if (a === 10 || (a === 100 && b >= 64 && b <= 127)) return false
   if (a === 172 && b >= 16 && b <= 31) return false
   if (a === 192 && (b === 168 || (b === 0 && [0, 2].includes(c)) || (b === 88 && c === 99))) return false
   if (a === 198 && (b === 18 || b === 19 || (b === 51 && c === 100))) return false
@@ -122,6 +127,7 @@ const preview = ref(null)
 const action = ref(null)
 export const activeAction = computed(() => action.value)
 export const previewChanges = computed(() => preview.value?.changes || [])
+export const setupPreview = computed(() => preview.value?.setup)
 export const editorErrors = ref({})
 export const resolving = ref(false)
 export const dnsLocked = computed(() => resolving.value || !can('dns'))
@@ -191,6 +197,15 @@ function blank(wan) {
   }
 }
 
+export function observationTarget(wan, address, port, domain) {
+  const target = {
+    ...blank(lineName(wan)), address, domain, port, mode: 'observe',
+    label: domain && domain.length <= 64 ? domain : address, dns: domain ? 'notify' : 'fixed',
+  }
+  const errors = validateTarget(target, draftConfig.value.targets)
+  return { target, error: Object.values(errors)[0] || excludeError.value }
+}
+
 export function defaultLine() {
   return lineOptions.value.find((w) => w.value === s.wan)?.value || lineOptions.value[0]?.value || ''
 }
@@ -238,6 +253,10 @@ function loadDraft(config, revision) {
   s.draft = clone(config.targets).map((raw) => targetView(raw))
   s.selected = []
   s.conflict = revision !== latestRevision
+  if (preview.value?.setup && !applying) {
+    s.modal = ''
+    say(tr('配置已更新，请重新检查', 'Configuration changed. Check again.'))
+  }
   preview.value = null
 }
 
@@ -619,15 +638,47 @@ async function invoke(method, data) {
 export async function review() {
   if (!saveDraft(true)) return
   if (!changes.value.length) return say(tr('没有新更改', 'No changes'))
+  return openPreview(clone(draftConfig.value))
+}
+
+// Keep setup outside the editable draft. Cancel, skip and a failed preview
+// must never leave an enabled service behind the regular Save & Apply button.
+export function reviewSetup(target, current, applied) {
+  if (!guard() || !current() || changes.value.length || s.editor || s.inputDirty) return
+  const { main, targets } = s.snapshot.config
+  const prior = targets[0]
+  if (target.mode === 'observe') {
+    if (targets.length || !target.enabled || target.anchor_enabled || target.name) return
+  } else if (target.mode !== 'live' || targets.length !== 1 || !main.enabled ||
+      prior.mode !== 'observe' || !prior.enabled || !same({ ...prior, mode: 'live' }, target)) return
+  const config = { main: { ...main, enabled: true }, targets: [target] }
+  return openPreview(config, { mode: target.mode, current, applied })
+}
+
+// Preview assigns the first target's UCI name. No other normalization is
+// expected from a fully resolved endpoint or a single mode change.
+export function matchesSetup(input, output) {
+  const target = output.targets[0]
+  if (output.targets.length !== 1 || !target.name) return false
+  const expected = input.targets[0]
+  const equalFields = (a, b) => Object.keys(a).length === Object.keys(b).length &&
+    Object.entries(a).every(([key, value]) => same(value, b[key]))
+  return equalFields(input.main, output.main) &&
+    equalFields({ ...expected, name: expected.name || target.name }, target)
+}
+
+async function openPreview(config, setup) {
   const revision = baseRevision
-  const config = clone(draftConfig.value)
+  const input = clone(draftConfig.value)
   const result = await invoke('preview', { revision, config })
   if (!result || !guard() || revision !== baseRevision) return
   if (!result.token || !validConfig(result.config) || !Array.isArray(result.changes))
     return say(tr('预览结果不完整', 'Incomplete preview'))
-  if (!same(config, draftConfig.value)) return say(tr('草稿已更新，请重新预览', 'Draft changed. Review again.'))
+  if (!same(input, draftConfig.value)) return say(tr('草稿已更新，请重新预览', 'Draft changed. Review again.'))
+  if (setup && (!setup.current() || !matchesSetup(config, result.config)))
+    return say(tr('配置或出口变化，请重新检查', 'Configuration or WAN changed. Check again.'))
   if (!result.changes.length) return say(tr('没有新更改', 'No changes'))
-  preview.value = { ...result, revision, input: config }
+  preview.value = { ...result, revision, input, setup }
   s.modal = tr('变更预览', 'Review changes')
 }
 
@@ -636,6 +687,7 @@ export const applyDraft = review
 export async function confirmApply() {
   const item = preview.value
   if (!item || !guard() || item.revision !== baseRevision || s.modal !== tr('变更预览', 'Review changes')) return
+  if (item.setup && !item.setup.current()) return
   if (!same(item.input, draftConfig.value)) {
     dismiss()
     return say(tr('草稿已更新，请重新预览', 'Draft changed. Review again.'))
@@ -645,7 +697,8 @@ export async function confirmApply() {
   })
   if (result) {
     dismiss()
-    say(tr('配置已应用', 'Applied'))
+    item.setup?.applied(item.config)
+    say(item.setup && s.failure ? tr('已提交，刷新后核对', 'Submitted. Refresh to verify.') : tr('配置已应用', 'Applied'))
   }
 }
 
