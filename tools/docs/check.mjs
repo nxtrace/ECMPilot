@@ -94,9 +94,8 @@ for (const name of readdirSync('examples').filter(n=>n.endsWith('.uci'))) {
       !sample.includes("option mode 'observe'") || /option address '(?!192\.0\.2\.)/.test(sample))
     fail('Unsafe example ' + name)
 }
-for (const line of read(dist+'/data/SHA256SUMS').trim().split('\n')) {
-  const [expected,name] = line.split(/\s+/)
-  if (!/^[\w.-]+$/.test(name) || sha(readFileSync(dist+'/data/'+name)) !== expected) fail('Data integrity mismatch')
+for (const args of [[], ['--day']]) {
+  execFileSync('python3', ['-B', dist+'/research/recalculate.py', '--data', dist+'/data', ...args])
 }
 
 function privacy(file, bytes) {

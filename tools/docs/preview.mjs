@@ -26,7 +26,7 @@ createServer((req,res) => {
     if (!path && !pathname.endsWith('/') && statSync(file, { throwIfNoEntry: false })?.isDirectory())
       return res.writeHead(301, { Location: url.pathname + '/' }).end()
     const actual = path || resolve(root, '404.html')
-    const type = mime[extname(actual)]
+    const type = actual.endsWith('SHA256SUMS') ? 'text/plain' : mime[extname(actual)]
     if (!type) return res.writeHead(404).end()
     const binary = type.startsWith('image/') && !type.includes('svg') || type.startsWith('font/') || type.endsWith('zip')
     const compress = !binary && req.headers['accept-encoding']?.includes('gzip')

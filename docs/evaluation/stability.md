@@ -2,7 +2,27 @@
 
 [简体中文](../zh/evaluation/stability.md) · [Data and charts](../results.md) · [Retests and drift](../advanced/retest.md)
 
-In one early test, 95 of 96 connections reopened with the same source port stayed in their original latency band. The test covered one WAN and three idle intervals. It cannot identify the physical route or predict how long another network preserves a mapping.
+The full-day study matched 27,766 preferred business handshakes to concurrent random controls. All seven groups had positive mean gains. The size of the improvement did not decline steadily with time.
+
+## A full day by time since the last qualifying probe
+
+For each port on the same target, endpoint, uplink and source address, measure time since the last qualifying discovery or valid independent retest within the same process. Business handshakes do not restart this clock. Each interval includes its lower bound and excludes its upper bound.
+
+| Minutes | Preferred attempts | Matched business | Within-window gain | Median drift, ms |
+| --- | ---: | ---: | ---: | ---: |
+| 0–5 | 409 | 387 | 4.30% | +0.056 |
+| 5–10 | 967 | 908 | 3.77% | −0.004 |
+| 10–15 | 1,036 | 982 | 3.89% | +0.0265 |
+| 15–30 | 4,447 | 4,327 | 3.34% | +0.023 |
+| 30–45 | 4,382 | 4,263 | 3.83% | +0.028 |
+| 45–60 | 3,377 | 3,267 | 3.75% | +0.022 |
+| ≥60 | 14,113 | 13,632 | 4.27% | +0.004 |
+
+The [seven groups](../public/data/day-age.csv) follow actual insertion order into closed quarter-hour windows, correcting 20 boundary assignments. Compare each valid business RTT with the random mean for its target and uplink in that window, then average the percentages. The [daily headline](../results.md) computes percentages per target first. Drift is business RTT minus the last independent probe RTT.
+
+**The gap between independent probes can exceed 60 minutes.** Qualifying business handshakes can also renew a port's quality record. The preceding observation came from business traffic in 18,799 of 28,731 assignments. All 14,113 attempts at least 60 minutes after an independent probe had business activity in the preceding hour.
+
+Ports in the oldest group survived selection and renewal. Rejected ports drop out, and busy targets have more chances to renew. These observations cannot establish that a port remains good after an idle hour or justify extending the lifetime.
 
 ## Keeping the winning tunnel
 
@@ -13,6 +33,8 @@ In the reported example the first switch took RTT from 139.59 to 128.51 ms, a re
 The operator reported these figures without individual samples or a simultaneous control series. Keeping the winning socket avoided redialing. ECMPilot assigns a source port to a **new** TCP connection. It has no access to the WebSocket session and uses a different selection rule.
 
 ## Reconnecting with the same port
+
+In one early test, 95 of 96 connections reopened with the same source port stayed in their original latency band. The test covered one WAN and three idle intervals. It cannot identify the physical route or predict how long another network preserves a mapping.
 
 The reconnect test held the public source address, server address, TCP destination port and protocol fixed. Both ends matched SYN and SYN-ACK sequence information. Idle time ran from the previous close to the next SYN. The test lasted about 61 min 25 s.
 
@@ -49,10 +71,10 @@ The observed rates do not show a steady decline across these delays. Groups are 
 
 A candidate must survive the 125-second hold and have no conflicting Conntrack entry. Cooling and quality age are separate. Rotation can start after 45 minutes and the evidence expires at 60 minutes. A changed egress address invalidates the old inventory. An eligible port can also be retired before expiry to protect the allocation lease.
 
-Even when a port stayed fast in the 60-minute test, the live service would need a fresh measurement by then. The routine field result of 1,958 / 2,104 uses [the current qualification rule](metrics.md#probe). The scheduled experiment required a result strictly below its group median.
+Without a qualifying business renewal, the service needs fresh evidence after 60 minutes. The [routine retest pass rate](metrics.md#probe) was 19,752 / 21,575 for the full day and 1,958 / 2,104 in the early run. The scheduled experiment required a result strictly below its group median.
 
 ## What remains unknown
 
-The 24-target field run lasted 2 h 41 min 03 s. Published data do not yet cover a full 24-hour, 7-day or 30-day field comparison.
+The early 2 h 41 min 03 s run and the full-day run are separate studies. The latter includes two core upgrades. We have no continuous 7-day or 30-day field comparison yet.
 
 For a [longer comparison](experiment.md), separate egress address changes, service restarts and policy changes. Report gaps and the number of intervals with both business and control RTTs. Compare peak and quiet periods, the slow tail, fallbacks, retransmissions and application errors. A single good hour cannot answer those questions.

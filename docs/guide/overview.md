@@ -16,7 +16,7 @@ A proxy client reaches a fixed gateway on TCP `443`. Its WAN is already chosen b
 
 ## What to expect
 
-One early deployment recorded 3,626 preferred assignments out of 3,636 connections. Against contemporaneous random probes, the average reduction was 2.60 ms after weighting by eligible business handshakes. One target's P95 increased. [See the counts and counterexamples](../results.md).
+In 24 hours, 28,731 of 29,161 new connections received preferred ports. Against concurrent random probes, the mean handshake took 2.46 ms less after weighting by matched business volume. One target's mean increased. [See the counts and counterexamples](../results.md).
 
 A stable server address and port, the correct WAN and favorable retest results all matter. Address churn, upstream port rewriting and a changing return route can remove the advantage. The software does not move established connections or offer a separate route around a firewall.
 

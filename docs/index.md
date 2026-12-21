@@ -19,4 +19,8 @@ If the mapping expires on disconnect, experimental TCP port anchoring may help. 
 
 Routing selects the WAN first. Only matching new IPv4 TCP connections use the pool. An empty slot results in immediate ordinary NAT. Selection may offer no gain if latency differences do not persist. [How it works](design.md)
 
-In an early observation, 3,626 of 3,636 connections received a preferred port. Mean handshake latency fell 4.15% against concurrent random probes, weighted by connection count. One target had a worse P95. [Methods and data](results.md)
+## 24 hours in production
+
+Across 24 targets and three uplinks, 28,731 of 29,161 new connections received preferred ports. Including two warm-ups, the **98.53%** hit rate fell short of the 99% goal. All 430 fallbacks received a handshake reply. Three preferred attempts timed out.
+
+Against concurrent random probes, 27,766 matched business handshakes showed a **4.00% reduction (2.46 ms)** in connection-weighted mean RTT. The mean fell at 23 targets and rose at one. Weighted jitter increased by 1.10 ms. [Full-day and early results](results.md)

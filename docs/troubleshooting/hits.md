@@ -13,6 +13,10 @@ nft list table ip ecmp_optimizer
 2. A rise in `fallback_inactive` means preferred assignments were inactive. Check for `observe`, `pilot` source restrictions, warm-up, protection or an expired assignment rule.
 3. A rise in `fallback_empty` means the next slot was empty. Check [stock and cooldown](inventory.md). A rise in `issued` confirms local assignment. Verify the port seen at the server and the handshake result separately.
 
+## A drop after upgrades
+
+The [full-day study](../results.md) saw 339 inactive fallbacks during two warm-ups and 91 more from empty slots. All 430 ordinary handshakes succeeded. Sum counters within process lifetimes. Report the full-day rate of 98.53% separately from the 99.68% outside warm-up. For application failures, also check timeouts and application logs.
+
 ## Recover and verify
 
 Correct only the mismatched target. Observe another independent connection, then [evaluate paired samples](benefit.md). Keep normal fallback available during diagnosis.

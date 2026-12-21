@@ -4,7 +4,10 @@ import { contentInfo, repository } from './paths'
 import { armKits, fullRelease, memoryTiers } from './lab/selfCheck.js'
 import HeroNetwork from './HeroNetwork.vue'
 import TaskLinks from './widgets/TaskLinks.vue'
+import day from '../../public/data/day.json'
 const { root, zh, text: t } = contentInfo()
+const field = day.totals
+const count = value => value.toLocaleString('en-US')
 const cases = [
   ['single-wan', Route, 'One WAN', '单 WAN', 'Start with one TCP service.', '先验证一项固定业务'],
   ['multi-wan', Network, 'Multiple WANs', '多 WAN 与爱快', 'Keep existing routing rules.', '沿用已有出口策略'],
@@ -42,20 +45,28 @@ const cases = [
         <HeroNetwork :zh="zh"/>
       </div>
     </div>
-    <section class="wrap snapshot" id="snapshot" :aria-label="t('Early field results','早期实测')">
+    <section class="wrap snapshot" id="snapshot" :aria-label="t('24-hour field results','全天实测')">
       <div>
-        <h2>{{ t('Field observation','早期生产观察') }}</h2>
+        <h2>{{ t('24 hours in production','24 小时生产实测') }}</h2>
         <span>{{ t('24 targets · 3 WANs','24 个目标 · 3 条出口') }}</span>
         <a :href="root+'results'">{{ t('See the data','查看数据') }}<ArrowRight :size="14"/></a>
       </div>
       <dl>
-        <div><dt>{{ t('Mean RTT reduction','平均 RTT 降低') }}</dt><dd class="gain">4.15<small>%</small></dd></div>
-        <div><dt>{{ t('Time saved per handshake','平均握手节省') }}</dt><dd>2.60 <small>ms</small></dd></div>
-        <div><dt>{{ t('Preferred allocations','优选命中') }}</dt><dd>3,626<small> / 3,636</small></dd></div>
-        <div><dt>{{ t('Fallbacks / failed handshakes','回退 / 握手失败') }}</dt><dd>10 <small>/</small> 0</dd></div>
+        <div><dt>{{ t('Mean RTT reduction','平均 RTT 降低') }}</dt><dd class="gain">{{ field.gain_pct.toFixed(2) }}<small>%</small></dd></div>
+        <div><dt>{{ t('Mean time saved','平均握手节省') }}</dt><dd>{{ field.gain_ms.toFixed(2) }} <small>ms</small></dd></div>
+        <div><dt>{{ t('Preferred / new','优选 / 新建') }}</dt><dd>{{ count(field.issued) }}<small> / {{ count(field.attempts) }}</small></dd></div>
+        <div><dt>{{ t('Fallbacks / timeouts','回退 / 超时') }}</dt><dd>{{ field.empty + field.inactive }} <small>/</small> {{ field.timeout }}</dd></div>
       </dl>
     </section>
-    <p class="wrap caveat">{{ t('Connection-weighted comparison against concurrent random probes, using 3,227 preferred and 2,005 control samples. One target’s P95 rose by 0.748 ms.', '与同期随机探测相比，按业务连接数加权。有效优选样本 3,227 个，对照 2,005 个。一个目标的 P95 上升了 0.748 ms。') }}</p>
+    <p v-if="zh" class="wrap caveat">
+      计入两次升级预热，命中率 {{ field.hit_pct.toFixed(2) }}%，未达 99% 目标。
+      {{ count(field.preferred_valid) }} 次业务握手与同期随机探测对比，按业务量加权。一个目标均值变慢，整体抖动增加 {{ field.jitter_change_ms.toFixed(2) }} ms。
+    </p>
+    <p v-else class="wrap caveat">
+      Including two warm-ups, the hit rate was {{ field.hit_pct.toFixed(2) }}%, below the 99% goal.
+      The comparison with random probes weights {{ count(field.preferred_valid) }} matched handshakes by business volume.
+      One target slowed down and weighted jitter rose {{ field.jitter_change_ms.toFixed(2) }} ms.
+    </p>
 
     <section class="wrap band" id="experiment">
       <div class="heading-row">
@@ -99,8 +110,8 @@ const cases = [
     </section>
     <section class="wrap band" id="data">
       <div class="heading-row">
-        <div><h2>{{ t('Compare real handshakes','对比真实握手延迟') }}</h2>
-          <p>{{ t('Compare each service with random probes on the same WAN.', '按服务对比同一线路的随机探测与实际握手。') }}</p>
+        <div><h2>{{ t('Compare field observations','对比实测结果') }}</h2>
+          <p>{{ t('Match each service to random probes on its own WAN. IDs are local to each study.', '按目标和出口匹配同期对照。两次观察的代号各自独立。') }}</p>
         </div>
         <a :href="root+'results'">{{ t('Methods and data','统计方法与数据') }}<ArrowRight :size="16"/></a>
       </div>

@@ -9,6 +9,8 @@ let remount: { path: string, values: typeof example } | undefined
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, reactive } from 'vue'
 import { benefit, budget, inventory } from './calculations'
+import { dayTargets } from '../research/field'
+import day from '../../../public/data/day.json'
 
 const props = defineProps<{ zh: boolean, kind: 'budget' | 'inventory' | 'benefit' }>()
 const t = (zh: string, en: string) => props.zh ? zh : en
@@ -71,6 +73,22 @@ const estimate = computed(() => ready.value && props.kind === 'budget' ? budget(
 const stock = computed(() => ready.value && props.kind === 'inventory' ? inventory(form) : null)
 const gain = computed(() => ready.value && props.kind === 'benefit' ? benefit(form) : null)
 const changed = computed(() => inputs.value.some(f => form[f.key] !== example[f.key]))
+const presets = computed(() => {
+  if (props.kind === 'budget') return [{
+    name: t('全天样本','Full day'),
+    values: { targets: day.targets, bytes: Math.round(day.resources.probe_bytes / day.resources.probe_accounted) }
+  }]
+  return dayTargets.filter(row => ['T09', 'T21'].includes(row.target)).map(row => ({
+    name: row.target + ' · ' + row.group,
+    values: props.kind === 'inventory'
+      ? { rate:row.peak_new_60s, wait:Math.round(row.batch_interval_s) }
+      : { control:Number(row.control_mean_ms.toFixed(3)), preferred:Number(row.preferred_mean_ms.toFixed(3)),
+          issued:row.issued, empty:row.empty, inactive:row.inactive }
+  }))
+})
+function matches(values: Partial<typeof example>) {
+  return Object.entries(values).every(([key, value]) => form[key as keyof typeof example] === value)
+}
 const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 })
 
 function display(n: number | null, unit = '', decimals = 2) {
@@ -94,6 +112,13 @@ function tone(n: number | null) {
         {{ changed ? t('本地估算', 'Local estimate') : t('本地估算 · 示例值', 'Local estimate · Example') }}
       </span>
       <button class="ec-reset" type="button" @click="Object.assign(form, example)">{{ t('恢复示例', 'Reset') }}</button>
+    </div>
+    <div class="ec-presets" role="group" :aria-label="t('全天实测预设','24-hour presets')">
+      <span>{{ t('取自全天实测','24-hour data') }}</span>
+      <button v-for="preset in presets" :key="preset.name" type="button" class="ec-reset"
+        :aria-pressed="matches(preset.values)" @click="Object.assign(form, preset.values)">{{ preset.name }}</button>
+      <small v-if="kind === 'budget'">{{ t('仅填目标数与单次流量','Sets target count and mean bytes per probe') }}</small>
+      <small v-if="kind === 'inventory'">{{ t('仅填采样峰值与批次间隔中位数','Sets sampled peak and median batch interval') }}</small>
     </div>
     <div class="ec-content">
       <div class="ec-fields">
@@ -177,6 +202,18 @@ function tone(n: number | null) {
 
 <style scoped src="./tool.css"></style>
 <style scoped>
+.ec-presets {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px 10px;
+  padding:12px var(--ec-pad) 0;
+  color:var(--vp-c-text-2);
+  font-size:13px;
+}
+.ec-presets small { font-size:12px }
+.ec-presets .ec-reset { margin:0; border:1px solid var(--vp-c-divider) }
+.ec-presets .ec-reset[aria-pressed=true] { color:var(--vp-c-bg); background:var(--ec-accent) }
 .ec-content {
   display: grid;
   grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);

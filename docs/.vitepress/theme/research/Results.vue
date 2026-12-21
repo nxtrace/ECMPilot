@@ -6,52 +6,75 @@ import histogramCSV from '../../../public/data/histogram.csv?raw'
 import reconnectCSV from '../../../public/data/reconnect.csv?raw'
 import ageCSV from '../../../public/data/age.csv?raw'
 import resourcesCSV from '../../../public/data/resources.csv?raw'
+import dayTrendCSV from '../../../public/data/day-trend.csv?raw'
+import dayStagesCSV from '../../../public/data/day-stages.csv?raw'
+import dayAgesCSV from '../../../public/data/day-age.csv?raw'
+import { dayTargets, read } from './field'
 
 const props = defineProps({ zh: Boolean, compact: Boolean })
 const t = (zh, en) => props.zh ? zh : en
 
-// These checked-in files contain only numbers and simple anonymous IDs.
-function read(csv) {
-  const [header, ...lines] = csv.trim().split(/\r?\n/)
-  const fields = header.split(',')
-  return lines.map(line => {
-    const values = line.split(',')
-    return Object.fromEntries(fields.map((key, i) =>
-      [key, key === 'group' || key === 'target' ? values[i] : Number(values[i])]))
-  })
-}
-
-const targets = read(targetsCSV)
+const daily = ref(true)
+const earlyTargets = read(targetsCSV)
+const dayTrend = read(dayTrendCSV)
+const dayStages = read(dayStagesCSV)
+const dayAges = read(dayAgesCSV)
+const targets = computed(() => daily.value ? dayTargets : earlyTargets)
 const trend = read(trendCSV)
 const histogram = read(histogramCSV)
 const reconnect = read(reconnectCSV)
 const ages = read(ageCSV)
 const resources = read(resourcesCSV)
-const views = computed(() => [
+const views = computed(() => daily.value ? [
+  ['trend', t('全天趋势', 'Trend')],
+  ['rtt', t('握手对比', 'RTT')],
+  ['gain', t('收益排行', 'Ranking')],
+  ['stock', t('库存回退', 'Inventory')],
+  ['stages', t('版本分段', 'Stages')],
+  ['risk', t('慢握手', 'Slow RTTs')],
+  ['age', t('探测间隔', 'Probe age')],
+  ['resource', t('资源变化', 'Resources')]
+] : [
   ['rtt', t('握手对比', 'RTT')],
   ['gain', t('收益排行', 'Ranking')],
   ['histogram', t('直方图', 'Histogram')],
   ['cdf', 'CDF'],
   ['trend', t('时段趋势', 'Trend')],
-  ['age', t('复测间隔', 'Retests')],
+  ['age', t('独立实验', 'Retest trials')],
   ['stock', t('库存回退', 'Inventory')],
   ['resource', t('资源变化', 'Resources')]
 ])
-const view = ref(props.compact ? 'gain' : 'rtt')
+const view = ref(props.compact ? 'gain' : 'trend')
 const scope = ref('all')
 const measure = ref('mean')
 const weight = ref('business')
 const unit = ref('pct')
 const resource = ref('cpu_pct')
 const study = ref('graded')
+const series = ref('gain')
+const steady = ref(false)
 const expanded = ref(false)
 const cursor = ref(0)
-const byTarget = computed(() => ['rtt', 'gain', 'stock'].includes(view.value))
+const byTarget = computed(() => ['rtt', 'gain', 'stock', 'risk'].includes(view.value))
+const phaseView = computed(() => view.value === 'stages')
+const ageView = computed(() => daily.value && view.value === 'age')
+function selectStudy(day) {
+  if (daily.value === day) return
+  daily.value = day
+  view.value = props.compact ? 'gain' : day ? 'trend' : 'rtt'
+  scope.value = 'all'
+  measure.value = 'mean'
+  weight.value = 'business'
+  unit.value = 'pct'
+  resource.value = 'cpu_pct'
+  series.value = 'gain'
+  steady.value = false
+}
 const distribution = computed(() => ['histogram', 'cdf'].includes(view.value))
-const scored = computed(() => ['rtt', 'gain', 'trend'].includes(view.value))
-const statName = computed(() => ({ mean: t('均值', 'Mean'), median: t('中位数', 'Median'), p95: 'P95' })[measure.value])
+const scored = computed(() => ['rtt', 'gain'].includes(view.value) || (!daily.value && view.value === 'trend'))
+const statName = computed(() => ({ mean: t('均值', 'Mean'), median: t('中位数', 'Median'), p95: 'P95', jitter: t('抖动','Jitter') })[measure.value])
 const valueName = computed(() => unit.value === 'pct' ? '%' : ' ms')
-const selected = computed(() => targets.filter(row =>
+const selected = computed(() => targets.value.filter(row =>
   scope.value === 'all' || row.group === scope.value || row.target === scope.value))
 const sum = (rows, key) => rows.reduce((n, row) => n + row[key], 0)
 const fmt = (value, places = 2) => value.toFixed(places)
@@ -60,6 +83,21 @@ const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n))
 const percent = (n, total) => n * 100 / total
 const minutes = seconds => fmt(seconds / 60, 1).replace(/\.0$/, '')
 const groupName = g => t('出口 ', 'Uplink ') + g
+const attempts = row => row.issued + row.inactive + row.empty
+const hit = row => percent(row.issued, attempts(row))
+const stages = computed(() => dayStages.filter(r => !steady.value || !r.warmup))
+const stageName = r => 'r' + r.revision + (r.warmup ? t(' 预热', ' warm-up') : r.revision === 1 ? '' : t(' 稳态', ' steady'))
+const stageTotal = computed(() => ({
+  issued: sum(stages.value, 'issued'), inactive: sum(stages.value, 'inactive'), empty: sum(stages.value, 'empty')
+}))
+const ageRange = (r,i) => (dayAges[i+1] ? r.from_min + '–' + dayAges[i+1].from_min : '≥' + r.from_min) + ' min'
+const download = computed(() => {
+  if (byTarget.value) return daily.value ? 'day-targets.csv' : 'targets.csv'
+  if (daily.value) return phaseView.value ? 'day-stages.csv' : ageView.value ? 'day-age.csv' : 'day-trend.csv'
+  if (distribution.value) return 'histogram.csv'
+  if (view.value === 'age') return study.value === 'single' ? 'reconnect.csv' : 'age.csv'
+  return view.value === 'resource' ? 'resources.csv' : 'trend.csv'
+})
 
 const scores = computed(() => selected.value.map(row => {
   const control = row['control_' + measure.value + '_ms']
@@ -77,11 +115,12 @@ const summary = computed(() => {
   return {
     gain: data.reduce((a, row) => a + row.delta * row.weight, 0) / sum(data, 'weight'),
     preferred: sum(data, 'preferred_valid'), control: sum(data, 'control_valid'),
-    total: issued + fallback, issued, fallback, slower
+    total: issued + fallback, issued, fallback, slower,
+    slow: daily.value ? sum(data,'preferred_slow') : null
   }
 })
 const ranked = computed(() => {
-  const sortKey = { rtt: 'control', gain: 'delta', stock: 'fallback' }[view.value]
+  const sortKey = { rtt: 'control', gain: 'delta', stock: 'fallback', risk: 'preferred_slow' }[view.value]
   return [...scores.value].sort((a, b) => b[sortKey] - a[sortKey])
 })
 const limit = computed(() => props.compact ? 6 : 8)
@@ -110,6 +149,27 @@ const plot = computed(() => {
   const pref = t('优选', 'Preferred')
   const ctrl = t('随机对照', 'Control')
   const interval = row => '+' + minutes(row.from_s) + '–' + minutes(row.to_s) + ' min'
+  if (daily.value) {
+    const usage = view.value === 'resource'
+    const cpu = resource.value === 'cpu_pct'
+    const metric = usage ? cpu ? 'cpu_pct' : 'rss_peak_mib' : series.value
+    const title = { cpu_pct: t('服务 CPU 均值', 'Mean service CPU'), rss_peak_mib: t('内存采样峰值', 'Peak sampled RSS'),
+      gain: t('平均握手改善', 'Mean RTT reduction'), hit: t('优选命中率', 'Preferred hit rate'),
+      fallback: t('普通回退', 'Fallbacks') }[metric]
+    const byCause = metric === 'fallback'
+    return {
+      heading: title, labels: byCause ? [t('缺货', 'Empty slot'), t('未激活', 'Inactive')] : [title],
+      unit: byCause ? '' : metric === 'rss_peak_mib' ? ' MiB' : '%',
+      ticks: [0,6,12,18,24], end: 24, axis: 'h',
+      note: usage ? t('按小时汇总', 'Hourly aggregates') : t('第 6、14 小时含预热', 'Warm-ups in hours 6 and 14'),
+      rows: dayTrend.map(r => ({
+        x:r.hour - 0.5, label:(r.hour - 1) + '–' + r.hour + ' h',
+        values: byCause ? [r.empty,r.inactive] : [metric === 'hit' ? hit(r) : metric === 'gain' ? r.gain_pct : r[metric]],
+        detail: metric === 'gain' ? count(r.preferred_valid) + t(' 笔配对业务', ' matched handshakes')
+          : count(r.issued) + ' / ' + count(attempts(r)) + t(' 优选 / 新建', ' preferred / new')
+      }))
+    }
+  }
   if (distribution.value) {
     const cdf = view.value === 'cdf'
     const end = histogram.at(-1).to_ms
@@ -173,14 +233,15 @@ const plot = computed(() => {
 })
 const point = computed(() => plot.value.rows[cursor.value] || plot.value.rows[0])
 const ceiling = computed(() => {
-  if (view.value === 'cdf' || (view.value === 'age' && study.value !== 'gain')) return 100
+  if (view.value === 'cdf' || (view.value === 'age' && study.value !== 'gain') ||
+      (daily.value && view.value === 'trend' && series.value === 'hit')) return 100
   const max = Math.max(...plot.value.rows.flatMap(row => row.values))
   const step = max > 1000 ? 1000 : max > 20 ? 10 : max > 5 ? 2 : 1
   return Math.ceil(max / step) * step
 })
 const x = amount => percent(amount, plot.value.end)
 const y = value => 100 - percent(value, ceiling.value)
-const decimal = n => resource.value === 'tracked' && view.value === 'resource' ? fmt(n, 0) : fmt(n)
+const decimal = n => plot.value.unit ? fmt(n) : fmt(n, 0)
 const axis = n => fmt(n / (plot.value.scale || 1), 1).replace(/\.0$/, '')
 function line(index) {
   return plot.value.rows.map((r, i, rows) => {
@@ -201,11 +262,23 @@ function hover(event) {
     }
   })
 }
-watch([view, study, scope], () => {
+watch([daily, view, study, scope], () => {
   expanded.value = false
   cursor.value = 0
 })
 const table = computed(() => {
+  if (phaseView.value) return {
+    headers: [t('阶段','Stage'),t('相对秒数','Elapsed s'),t('优选','Preferred'),t('新建','New'),t('命中率','Hit rate'),t('缺货','Empty'),t('未激活','Inactive'),t('超时','Timeouts')],
+    body: stages.value.map(r => [stageName(r),r.from_s+'–'+r.to_s,r.issued,attempts(r),fmt(hit(r))+'%',r.empty,r.inactive,r.timeout])
+  }
+  if (ageView.value) return {
+    headers: [t('探测间隔','Probe age'), t('优选尝试','Attempts'), t('配对业务','Matched'), t('改善','Gain'), t('漂移中位数 ms','Median drift ms')],
+    body: dayAges.map((r,i) => [ageRange(r,i),r.attempts,r.preferred_valid,fmt(r.gain_pct,3)+'%',r.drift_median_ms])
+  }
+  if (view.value === 'risk') return {
+    headers: [t('目标','ID'),t('出口','Uplink'),t('优选尝试','Preferred'),t('慢握手','Slow'),t('观测重传','Retransmit'),t('超时','Timeouts')],
+    body: ranked.value.map(r => [r.target,r.group,r.issued,r.preferred_slow,r.preferred_retransmitted,r.timeout])
+  }
   if (byTarget.value) {
     const stock = view.value === 'stock'
     return {
@@ -220,13 +293,21 @@ const table = computed(() => {
   }
   return {
     headers: [distribution.value ? 'RTT' : t('相对时间', 'Elapsed'), ...plot.value.labels.map(l => l + plot.value.unit), t('样本', 'Samples')],
-    body: plot.value.rows.map(r => [r.label, ...r.values.map(n => fmt(n, 3)), r.detail])
+    body: plot.value.rows.map(r => [r.label, ...r.values.map(n => fmt(n, plot.value.unit ? 3 : 0)), r.detail])
   }
 })
 </script>
 
 <template>
   <section class="ecmp-results" :class="{ compact }" :aria-label="t('实测数据', 'Field measurements')">
+    <div class="studies" role="group" :aria-label="t('观察时段','Observation period')">
+      <button type="button" :aria-pressed="daily" @click="selectStudy(true)">
+        {{ t('全天实测','Full day') }}<small>{{ t('24 小时', '24 h') }} · r1 → r2 → r3</small>
+      </button>
+      <button type="button" :aria-pressed="!daily" @click="selectStudy(false)">
+        {{ t('早期实测','Early run') }}<small>{{ t('2 小时 41 分 03 秒','2 h 41 min 03 s') }} · r1</small>
+      </button>
+    </div>
     <div class="views" role="group" :aria-label="t('图表', 'Chart')">
       <button v-for="[key,label] in views" :key="key" type="button" :aria-pressed="view === key" @click="view = key">{{ label }}</button>
     </div>
@@ -241,7 +322,15 @@ const table = computed(() => {
           </optgroup>
         </select>
       </label>
-      <label v-if="view === 'age'">
+      <label v-if="daily && view === 'trend'">
+        <span>{{ t('指标','Metric') }}</span>
+        <select v-model="series">
+          <option value="gain">{{ t('均值改善','Mean reduction') }}</option>
+          <option value="hit">{{ t('优选命中率','Preferred hit rate') }}</option>
+          <option value="fallback">{{ t('回退原因','Fallback causes') }}</option>
+        </select>
+      </label>
+      <label v-if="view === 'age' && !daily">
         <span>{{ t('实验', 'Study') }}</span>
         <select v-model="study">
           <option value="graded">{{ t('14 个目标 · 复测通过率', '14 targets · pass rate') }}</option>
@@ -253,16 +342,17 @@ const table = computed(() => {
         <span>{{ t('指标', 'Metric') }}</span>
         <select v-model="resource">
           <option value="cpu_pct">{{ t('服务 CPU', 'Service CPU') }}</option>
-          <option value="rss_mib">{{ t('服务内存', 'Service RSS') }}</option>
-          <option value="tracked">{{ t('整机连接跟踪', 'System conntrack') }}</option>
+          <option value="rss_mib">{{ daily ? t('内存采样峰值','Peak sampled RSS') : t('服务内存', 'Service RSS') }}</option>
+          <option v-if="!daily" value="tracked">{{ t('整机连接跟踪', 'System conntrack') }}</option>
         </select>
       </label>
-      <label v-if="scored || view === 'resource' || (view === 'age' && study === 'gain')">
+      <label v-if="scored || (!daily && (view === 'resource' || (view === 'age' && study === 'gain')))">
         <span>{{ t('统计量', 'Statistic') }}</span>
         <select v-model="measure">
           <option value="mean">{{ t('均值', 'Mean') }}</option>
           <option value="median">{{ t('中位数', 'Median') }}</option>
           <option value="p95">P95</option>
+          <option v-if="daily" value="jitter">{{ t('抖动', 'Jitter') }}</option>
         </select>
       </label>
       <template v-if="scored">
@@ -281,19 +371,70 @@ const table = computed(() => {
           </select>
         </label>
       </template>
+      <label v-if="phaseView">
+        <span>{{ t('统计范围','Coverage') }}</span>
+        <select v-model="steady">
+          <option :value="false">{{ t('全天 · 含两次预热','Full day with warm-ups') }}</option>
+          <option :value="true">{{ t('仅非预热时段','Exclude both warm-ups') }}</option>
+        </select>
+      </label>
     </div>
-    <template v-if="byTarget">
+    <template v-if="phaseView">
       <div class="heading" aria-live="polite">
-        <div v-if="view === 'stock'">
+        <div>
+          <span>{{ steady ? t('分段命中率','Outside warm-ups') : t('全天命中率','Full-day hit rate') }}</span>
+          <strong :class="{ slower: hit(stageTotal) < 99 }">{{ fmt(hit(stageTotal)) }}%</strong>
+        </div>
+        <div class="annotation">
+          <b>{{ count(stageTotal.issued) }} / {{ count(attempts(stageTotal)) }}</b>
+          <span>{{ t('缺货','Empty') }} {{ stageTotal.empty }} · {{ t('未激活','Inactive') }} {{ stageTotal.inactive }}</span>
+        </div>
+      </div>
+      <div class="legend"><span>{{ t('优选命中','Preferred') }}</span><span class="loss">{{ t('普通回退','Fallback') }}</span></div>
+      <div class="row-list">
+        <div v-for="r in stages" :key="r.stage" class="item strip">
+          <span class="name">{{ stageName(r) }}</span>
+          <div class="gauge phase"><i :style="{ width: hit(r) + '%' }"></i></div>
+          <b :class="{ slower: r.warmup }">{{ fmt(hit(r)) }}%</b>
+          <small>{{ count(r.issued) }} / {{ count(attempts(r)) }}</small>
+        </div>
+      </div>
+    </template>
+    <template v-else-if="ageView">
+      <div class="plot-head">
+        <b>{{ t('距最近合格探测','Time since qualifying probe') }}</b>
+        <span>{{ t('业务续期不重置间隔','Business renewals leave this clock unchanged') }}</span>
+      </div>
+      <div class="legend"><span>{{ t('同窗改善','Within-window gain') }}</span><small>{{ t('配对业务数','Matched count') }}</small></div>
+      <div class="row-list">
+        <div v-for="(r,i) in dayAges" :key="r.from_min" class="item strip">
+          <span class="name">{{ ageRange(r,i) }}</span>
+          <div class="gauge"><i :style="{ width: percent(r.gain_pct,5) + '%' }"></i></div>
+          <b>{{ fmt(r.gain_pct) }}%</b>
+          <small>{{ count(r.preferred_valid) }}</small>
+        </div>
+      </div>
+    </template>
+    <template v-else-if="byTarget">
+      <div class="heading" aria-live="polite">
+        <div v-if="view === 'risk'">
+          <span>{{ t('慢握手 / 优选尝试','Slow / preferred attempts') }}</span>
+          <strong>{{ summary.slow }} / {{ count(summary.issued) }}</strong>
+        </div>
+        <div v-else-if="view === 'stock'">
           <span>{{ t('优选命中率', 'Preferred hit rate') }}</span>
-          <strong>{{ fmt(percent(summary.issued, summary.total)) }}%</strong>
+          <strong :class="{ slower: daily && percent(summary.issued,summary.total) < 99 }">{{ fmt(percent(summary.issued, summary.total)) }}%</strong>
         </div>
         <div v-else>
-          <span>{{ statName }} · {{ t('握手改善', 'RTT reduction') }}</span>
+          <span>{{ statName }} · {{ measure === 'jitter' ? t('降低幅度','Reduction') : t('握手改善', 'RTT reduction') }}</span>
           <strong :class="{ slower: summary.gain < 0 }">{{ signed(summary.gain) }}{{ valueName }}</strong>
         </div>
         <div class="annotation">
-          <template v-if="view === 'stock'">
+          <template v-if="view === 'risk'">
+            <span>{{ t('有效 RTT 超过 1 秒','Valid RTT over 1 second') }}</span>
+            <span>{{ t('重传与超时可能重叠','Retransmits and timeouts may overlap') }}</span>
+          </template>
+          <template v-else-if="view === 'stock'">
             <b>{{ count(summary.issued) }} / {{ count(summary.total) }} · {{ t('回退', 'Fallback') }} {{ summary.fallback }}</b>
             <span>{{ t('期末库存与累计回退次数', 'Final stock and total fallbacks') }}</span>
           </template>
@@ -304,11 +445,12 @@ const table = computed(() => {
           </template>
         </div>
       </div>
-      <div class="legend">
+      <div class="legend" :class="{ 'risk-legend': view === 'risk' }">
         <template v-if="view === 'rtt'"><span class="control">{{ t('随机对照', 'Control') }}</span><span>{{ t('优选', 'Preferred') }} · ms</span></template>
         <template v-if="view === 'gain'"><span>{{ t('改善', 'Faster') }}</span><span class="loss">{{ t('变慢', 'Slower') }}</span></template>
         <template v-if="view === 'stock'"><span>{{ t('可用 / 目标值', 'Ready / goal') }}</span><span class="loss">{{ t('回退次数', 'Fallbacks') }}</span></template>
-        <small>{{ visible.length }} / {{ ranked.length }} {{ t('个目标', 'targets') }}</small>
+        <template v-if="view === 'risk'"><b>{{ t('目标','ID') }}</b><small>{{ t('慢握手 / 优选','Slow / preferred') }}</small><small>{{ t('重传','Retries') }}</small><small>{{ t('超时','Timeouts') }}</small></template>
+        <small v-else>{{ visible.length }} / {{ ranked.length }} {{ t('个目标', 'targets') }}</small>
       </div>
       <div class="row-list" :class="view">
         <div v-for="(r, i) in visible" :key="r.target" class="item"
@@ -329,6 +471,10 @@ const table = computed(() => {
             </div>
             <b :class="{ slower: r.delta < 0 }">{{ signed(r.delta) }}{{ valueName }}</b>
           </template>
+          <template v-else-if="view === 'risk'">
+            <b :class="{ slower: r.preferred_slow }">{{ r.preferred_slow }} / {{ count(r.issued) }}</b>
+            <span>{{ r.preferred_retransmitted }}</span><span>{{ r.timeout }}</span>
+          </template>
           <template v-else>
             <div class="gauge"><i :style="{ width: percent(r.available, r.stock) + '%' }"></i></div>
             <span>{{ r.available }} / {{ r.stock }}</span><b :class="{ slower: r.fallback }">{{ r.fallback }}</b>
@@ -345,14 +491,14 @@ const table = computed(() => {
       <div class="plot-head">
         <b>{{ plot.heading }}</b><span>{{ plot.note }}</span>
       </div>
-      <div class="legend">
+      <div v-if="plot.labels.length > 1 || !daily" class="legend">
         <span v-for="(label, i) in plot.labels" :key="label" :class="{ control: i === 1 }">{{ label }}{{ plot.unit }}</span>
       </div>
       <div class="canvas" role="img" :aria-label="plot.heading" @pointermove="hover" @click="hover">
         <div class="gridline" v-for="a in [0,1,2,3,4]" :key="a" :style="{ top: a * 25 + '%' }">
           <small>{{ Number(fmt((4 - a) * ceiling / 4, 2)) }}</small>
         </div>
-        <div v-if="view === 'trend'" class="gap" :style="{ left: x(trend[4].to_s) + '%', width: x(trend[5].from_s - trend[4].to_s) + '%' }"></div>
+        <div v-if="!daily && view === 'trend'" class="gap" :style="{ left: x(trend[4].to_s) + '%', width: x(trend[5].from_s - trend[4].to_s) + '%' }"></div>
         <template v-if="view === 'histogram'">
           <div v-for="r in plot.rows" :key="r.label" class="bucket" :style="{ left: x(r.x) + '%', width: 86 / plot.rows.length + '%' }">
             <i v-for="(v, i) in r.values" :key="i" :class="{ control: i === 1 }" :style="{ height: (100 - y(v)) + '%' }"></i>
@@ -383,6 +529,7 @@ const table = computed(() => {
       </div>
     </template>
 
+    <div class="data-link"><a :href="'/data/'+download" download>{{ t('完整 CSV','Full CSV') }} ↓</a></div>
     <details>
       <summary>{{ t('数据表', 'Data table') }}</summary>
       <div class="scroll" tabindex="0" role="region" :aria-label="t('图表数据', 'Chart data')">
@@ -429,6 +576,11 @@ const table = computed(() => {
 }
 .ecmp-results.compact { margin: 0; }
 .ecmp-results * { box-sizing: border-box; }
+.studies { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+.studies button { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:2px 12px; font-weight:600; }
+.studies [aria-pressed="true"] { background:var(--tint); border-color:var(--vp-c-brand-1); color:var(--vp-c-brand-1); }
+.data-link { float:right; padding:10px 0; font-size:13px; }
+.data-link a { color:var(--vp-c-brand-1); text-decoration:underline; text-underline-offset:3px; }
 button, select, summary {
   border-radius: 7px;
   font: inherit;
@@ -545,6 +697,9 @@ select option, select optgroup { background: var(--paper); }
 }
 .rtt .item { grid-template-columns: 58px minmax(34px, 1fr) 62px 80px; }
 .stock .item { grid-template-columns: 58px minmax(34px, 1fr) 72px 38px; }
+.item.strip { grid-template-columns:88px minmax(35px,1fr) 64px 110px; }
+.risk .item, .risk-legend { display:grid; grid-template-columns:1fr 1.8fr 1fr 1fr; gap:6px; text-align:right; }
+.risk-legend b { text-align:left; }
 .item + .item { border-top: 1px solid color-mix(in srgb, var(--line), transparent 50%); }
 .item.split { border-top: 1px dashed var(--control); }
 .name { font-weight: 600; text-align: left; }
@@ -564,6 +719,7 @@ select option, select optgroup { background: var(--paper); }
 .signed-line .loss { background: var(--negative); border-radius: 3px 0 0 3px; }
 .gauge { height: 8px; background: var(--soft); border-radius: 4px; }
 .gauge i { height: 100%; }
+.gauge.phase { background:var(--negative); }
 .expand { justify-content: flex-end; margin-top: 8px; }
 .expand button { border-color: transparent; padding-inline: 6px; color: var(--vp-c-brand-1); font-size: 13px; }
 .expand button:hover { background: var(--tint); }
@@ -625,6 +781,9 @@ summary { padding: 10px 0; color: var(--vp-c-brand-1); }
   .name small { margin: 0; }
   .rtt .item { grid-template-columns: 44px minmax(25px, 1fr) 51px 64px; }
   .stock .item { grid-template-columns: 44px minmax(34px, 1fr) 62px 28px; }
+  .item.strip { grid-template-columns:75px minmax(24px,1fr) 48px; }
+  .item.strip small { grid-column:2/-1; }
+  .studies button { font-size:13px; }
   .plot-head { gap: 3px; }
   .canvas { margin-left: 34px; margin-right: 22px; }
   .tick, .gridline small { font-size: 11px; }
@@ -642,7 +801,7 @@ summary { padding: 10px 0; color: var(--vp-c-brand-1); }
 }
 @media print {
   .ecmp-results { break-inside: avoid; padding: 8px; }
-  .views, .controls, .expand { display: none; }
+  .views, .controls, .expand, .data-link, .studies button[aria-pressed="false"] { display: none; }
   .scroll { overflow: visible; max-height: none; }
   .scroll :where(td, th) { font-size: 10px; padding: 3px; }
 }

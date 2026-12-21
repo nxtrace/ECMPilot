@@ -1,0 +1,67 @@
+{
+  "dataset": "ecmpilot-field-day",
+  "schema": 1,
+  "core": [
+    "0.2.0-r1",
+    "0.2.0-r2",
+    "0.2.0-r3"
+  ],
+  "counter_span_s": 86403,
+  "snapshots": 289,
+  "targets": 24,
+  "groups": {
+    "A": 2,
+    "B": 15,
+    "C": 7
+  },
+  "totals": {
+    "attempts": 29161,
+    "issued": 28731,
+    "empty": 91,
+    "inactive": 339,
+    "answered": 29158,
+    "timeout": 3,
+    "retransmitted": 45,
+    "conflicts": 0,
+    "preferred_valid": 27766,
+    "control_valid": 21059,
+    "preferred_raw": 28324,
+    "control_raw": 21899,
+    "preferred_clean": 28686,
+    "preferred_slow": 5,
+    "preferred_retransmitted": 43,
+    "checked": 21575,
+    "kept": 19752,
+    "hit_pct": 98.52543,
+    "gain_pct": 4.00284,
+    "gain_ms": 2.46317,
+    "jitter_change_ms": 1.09539,
+    "business_predecessor": 18799
+  },
+  "resources": {
+    "cpu_pct": 1.7961,
+    "cpu_peak_pct": 4.551,
+    "cpu_minute_p95_pct": 2.338,
+    "minute_records": 1441,
+    "samples": 21585,
+    "rss_snapshots": 293,
+    "rss_mean_mib": 15.3833,
+    "rss_peak_mib": 16.6328125,
+    "conntrack_peak_pct": 14.73664,
+    "probe_attempts": 129015,
+    "probe_accounted": 129015,
+    "probe_bytes": 34830336,
+    "system_peak_bytes": 1748992,
+    "ports_peak_bytes": 2035712,
+    "system_end_bytes": 1617920,
+    "ports_end_bytes": 2035712
+  },
+  "files": {
+    "day-targets.csv": "One row per target and uplink. Counters include all new TCP connections. Slow counts valid preferred handshakes above 1 s. Retransmissions can overlap timeouts. Available and stock are final counts. Peak new connections in a sampled 60 s interval and median elapsed seconds between observed batch updates are planning inputs, not simultaneous measurements.",
+    "day-trend.csv": "Hour 1 to 24 in order. Counters use successive groups of twelve nominal five-minute intervals. Complete comparison windows are assigned by end time. CPU is the time-weighted service average as a percentage of one core. RSS is a sampled peak in MiB.",
+    "day-stages.csv": "Elapsed counter snapshots from_s and to_s by revision and warmup flag. The snapshots govern counts at cutovers, even when an event shares a boundary second. Only whole target windows contained in one stage count towards preferred_valid and control_valid. The daily comparison also includes cross-boundary windows.",
+    "day-age.csv": "Lower bounds in minutes since the most recent qualifying discovery or valid independent retest in this process, last bucket open-ended. Business updates do not reset this clock. Each matched preferred RTT is compared with its own window control mean, then percentages are averaged. Drift is preferred minus reference RTT. Uses actual insertion order for boundary observations."
+  },
+  "method": "Valid RTT requires a matching SYN-ACK and no observed SYN repetition. Preferred_clean includes all valid preferred RTTs. Raw counts cover closed windows. Valid counts require both arms in a closed cell with matching target, endpoint, uplink and source address. Control observations carry weight preferred count / control count within each cell. Compute per-target statistics from the weighted control distribution and observed business distribution. The median averages the two middle values on exact ties in cumulative weight. P95 uses the first value reaching 95% of that weight. For each target subtract preferred from control and divide by control for a percentage. Average target differences or percentages by matched preferred count. Jitter is population standard deviation, change is preferred minus control. Business_predecessor counts assignments whose previous quality observation came from a business handshake. No randomized business assignment.",
+  "privacy": "Aliases apply only within this dataset. No wall times, addresses, service names, ports or connection traces."
+}

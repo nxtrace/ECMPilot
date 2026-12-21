@@ -4,6 +4,12 @@ Estimate pool size using peak connection rates and the time between refills. Adj
 
 <!-- interactive -->
 
+## Full-day presets
+
+- Probe budget uses 24 targets and roughly 270 bytes per probe. Your batch settings remain unchanged. [Measured traffic](overhead.md) includes warm-up and refills.
+- Stock presets set only the sampled one-minute peak and median batch interval rounded to seconds. They may occur at different times. Assuming a sustained peak can overstate demand.
+- RTT savings uses the matched means and full-day assignment counts in the [target table](../public/data/day-targets.csv). T09 had empty slots. T21 had a slower mean. Counts include both warm-ups.
+
 <a id="budget"></a>
 
 ## Probe budget

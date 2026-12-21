@@ -13,6 +13,7 @@ from pathlib import Path
 DEFAULT = Path(__file__).resolve().parent.parent.parent / "docs/public/data"
 CSV_FILES = ("targets", "windows", "trend", "histogram", "resources", "age",
              "reconnect", "overhead", "panel")
+DAY_FILES = ("targets", "trend", "age", "stages")
 
 
 def require(ok, message):
@@ -20,21 +21,25 @@ def require(ok, message):
         raise ValueError(message)
 
 
-def load(folder):
-    expected = {"metadata.json"} | {name + ".csv" for name in CSV_FILES}
-    lines = (folder / "SHA256SUMS").read_text(encoding="ascii").splitlines()
+def load(folder, day=False):
+    names = DAY_FILES if day else CSV_FILES
+    prefix = "day-" if day else ""
+    metadata = "day.json" if day else "metadata.json"
+    expected = {metadata} | {prefix + name + ".csv" for name in names}
+    lines = (folder / (prefix + "SHA256SUMS")).read_text(encoding="ascii").splitlines()
     entries = [line.split("  ") for line in lines]
     require(len(entries) == len(expected) and all(len(x) == 2 for x in entries)
             and {name for _, name in entries} == expected, "unexpected checksum manifest")
     for digest, name in entries:
         content = (folder / name).read_bytes()
         require(hashlib.sha256(content).hexdigest() == digest, "checksum mismatch: " + name)
-    meta = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
-    require(meta["dataset"] == "ecmpilot-field-01" and meta["schema"] == 1,
+    meta = json.loads((folder / metadata).read_text(encoding="utf-8"))
+    dataset = "ecmpilot-field-day" if day else "ecmpilot-field-01"
+    require(meta["dataset"] == dataset and meta["schema"] == 1,
             "unsupported snapshot")
     data = {}
-    for name in CSV_FILES:
-        with (folder / (name + ".csv")).open(encoding="ascii", newline="") as stream:
+    for name in names:
+        with (folder / (prefix + name + ".csv")).open(encoding="ascii", newline="") as stream:
             data[name] = []
             for row in csv.DictReader(stream):
                 item = {}
@@ -45,12 +50,44 @@ def load(folder):
                         item[key] = int(value) if value.isdigit() else float(value)
                         require(math.isfinite(item[key]), "invalid value in " + name)
                 data[name].append(item)
-    verify(data, meta["field"])
+    if day:
+        verify_day(data, meta)
+    else:
+        verify(data, meta["field"])
     return data
 
 
 def total(rows, key):
     return sum(row[key] for row in rows)
+
+
+def verify_day(data, meta):
+    rows, stages = data["targets"], data["stages"]
+    totals = meta["totals"]
+    require(len(rows) == len({r["target"] for r in rows}) == meta["targets"]
+            and Counter(r["group"] for r in rows) == meta["groups"], "target coverage")
+    require([r["hour"] for r in data["trend"]] == list(range(1, 25)), "hour coverage")
+    require([r["from_min"] for r in data["age"]] == [0, 5, 10, 15, 30, 45, 60], "age bins")
+    start = 0
+    for r in stages:
+        require(r["from_s"] == start < r["to_s"], "stage boundary")
+        start = r["to_s"]
+    require(start == meta["counter_span_s"], "stage coverage")
+    for r in rows + stages:
+        require(r["issued"] + r["empty"] + r["inactive"] == r["answered"] + r["timeout"],
+                "connection accounting")
+    for key in ("issued", "empty", "inactive", "answered", "timeout", "retransmitted",
+                "conflicts", "checked", "kept"):
+        require(total(rows, key) == totals[key] == total(stages, key), "stage totals: " + key)
+    for key in ("issued", "empty", "inactive", "preferred_valid"):
+        require(total(data["trend"], key) == totals[key], "hour totals: " + key)
+    require(total(data["age"], "attempts") == totals["issued"]
+            and total(data["age"], "preferred_valid") == totals["preferred_valid"], "age coverage")
+    require(total(rows, "probe_bytes") == meta["resources"]["probe_bytes"], "probe bytes")
+    result = summarize(rows, "mean", "business")
+    require(result["connections"] == totals["attempts"], "new connection totals")
+    for key in ("hit_pct", "preferred_valid", "control_valid", "gain_ms", "gain_pct"):
+        require(abs(result[key] - totals[key]) < 0.00001, "headline mismatch: " + key)
 
 
 def verify(data, meta):
@@ -110,7 +147,8 @@ def summarize(rows, measure, weight):
         "issued", "empty", "inactive", "conflicts", "checked", "kept", "answered",
         "retransmitted", "failed", "timeout", "lost", "available", "stock", "ordinary_n",
         "preferred_n", "preferred_retry", "preferred_valid", "control_n", "control_retry",
-        "control_valid")}
+        "control_valid", "preferred_raw", "preferred_slow", "preferred_retransmitted")
+        if key in rows[0]}
     n = counts["issued"] + counts["empty"] + counts["inactive"]
     return {
         "targets": len(pairs), "connections": n, **counts,
@@ -127,20 +165,29 @@ def summarize(rows, measure, weight):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DEFAULT)
+    parser.add_argument("--day", action="store_true", help="use the 24-hour study")
     parser.add_argument("--group", choices=("A", "B", "C"))
     parser.add_argument("--target", help="anonymous ID, e.g. T02")
-    parser.add_argument("--measure", choices=("mean", "median", "p95"), default="mean")
+    parser.add_argument("--measure", choices=("mean", "median", "p95", "jitter"), default="mean")
     parser.add_argument("--weight", choices=("business", "equal"), default="business")
     args = parser.parse_args()
+    if args.measure == "jitter" and not args.day:
+        parser.error("jitter requires --day")
     try:
-        data = load(args.data)
+        data = load(args.data, args.day)
         selected = [r for r in data["targets"] if
                     (not args.group or args.group == r["group"]) and
                     (not args.target or args.target == r["target"])]
         report = summarize(selected, args.measure, args.weight)
     except (OSError, ValueError, KeyError, IndexError, ZeroDivisionError) as exc:
         parser.error(str(exc))
-    if not (args.group or args.target):
+    if args.day and not (args.group or args.target):
+        steady = [r for r in data["stages"] if not r["warmup"]]
+        n = sum(total(steady, key) for key in ("issued", "empty", "inactive"))
+        report["excluding_warmup_hit_pct"] = 100 * total(steady, "issued") / n
+        report["positive_hours"] = sum(r["gain_pct"] > 0 for r in data["trend"])
+        report["jitter_change_ms"] = -summarize(selected, "jitter", args.weight)["gain_ms"]
+    elif not (args.group or args.target):
         other = data["reconnect"]
         ages = data["age"]
         report["separate_studies"] = {
