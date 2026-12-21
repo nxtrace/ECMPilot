@@ -147,6 +147,8 @@ function close() {
       <template v-if="s.modal === tr('统计口径', 'Metrics')">
         <Pairs :items="[
           [metricLink('business', tr('业务收益', 'Traffic gain')), tr('真实优选握手与同期随机对照', 'Live handshakes vs concurrent random probes')],
+          [tr('中位收益', 'Median gain'), tr('同窗握手与随机对照的中位数降幅', 'Reduction in paired window medians')],
+          [tr('握手异常', 'Handshake anomalies'), tr('成功超一秒、观测重传或失败，按次去重', 'Successful handshakes over 1 s, observed retransmissions or failures, counted once per attempt')],
           [metricLink('probe', tr('探测收益', 'Probe gain')), tr('同端口独立复测与同期随机对照', 'Same-port retests vs concurrent random probes')],
           [tr('降幅', 'Reduction'), tr('（随机 RTT − 优选 RTT）÷ 随机 RTT', '(Random RTT − Selected RTT) ÷ Random RTT')],
           [tr('优选 RTT', 'Live RTT'), tr('真实优选业务握手（ms）', 'Live selected handshake RTT (ms)')],

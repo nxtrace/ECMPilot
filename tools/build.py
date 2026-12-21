@@ -142,6 +142,7 @@ def payload(stage, name, version, arch):
         ldflags += f" -X main.expectedVersion={version}"
     else:
         target = stage / "usr/sbin/ecmp-optimizer"
+        ldflags += f" -X main.packageVersion={version}"
     target.parent.mkdir(exist_ok=True, parents=True)
     env = dict(os.environ, GOOS="linux", GOARCH="amd64" if arch == "x86_64" else "arm64",
                CGO_ENABLED="0", GOWORK="off", GOTOOLCHAIN="local", GOAMD64="v1", GOARM64="v8.0", GOFLAGS="")

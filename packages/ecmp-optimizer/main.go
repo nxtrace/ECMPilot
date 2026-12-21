@@ -19,6 +19,9 @@ import (
 
 const stateDir = "/var/run/ecmp-optimizer"
 
+// Set from the package revision at build time, independently of the package database.
+var packageVersion = "dev"
+
 type daemon struct {
 	pool
 	measurements
@@ -660,8 +663,8 @@ func (e *engine) tick(now int64) error {
 	}
 	b, err := json.Marshal(map[string]any{
 		"updated": now, "started": e.started, "state": "running", "rtt_window": 256,
-		"history_error": e.history.err,
-		"panel_api":     panelAPI, "config_hash": e.configHash, "probe_rate": e.probeRate(now),
+		"history_error": e.history.err, "package_version": packageVersion,
+		"panel_api": panelAPI, "config_hash": e.configHash, "probe_rate": e.probeRate(now),
 		"storage": e.history.storage, "today": e.history.today(e.targets),
 		"inflight": e.inFlight, "peak_inflight": e.peak, "probe_starts": e.starts,
 		"excluded_preferred": excluded, "probe_warmup": e.system.warming,

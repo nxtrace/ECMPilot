@@ -28,6 +28,8 @@ function summaryCard(app, total, probe) {
 		h('div', 'head', h('h2', null, label),
 			select(label + tr('权重', ' weighting'), weights, +app.prefs[key], v => app.preference(key, !!+v))),
 		h('div', 'report-gain', gain(pair.pct), pair.delta != null && h('small', null, ' ', diff(pair.delta))),
+		!probe && h('div', 'tools', tr('中位收益', 'Median gain'), gain(total.typical.pct),
+			total.typical.n > 0 && h('small', 'muted', fmt(total.typical.n), tr(' 次配对', ' matched samples'))),
 		h('div', 'head muted',
 			h('span', pair.n === 1 ? 'warn' : '', pair.n
 				? [pair.n === 1 && tr('仅 ', 'Only '), fmt(pair.n), ' / ', fmt(count), probe ? tr(' 次复测', ' retests') : tr(' 次握手', ' handshakes')] : tr('样本不足', 'Too few samples')),
@@ -127,6 +129,21 @@ function ranking(app, stations) {
 		]), tr('样本不足', 'Too few samples')));
 }
 
+function anomalies(app, stations) {
+	const report = stats.handshakeReport(stations, app.prefs.businessEqual);
+	return h('section', 'panel tablebox',
+		h('div', 'head', h('h2', null, tr('业务握手异常', 'Live handshake anomalies')),
+			report.covered > 0 && h('small', null, fmt(report.count), ' / ', fmt(report.attempts),
+				tr(' · 已统计 ', ' · Targets covered '), report.covered, ' / ', stations.length)),
+		table([tr('目标', 'Target'), tr('线路', 'WAN'), tr('异常占比', 'Share of anomalies'), tr('本站异常率', 'Target rate'),
+			tr('异常 / 尝试', 'Anomalies / Attempts'), tr('成功 > 1 秒', 'Success > 1 s'), tr('观测重传', 'Observed retransmissions'), tr('超时', 'Timeouts')],
+			report.rows.map(r => [
+				button((r.station.t.label || r.station.title) + ':' + r.station.t.port, () => app.openTarget(r.station.t), 'link'), r.station.line,
+				pct(stats.ratio(r.abnormal, report.count), 1), pct(r.rate), fmt(r.abnormal) + ' / ' + fmt(r.attempts),
+				fmt(r.slow), fmt(r.retransmit), fmt(r.timeout)
+			]), report.covered ? tr('已统计目标暂无异常', 'No anomalies in covered targets') : tr('暂无握手统计', 'No handshake statistics')));
+}
+
 function analytics(app) {
 	const stations = app.stations();
 	const options = app.snapshot.config.targets.filter(t => !app.line || t.wan === app.line).map(t => [t.name, title(t)]);
@@ -140,7 +157,7 @@ function analytics(app) {
 		const points = app.history(stations);
 		body = [h('div', 'grid2', summaryCard(app, total, false), summaryCard(app, total, true)),
 			h('div', 'grid2 chartGrid', app.chart(charts.trend(0, points)), app.chart(charts.trend(1, points))),
-			app.chart(charts.trend(5, points))];
+			anomalies(app, stations), app.chart(charts.trend(5, points))];
 	} else if (app.analytic === 1) {
 		const lines = app.lines(stations);
 		body = [app.chart({ ...charts.trend(2, [], lines), xTitle: tr('线路', 'WAN') }),

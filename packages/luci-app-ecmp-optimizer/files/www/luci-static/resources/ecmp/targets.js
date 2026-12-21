@@ -197,6 +197,52 @@ function fmtPort(port) {
 	return Number.isInteger(port) ? String(port) : '—';
 }
 
+function handshakeTable(rows, multiple, empty = tr('暂无明细', 'No records')) {
+	const points = stats.portHistory(rows);
+	const compact = window.matchMedia('(max-width: 700px)').matches;
+	const item = multiple ? tr('端口', 'Port') : tr('事件', 'Event');
+	const headers = compact ? [item + tr(' / 时间', ' / Time'), tr('实测 / 复测', 'RTT / Retest'), tr('偏差 / 结果', 'Δ / Result')]
+		: [tr('时间', 'Time'), item, tr('上次复测', 'Last retest'), tr('实测 ms', 'RTT (ms)'), tr('偏差', 'Δ'), tr('结果', 'Result')];
+	const pair = (value, hint) => [h('div', null, value), h('small', null, hint)];
+	return [h('small', 'muted', tr('偏差 = 业务 − 近一小时复测（ms）', 'Δ = live RTT − last valid retest within 1 h (ms)'),
+		points.some(r => r.suspected) && tr(' · 疑似重传仅供参考', ' · Timing alone cannot confirm retransmission')),
+		table(headers, points.map(r => {
+			const label = multiple ? fmtPort(r.port) : portEvents[r.kind] || r.kind;
+			const previous = r.previousAt ? h('span', { title: stamp(r.previousAt) }, fmt(r.previous, 2)) : '—';
+			const rtt = r.ok === true && !r.retransmit && r.rtt > 0 ? fmt(r.rtt, r.slow ? 3 : 2) : '—';
+			const delta = (r.delta > 0 ? '+' : '') + fmt(r.delta, 2);
+			return compact ? [pair(label, stamp(r.at)), pair(rtt, previous), pair(delta, stats.outcome(r))]
+				: [stamp(r.at), label, previous, rtt, delta, stats.outcome(r)];
+		}), empty)];
+}
+
+async function showAnomalies(app, station) {
+	const target = station.t.name;
+	const dialog = modal(tr('异常明细', 'Anomalies'), tr('正在读取', 'Loading'), 'handshakes');
+	const scope = () => JSON.stringify([app.snapshot.status?.started, app.snapshot.revision,
+		app.portIdentity('timeline', target), app.snapshot.status?.targets?.[target]?.device]);
+	const current = scope();
+	const now = app.snapshot.now;
+	let invalidated = false;
+	dialog.update = () => {
+		if (dialog.open && !invalidated && current !== scope()) {
+			invalidated = true;
+			patch(dialog.inside, notice(tr('目标出口已变更', 'WAN or target changed')));
+		}
+	};
+	let content;
+	try {
+		const rows = await app.readRows('history', { kind: 'handshakes', target, from: now - 86400, to: now + 1 });
+		content = handshakeTable(rows, true);
+	} catch {
+		content = notice(tr('明细读取失败', 'Details unavailable'), 'err');
+	}
+	if (dialog.open && !invalidated) {
+		if (current !== scope()) return dialog.update();
+		patch(dialog.inside, h('div', 'head', (station.t.label || station.title) + ':' + station.t.port, h('small', null, tr('近 24 小时 · 最近 50 条', 'Last 24 h · latest 50'))), content);
+	}
+}
+
 function mapping(app, t) {
 	const info = stats.anchor.details(app.snapshot, t);
 	const label = stats.anchor.labels.anchor_enabled;
@@ -228,7 +274,19 @@ function comparison(app, station) {
 		[tr('成功率', 'Success rate'), ...samples.map(s => pct(stats.ratio(s?.Connected, s?.Attempted)))],
 		[tr('有效样本', 'Valid samples'), ...samples.map(s => fmt(s?.Valid))]
 	];
+	const events = stats.handshakes(station.history, app.prefs.businessEqual);
+	const canView = app.snapshot.features?.ports && !app.stale && t.enabled && live.address && live.wan === t.wan &&
+		live.device === t.device && live.target === t.address && live.port === t.port;
 	return [
+		h('section', 'panel tablebox',
+			h('div', 'head', h('h2', null, tr('业务握手', 'Live handshakes')), h('small', null, stats.periods[app.period]),
+				canView && button(tr('异常明细', 'View anomalies'), () => showAnomalies(app, station))),
+			h('div', 'tools', tr('中位收益 ', 'Median gain '), gain(events.typical.pct), diff(events.typical.delta),
+				h('small', 'muted', tr('同窗配对 ', 'Matched samples · ') + fmt(events.typical.n))),
+			table([tr('异常率', 'Rate'), tr('异常 / 尝试', 'Anomalies / Attempts'), tr('成功 >1秒', 'Success > 1 s'), tr('观测重传', 'Observed retransmissions'), tr('超时', 'Timeouts')], [[
+				pct(events.rate), fmt(events.abnormal) + ' / ' + fmt(events.attempts), fmt(events.slow),
+				fmt(events.retransmit), fmt(events.timeout)
+			]])),
 		h('section', 'panel tablebox', h('div', 'head', h('h2', null, tr('握手对比', 'TCP handshakes')), h('small', null, tr('最近样本 · ms', 'Recent samples · ms'))),
 			table([tr('指标', 'Metric'), ...stats.groups], metrics)),
 		mapping(app, t),
@@ -254,7 +312,7 @@ function age(now, at) {
 
 function portDetail(app, station, p) {
 	const { t, live, line } = station;
-	const dialog = modal(tr('源端口 ', 'Source port ') + p.port);
+	const dialog = modal(tr('源端口 ', 'Source port ') + p.port, null, 'handshakes');
 	let period = 2;
 	const identity = () => {
 		const current = app.snapshot.status?.targets?.[t.name];
@@ -281,8 +339,6 @@ function portDetail(app, station, p) {
 		const chart = spec.data.some(s => s.values.some(Number.isFinite)) && app.chart(spec);
 		const daily = recent.filter(r => r.kind === 'summary').reverse();
 		const detail = recent.filter(r => r.kind !== 'summary').reverse();
-		const result = r => r.retransmit ? tr('重传', 'Retransmit') : r.ok === false ? tr('失败', 'Failed') :
-			r.kind === 'recheck' && r.kept != null ? r.kept ? tr('通过', 'Passed') : tr('淘汰', 'Rejected') : r.ok === true ? tr('成功', 'OK') : '—';
 		patch(dialog.inside,
 			h('div', 'muted line', line + ' · ' + live.address + ' → ' + t.address + ':' + t.port),
 			h('div', 'head', toggle(stats.periods.slice(2), period - 2, i => { period = i + 2; draw(); }),
@@ -293,9 +349,7 @@ function portDetail(app, station, p) {
 			source.error && notice(source.error, 'err'), chart,
 			!daily.length || detail.length ? h('section', 'panel tablebox',
 				h('div', 'head', h('h2', null, tr('复测与使用', 'Retests and traffic'))),
-				table([tr('时间', 'Time'), tr('事件', 'Event'), 'RTT (ms)', tr('结果', 'Result')], detail.map(r => [
-					stamp(r.at), portEvents[r.kind] || r.kind, valid(r) ? fmt(r.rtt, 2) : '—', result(r)
-				]), source.loading ? tr('正在读取', 'Loading') : tr('暂无记录', 'No records'))) : null,
+				handshakeTable(detail, false, source.loading ? tr('正在读取', 'Loading') : tr('暂无记录', 'No records'))) : null,
 			daily.length ? h('section', 'panel tablebox', h('div', 'head', h('h2', null, tr('每日汇总', 'Daily summary'))),
 				table([tr('日期', 'Date'), tr('复测', 'Retest'), tr('已连接', 'Connected'), tr('有效数', 'Valid'), tr('均值 (ms)', 'Mean (ms)')], daily.map(r => [
 					stamp(r.at).slice(0, 5), fmt(r.checked ?? 0), fmt(r.connected ?? 0), fmt(r.n),

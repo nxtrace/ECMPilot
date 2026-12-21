@@ -3,8 +3,8 @@
 # Prepare scratch contexts from verified release bytes. Never run a downloaded script.
 set -euo pipefail
 test "$GITHUB_REPOSITORY" = nxtrace/ECMPilot
-test "$GITHUB_REF" = refs/tags/v1.2.0
-test "$(cat VERSION)" = 1.2.0
+test "$GITHUB_REF" = refs/tags/v1.2.1
+test "$(cat VERSION)" = 1.2.1
 test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 [[ "$RELEASE_RUN_ID" =~ ^[1-9][0-9]*$ && "$RSA_SHA256" =~ ^[0-9a-f]{64}$ ]]
 gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RELEASE_RUN_ID" |
