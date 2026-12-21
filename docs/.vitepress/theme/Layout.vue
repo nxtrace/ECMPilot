@@ -4,6 +4,7 @@ import { ChevronRight, ArrowLeft, ArrowRight, List, Check, History, FileText, Ex
 import SiteHeader from './SiteHeader.vue'
 import { contentInfo, repository } from './paths'
 import { copyText } from './copy.js'
+import release from '../../public/releases.json'
 const Home = defineAsyncComponent(() => import('./Home.vue'))
 const { page, zh, slug, label, text, root, readerMenu, adjacent, pageUrl, group } = contentInfo()
 const file = computed(() => page.value.frontmatter.source)
@@ -55,7 +56,7 @@ onUnmounted(() => { observer?.disconnect(); clearTimeout(timer) })
   <main v-else id="main" class="reading" :class="{ standalone: !group }">
     <aside v-if="group" class="directory" :aria-label="text('Chapters','章节')">
       <a class="version-link" :href="root+'reference/versions'">
-        <BookOpen :size="16"/>v1.0 <span>{{ text('Latest','稳定版') }}</span><ChevronRight :size="15"/>
+        <BookOpen :size="16"/>{{ release.tag }} <span>{{ text('Latest','稳定版') }}</span><ChevronRight :size="15"/>
       </a>
       <nav v-for="g of readerMenu" :key="g.en" :aria-label="zh?g.zh:g.en">
         <h2>{{ zh?g.zh:g.en }}</h2>
@@ -66,7 +67,7 @@ onUnmounted(() => { observer?.disconnect(); clearTimeout(timer) })
       <div class="crumbs">
         <a :href="root">ECMPilot</a><ChevronRight :size="13"/>
         <span>{{ group ? (zh ? group.zh : group.en) : text('Downloads','下载中心') }}</span>
-        <a v-if="group" class="small-version" :href="root+'reference/versions'">v1.0</a>
+        <a v-if="group" class="small-version" :href="root+'reference/versions'">{{ release.tag }}</a>
       </div>
       <details ref="mobile" class="mobile-index">
         <summary><List :size="16"/>{{ text('Contents','目录') }}</summary>

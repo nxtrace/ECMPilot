@@ -11,7 +11,7 @@ ECMPilot 在当前出口线路上测量 TCP 源端口，为代理、隧道和跨
 
 本地 WAN 无需独立公网地址，单条线路和动态 IPv4 都可用。使用共享公网、光猫路由或多层 NAT 时，用相同源端口重连。远端看到的公网地址和端口保持稳定，就先用普通优选。
 
-映射变化时，可尝试实验性 TCP 端口锚定。主线开发版默认关闭，须逐目标手动开启。v1.0.1 暂不提供。效果以实际业务的 TCP 握手为准。[自托管锚点](guide/anchor-server.md)
+映射变化时，可尝试实验性 TCP 端口锚定。需 v1.1.0，默认关闭，逐目标开启。效果以实际业务的 TCP 握手为准。[自托管锚点](guide/anchor-server.md)
 
 [适用自检](guide/fit.md) · [CGNAT 优化](guide/cgnat.md) · [安装前检查](start/preflight.md) · [下载套件](download.md) · [English](../index.md)
 

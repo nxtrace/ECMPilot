@@ -19,7 +19,7 @@
 
 需要 Linux 6.6 及以上、fw4、nftables NAT 和 Conntrack。其他补丁版本请核对内核模块和软件源。安装器会检查架构和版本系列，仍需自行核对固件和网络组件。
 
-全新安装或整套升级使用 [v1.0.1 套件](download.md)，两包均为 `1.0.1-r1`。[独立面板更新](download.md#panel-update)仅适用于旧版 `1.0.0-r1` 双包。
+全新安装或整套升级使用 [v1.1.0 套件](download.md)，两包均为 `1.1.0-r1`。[独立面板更新](download.md#panel-update)仅适用于旧版 `1.0.0-r1` 双包。
 
 ## ARM64 实验支持
 
@@ -46,6 +46,10 @@
 
 [查看内存、空间和实际出口](start/preflight.md) · [兼容性技术报告](development/compatibility-report.md)
 
+## 独立 Linux 服务端
+
+[ECMPilot Anchor](guide/anchor-server.md)提供 Linux `amd64` 和 `arm64`。安装脚本使用 systemd，另可用 Docker Compose 或独立程序。服务器架构与路由器的 `DISTRIB_ARCH` 分开选择。[服务端下载](download.md#anchor)
+
 ## 其他平台
 
 SNAPSHOT、预发布版及其他架构或版本系列不在支持范围内。请勿跨架构安装。当前仅处理 IPv4 TCP，IPv6 和 UDP 不参与优选。
@@ -54,7 +58,7 @@ SNAPSHOT、预发布版及其他架构或版本系列不在支持范围内。请
 
 **单 WAN 或动态公网可以用吗？** 可以。换址后重新建立库存，无需更改当前出口线路。
 
-**共享公网、光猫路由或多层 NAT 能用吗？** 先[核对上游映射](start/preflight.md)。重连时映射稳定，先用普通优选。映射变化时可查看 [CGNAT 优化](guide/cgnat.md)。实验性 TCP 端口锚定在主线开发版默认关闭，须逐目标手动开启。v1.0.1 暂不提供。效果以实际业务的 TCP 握手为准。
+**共享公网、光猫路由或多层 NAT 能用吗？** 先[核对上游映射](start/preflight.md)。重连时映射稳定，先用普通优选。映射变化时可查看 [CGNAT 优化](guide/cgnat.md)。v1.1.0 的实验性 TCP 锚定默认关闭，须逐目标手动开启。效果以实际业务的 TCP 握手为准。
 
 **现有防火墙还生效吗？** 转发策略保持不变。匹配连接的源 NAT 早于常规 fw4 地址伪装。观察模式也会隔离端口，启用前先[核对冲突](advanced/isolation.md)。完整恢复原 NAT 请看[撤销步骤](start/uninstall.md)。
 

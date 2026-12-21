@@ -1,8 +1,10 @@
 # TCP port selection behind CGNAT
 
-**Experimental and off by default.** This guide describes the development branch. The published v1.0.1 kits do not include anchoring. Fresh installs, upgrades, new targets, saved endpoints and a shared WAN address all leave it off.
+**Experimental in v1.1.0 and off by default.** Kits through v1.0.1 lack anchoring. Installing, upgrading, adding a target, retaining an endpoint or detecting a shared address never turns it on.
 
 Use ordinary selection when the public mapping is already stable. Consider an anchor when reconnecting from the same local port changes the public port, and a live connection to another endpoint can preserve the mapping. Only test services and listeners you have permission to use.
+
+[Install an anchor](anchor-server.md#install-anchor) · [Standalone downloads](../download.md#anchor) · [Docker Compose](anchor-server.md#docker-compose) · [Agent pack](../development/ai.md#cgnat)
 
 ## Choosing a mode by NAT type {#nat-types}
 
@@ -44,7 +46,7 @@ A WAN address in `100.64.0.0/10` or a private range suggests upstream NAT. Any l
 
 1. **Keep a baseline with anchoring off.** Pick one fixed service on one WAN. Compare the public address and port logged by the service on the initial probe, after cooldown and after longer gaps. Record missing remote evidence as unknown.
 2. **Prepare two echo endpoints.** [Deploy ECMPilot Anchor](anchor-server.md). Use different IPs to test across hosts or two ports on one IP to test that host. Neither endpoint may overlap an enabled service. The check endpoint must differ from every active anchor.
-3. **Opt in for one target.** Open Services → ECMPilot → Targets in LuCI and edit the target. Start in Observe. Turn on Upstream NAT anchor, choose ECMPilot Anchor, enter both endpoints and the optional key file ID, then apply. Observe opens real probes and leaves service traffic on ordinary ports.
+3. **Opt in for one target.** Open Services → ECMPilot → Targets in LuCI and edit the target. Start in Observe. Turn on Upstream NAT anchor, choose ECMPilot Anchor, enter both endpoints and the key file ID for authenticated listeners, then apply. Observe opens real probes and leaves service traffic on ordinary ports.
 4. **Wait for an open anchor.** Run the check in target details. The router holds one existing socket and uses its local source port to contact the second endpoint immediately, after about 130 seconds and again about 170 seconds later. Only one check runs per WAN device at a time. Queueing, resource guards and failures can delay or interrupt the check.
 5. **Read the result.** Consistent means all three public IPv4 and port pairs matched. A mismatch yields Changed once all samples are in. Missing evidence, a private reply, a lost socket or a timeout yields Unknown. Idle TCP sends no echo requests. The check never switches the target to Live.
 

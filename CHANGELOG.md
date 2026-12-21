@@ -1,11 +1,16 @@
 # Changelog
 
-## Unreleased · 未发布
+## [1.1.0](docs/releases/v1.1.0.md)
 
-- Add experimental [TCP port anchoring for some CGNAT networks](docs/guide/cgnat.md) and a [self-hosted Anchor service](docs/guide/anchor-server.md). Each target starts with anchoring off. A shared WAN address never triggers a check or changes the setting.
-- Keep primary buttons readable during the [compatibility check](docs/guide/fit.md) and include third-party notices when building LuCI with linked dependencies.
+- Add experimental [TCP anchoring](docs/guide/cgnat.md), disabled by default. LuCI shows anchor health, shared limits and explicit TCP mapping checks for each target.
+- Ship a [signed Linux installer, Docker images and static binaries](docs/guide/anchor-server.md) for amd64 and arm64. Keep server files separate from router kits. Add English and Chinese CGNAT guidance for agents.
+- Let compatible planned upgrades within one boot hand off qualified unused ports without extending their lifetime. Upgrades from v1.0.1 and anchored targets start cold.
+- Improve [compatibility check](docs/guide/fit.md) contrast, export the [field results](docs/results.md) and include third-party notices when building LuCI from linked dependencies.
 
-部分 CGNAT 网络可试用 [TCP 端口锚定](docs/zh/guide/cgnat.md)和[自托管锚点](docs/zh/guide/anchor-server.md)。默认关闭，需按目标手动开启。检测到共享地址不会自动自检或启用。修正[适用自检](docs/zh/guide/fit.md)按钮切换时的对比度及软链接构建 LuCI 时的第三方许可清单。
+- 新增实验性 [TCP 锚定](docs/zh/guide/cgnat.md)，默认关闭。LuCI 按目标提供连接状态、共享上限和 TCP 映射自检。
+- [Linux 服务器](docs/zh/guide/anchor-server.md)可选签名安装脚本、容器镜像或独立静态程序，支持 amd64 和 arm64。路由器套件单独提供。同步新增中英文 CGNAT 助手资料。
+- 兼容版本在同次系统启动内计划升级时，可交接合格的未用库存，保留原有效期。从 v1.0.1 升级和启用锚定的目标都需重新预热。
+- 修正[适用自检](docs/zh/guide/fit.md)主按钮对比度，提供[生产实测结果](docs/zh/results.md)，补齐使用软链接构建 LuCI 时的第三方许可声明。
 
 ## [1.0.1](docs/releases/v1.0.1.md)
 

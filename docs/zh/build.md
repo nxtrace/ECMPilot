@@ -4,7 +4,7 @@
 
 使用独立 Linux 构建机。参考环境为 Go 1.27.5、Node.js 24、npm 11、Python 3.12、Git、OpenSSL 3 和 GNU tar。安装 C 工具链、CMake、Meson、Ninja、pkg-config、OpenSSL 和 zlib 开发包、curl、zstd、fakeroot。Ubuntu 包名见工作流。Go 模块声明最低 Go 1.23，使用标准库和本地管理模块。
 
-检出对应版本的干净源码，或按签名清单验证后解压 `ECMPilot-v1.0.1-source.tar.gz`。在项目根目录执行命令。签名密钥保存在源码树以外的新目录。
+检出对应版本的干净源码，或按签名清单验证后解压 `ECMPilot-v1.1.0-source.tar.gz`。在项目根目录执行命令。签名密钥保存在源码树以外的新目录。
 
 ```sh
 set -eu
@@ -43,10 +43,13 @@ python3 tools/release.py --packages "$work/packages" --keys "$work/keys" --out "
 (
     cd "$work/release"
     usign -V -p ecmpilot.pub -m SHA256SUMS -x SHA256SUMS.sig
+    openssl dgst -sha256 -verify ecmpilot.rsa.pub -signature SHA256SUMS.rsa.sig SHA256SUMS
     sha256sum -c SHA256SUMS
-    sha256sum ecmpilot.pub
+    sha256sum ecmpilot.pub ecmpilot.rsa.pub
 )
 ```
+
+发行工具同时构建两个 Linux 架构的 Anchor 独立程序与压缩包，安装脚本固定该版 RSA 公钥摘要。usign 和 OpenSSL 验证同一份清单。镜像由[独立工作流](../../.github/workflows/anchor-image.yml)读取已验签的程序打包。
 
 发行工具按 Git 跟踪清单收集源码，逐个对照 `package-lock.json` 核验依赖。可用 `--npm-cache /path/to/vendor/npm` 复用已核验的 npm 归档。私钥单独保存，禁止写入安装包、源码、CI 产物和日志。本机构建使用自己的签名，安装前通过可信渠道核实公钥指纹。
 

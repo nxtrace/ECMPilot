@@ -1,5 +1,9 @@
 # Release history
 
+## v1.1.0 · Experimental anchoring
+
+[CGNAT anchoring](../guide/cgnat.md) is off by default and enabled per target. A [separate Linux server](../guide/anchor-server.md) supports manual two-endpoint checks. [Planned pool handoff](../reference/cli.md#pool-handoff) requires compatible cores and unanchored targets. An upgrade from v1.0.1 still warms up from scratch. Check [Downloads](../download.md) for published files.
+
 ## v1.0.1 · x86_64 and experimental ARM64
 
 The core and LuCI are both `1.0.1-r1`. Frequently used targets start first. Warm-up allows up to 8 probes per second, then drops to 4. Qualified spares cover gaps near the front of the queue. The service can start a planned retest early when several ports approach expiry. Ordinary fallback and the 125-second cooldown remain in force.

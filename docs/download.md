@@ -8,9 +8,19 @@ The router must control the source port of new IPv4 TCP connections. Verify the 
 
 ## New installation
 
-**v1.0.1** includes the core and both LuCI views. Both packages are at `1.0.1-r1`. Use the same kit for a core-only installation. [Installation guide](install.md)
+The full kit contains the core and both LuCI views. Use it for a core-only installation too. [Installation guide](install.md)
 
 <!-- interactive -->
+
+<a id="anchor"></a>
+
+## Linux anchor server
+
+Run ECMPilot Anchor on an authorized Linux host. Check the client’s actual public egress before using the authenticated pair. The router uses the kit above.
+
+[Installer](guide/anchor-server.md#install-anchor) · [Standalone files and signatures](guide/anchor-server.md#server-files) · [Docker Compose](guide/anchor-server.md#docker-compose) · [TCP check](guide/cgnat.md#tcp-check)
+
+<!-- anchor-downloads -->[See published server files](https://ecmpilot.nxtrace.org/en/download#anchor)
 
 <a id="panel-update"></a>
 
@@ -22,10 +32,11 @@ The router must control the source port of new IPv4 TCP connections. Verify the 
 
 ## Verify the publisher
 
-Save each release in a separate directory. Download the archive, `SHA256SUMS`, `SHA256SUMS.sig` and `ecmpilot.pub` together. Authenticate the release page through a trusted channel. Compare `sha256sum ecmpilot.pub` with the fingerprint in the [v1.0.1 release notes](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1) or the corresponding row below.
+Keep each release in its own directory. Download the archive, `SHA256SUMS`, `SHA256SUMS.sig` and `ecmpilot.pub` together. Authenticate the publisher independently. Compare `sha256sum ecmpilot.pub` with the matching release notes or the table below.
 
 | Release and verification files | Public key SHA-256 |
 | --- | --- |
+<!-- release-key -->
 | [Full kit v1.0.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1) | `23294e9c4ce68b58e33b48c12fed829006b361454f952a358b3da7f253ec9570` |
 | [Full kit v1.0.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.0) | `a3424eb46d8b6726abeee7c79cf1158807729b2d09e1dcab9bc6f26b0336700e` |
 | [LuCI update 1.0.0-r2](https://github.com/nxtrace/ECMPilot/releases/tag/luci-v1.0.0-r2) | `cb749f79d16a702925dc2a7f47d1ea576309d4c8c80638bf44d3b386bb873937` |

@@ -71,12 +71,13 @@ const index = object({rows:{type:'array', items:row, maxItems:Number(extract(ver
 for (const value of [...target.properties.mode.enum, ...target.properties.strategy.enum, ...target.properties.dns.enum])
   if (!validate.includes('"' + value + '"')) throw Error('Unknown option ' + value)
 export function schemas(folder) {
+  const release = JSON.parse(readFileSync('docs/public/releases.json', 'utf8'))
   const ajv = new Ajv2020({strict:true})
   mkdirSync(folder,{ recursive:true })
   for (const [key,body] of Object.entries({config,targets,versions:index})) {
     const name = key + '.schema.json'
     const schema = {$schema:'https://json-schema.org/draft/2020-12/schema', $id:site+'/schemas/'+name,
-      title:'ECMPilot 1.0 · ' + key, ...body}
+      title:'ECMPilot ' + release.tag + ' · ' + key, ...body}
     ajv.compile(schema)
     writeFileSync(join(folder,name), JSON.stringify(schema,null,2)+'\n')
   }

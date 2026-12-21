@@ -1,6 +1,6 @@
 # Commands and RPC
 
-These commands describe v1.0.1 and panel API 1. Keep command output local. Snapshots include endpoints and configuration metadata. The status fields `probe_warmup` and `probe_limit` show warm-up and the current cap. In `system`, compare `AvailableKiB` with `MemoryWarnKiB` and `MemoryStopKiB`. The tier uses `MemTotalKiB`.
+These commands describe v1.1.0 and panel API 1. Keep command output local. Snapshots include endpoints and configuration metadata. The status fields `probe_warmup` and `probe_limit` show warm-up and the current cap. In `system`, compare `AvailableKiB` with `MemoryWarnKiB` and `MemoryStopKiB`. The tier uses `MemTotalKiB`.
 
 ## Read current status
 
@@ -29,11 +29,11 @@ Use `/etc/init.d/ecmp-optimizer` with one action. No additional flags are needed
 | `restart` | Rebuild the pool. New arrivals can use ordinary ports during warm-up. |
 | `withdraw` | Remove the plugin table only after shutdown. See [removal](../start/uninstall.md). |
 
-The service launches `/usr/sbin/ecmp-optimizer` without arguments. In v1.0.1 the only positional forms are `withdraw`, `legacy-target` (legacy target history stream) and `panel` (internal JSON over standard input). The latter takes `kind` with `target`, `wan`, `from`, `to`, `port` and `action` as applicable. Kinds include `version`, `resource`, `target`, `daily`, `event`, `ports`, `timeline` and `command`. Use LuCI for state changes to retain preview and permission checks.
+The service launches `/usr/sbin/ecmp-optimizer` without arguments. Besides the planned upgrade command below, the positional forms are `withdraw`, `legacy-target` (legacy target history stream) and `panel` (internal JSON over standard input). The latter takes `kind` with `target`, `wan`, `from`, `to`, `port` and `action` as applicable. Kinds include `version`, `resource`, `target`, `daily`, `event`, `ports`, `timeline` and `command`. Use LuCI for state changes to retain preview and permission checks.
 
 <a id="pool-handoff"></a>
 
-## Pool handoff during upgrades (development only)
+## Pool handoff during upgrades (from v1.1.0)
 
 **Absent from v1.0.1.** Both cores must support the same handoff format. The first upgrade from an older core, ordinary stops and restarts all start cold. The installer does not request a handoff.
 
@@ -73,4 +73,4 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"target\",\"limit\":8
 
 Do not share proofs or replay writes after a conflict. Reconcile pending UCI edits and verify [version compatibility](versions.md).
 
-The development branch adds manual `anchor_check` with `revision`, `confirm: true` and `target`. Omit `port`. Configure both echo endpoints and enable anchoring on this target first. After acceptance read `anchor.check`. See the [TCP check](../guide/cgnat.md#tcp-check).
+Version v1.1.0 adds manual `anchor_check` with `revision`, `confirm: true` and `target`. Omit `port`. Configure both echo endpoints and enable anchoring on this target first. After acceptance read `anchor.check`. See the [TCP check](../guide/cgnat.md#tcp-check).

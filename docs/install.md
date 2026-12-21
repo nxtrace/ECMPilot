@@ -2,9 +2,11 @@
 
 [中文](zh/install.md) · [Compatibility](compatibility.md) · [Configuration](configuration.md)
 
-Complete the [pre-installation checklist](start/preflight.md). Match `DISTRIB_ARCH` in `/etc/openwrt_release` to the [signed v1.0.1 kit](download.md). Both packages are `1.0.1-r1`. New installations start disabled with no targets. ARM64 support is experimental and limited to QEMU validation.
+Complete the [pre-installation checklist](start/preflight.md). Match `DISTRIB_ARCH` in `/etc/openwrt_release` to the [signed v1.1.0 kit](download.md). Both packages are `1.1.0-r1`. New installations start disabled with no targets. ARM64 support is experimental and limited to QEMU validation.
 
 Check the [memory tiers](compatibility.md#memory-tiers). Start with one target at 256 MiB, a few at 384 MiB. We recommend 512 MiB or more. At 1 GiB there is more room for other services. For an existing installation, follow [upgrade and rollback](start/upgrade.md).
+
+Behind upstream NAT, [check TCP mappings](guide/cgnat.md#tcp-check) first. A stable mapping needs only the router kit. For frequent changes, assess a [separate Linux anchor](guide/anchor-server.md). Kits through v1.0.1 lack anchoring.
 
 ## Install dependencies
 
@@ -19,7 +21,7 @@ On custom builds, also check fw4, nftables NAT, Conntrack and matching kernel mo
 
 ## Verify and install the kit
 
-Download `ECMPilot-v1.0.1-<arch>.tar.gz`, `ecmpilot.pub`, `SHA256SUMS` and `SHA256SUMS.sig` from the same [v1.0.1 release](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1). Copy these four files to a new directory under `/tmp`. Authenticate the release page and compare the SHA-256 of `ecmpilot.pub` with the fingerprint in its release notes. A key downloaded alongside the archive does not independently establish who published it.
+Download `ECMPilot-v1.1.0-<arch>.tar.gz`, `ecmpilot.pub`, `SHA256SUMS` and `SHA256SUMS.sig` from the same [v1.1.0 release](download.md). Copy these four files to a new directory under `/tmp`. Authenticate the release page and compare the SHA-256 of `ecmpilot.pub` with the fingerprint in its release notes. A key downloaded alongside the archive does not independently establish who published it.
 
 ```sh
 sha256sum ecmpilot.pub
@@ -31,13 +33,13 @@ Continue after the fingerprint matches. Run in that directory.
 (
   set -e
   . /etc/openwrt_release
-  kit="ECMPilot-v1.0.1-${DISTRIB_ARCH}.tar.gz"
+  kit="ECMPilot-v1.1.0-${DISTRIB_ARCH}.tar.gz"
   usign -V -p ecmpilot.pub -m SHA256SUMS -x SHA256SUMS.sig
   awk -v name="$kit" '$2 == name { print }' SHA256SUMS > kit.sha256
   test "$(wc -l < kit.sha256)" -eq 1
   sha256sum -c kit.sha256
   tar xzf "$kit"
-  cd "ECMPilot-1.0.1-${DISTRIB_ARCH}"
+  cd "ECMPilot-1.1.0-${DISTRIB_ARCH}"
   sh install.sh verify
   sh install.sh install
 )
@@ -47,7 +49,7 @@ Use `sh install.sh core` in place of the last command for a standalone service. 
 
 ## Graphical installation
 
-On **24.10**, substitute the exact architecture for `<arch>` and verify and unpack the kit on a trusted computer. In **System → Software → Upload Package**, install `ecmp-optimizer_1.0.1-r1_<arch>.ipk` first, then `luci-app-ecmp-optimizer_1.0.1-r1_<arch>.ipk`. Confirm dependencies at each step. Sign in again and open **Services → ECMPilot**.
+On **24.10**, substitute the exact architecture for `<arch>` and verify and unpack the kit on a trusted computer. In **System → Software → Upload Package**, install `ecmp-optimizer_1.1.0-r1_<arch>.ipk` first, then `luci-app-ecmp-optimizer_1.1.0-r1_<arch>.ipk`. Confirm dependencies at each step. Sign in again and open **Services → ECMPilot**.
 
 On **25.12**, use the signed kit above, then continue in LuCI. The default trust store may reject the project APK key. Keep signature verification enabled.
 

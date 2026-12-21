@@ -35,7 +35,7 @@ With permission, reconnect to the same server IP and port after different idle i
 | The mapping changes both with and without an anchor | Not suitable in this setup |
 | No evidence from reconnecting without an anchor | Further checks needed |
 
-Anchoring is experimental and off by default on the development branch. The published v1.0.1 kits do not include it. Matching replies from two echo endpoints cannot establish reuse by the service. Even confirmed reuse does not guarantee lower latency.
+Experimental anchoring requires v1.1.0 and is off by default. Kits through v1.0.1 lack it. Matching replies from two echo endpoints cannot establish reuse by the service. Even confirmed reuse does not guarantee lower latency.
 
 ## Step 3. Check the service and permission
 

@@ -1,6 +1,6 @@
 # Compatibility test report
 
-[System requirements](../compatibility.md) · [Pre-installation checklist](../start/preflight.md) · [v1.0.1 builds and verification jobs](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
+[System requirements](../compatibility.md) · [Pre-installation checklist](../start/preflight.md) · [v1.1.0 router and server checks](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [v1.0.1 builds and verification jobs](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
 ## v1.0.1 · x86_64 upgrades
 
@@ -38,7 +38,7 @@ Each of the four firmware versions above ran with `aarch64_generic`, `aarch64_co
 
 ## v1.0.0 · Historical checks
 
-The following measurements used the original packages and fixed memory thresholds. See the v1.0.1 results above for the current behavior.
+The following measurements used the original packages and fixed memory thresholds. The v1.0.1 results above used dynamic thresholds.
 
 ### Firmware and packages
 

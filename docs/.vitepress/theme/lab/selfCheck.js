@@ -1,5 +1,9 @@
 import fullRelease from '../../../public/releases.json' with { type: 'json' }
 
+import { anchorAssets } from '../../../../tools/docs/anchor.mjs'
+
+export const anchorRelease = anchorAssets(fullRelease)
+
 // Only exact full-kit names in the published manifest qualify. Never use a
 // standalone package or the source archive to infer installation support.
 export { fullRelease }
@@ -267,7 +271,9 @@ export function assess(a, t) {
           network.link = nat
           network.notes.push(t('用实际业务核对 TCP 映射复用。', 'Verify TCP mapping reuse at the actual service.'))
         }
-        network.notes.push(t('开发分支默认关闭，v1.0.1 不含锚定。', 'Off by default on the development branch. Not included in v1.0.1.'))
+        network.notes.push(anchorRelease
+          ? t('锚定默认关闭，逐目标开启。', 'Anchoring is off by default. Enable it per target.')
+          : t('当前发布版不含锚定。', 'The current release does not include anchoring.'))
       } else {
         network.state = 'pass'
         network.label = t('支持普通优选', 'Standard selection supported')

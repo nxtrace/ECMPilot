@@ -1,6 +1,6 @@
 # Target options
 
-Use a named `config target` section. Names have 1–32 ASCII letters, digits or underscores. Reserve `main` for the service. Keep names stable for history and drafts. Rules follow v1.0.1 except where marked experimental.
+Use a named `config target` section. Names have 1–32 ASCII letters, digits or underscores. Reserve `main` for the service. Keep names stable for history and drafts. Rules follow v1.1.0. Kits through v1.0.1 lack anchor options.
 
 `—` means unset. `*` means required in hand-written UCI.
 
@@ -92,7 +92,7 @@ Use a named `config target` section. Names have 1–32 ASCII letters, digits or 
 | `anchor_key` | `[a-zA-Z0-9_]{1,32}` | `—` | Optional file ID for `echo`. Only the ID belongs here. |
 | `anchor_check` | IPv4:port | `—` | Independent `echo` endpoint for a manual check only. Must differ from all enabled services and anchors. |
 
-These fields are experimental in the development branch. See [CGNAT](../guide/cgnat.md) and [budgets](global.md#anchor-limits).
+Anchoring is experimental and off by default. See [CGNAT](../guide/cgnat.md) and [budgets](global.md#anchor-limits).
 
 <a id="metadata"></a>
 

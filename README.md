@@ -25,7 +25,9 @@ Your WAN doesn’t need a dedicated public IPv4 address. One WAN is enough, and 
 
 **[Check fit](https://ecmpilot.nxtrace.org/en/guide/fit)** · **[CGNAT options](docs/guide/cgnat.md)** · [Pre-installation checklist](docs/start/preflight.md) · [Tested firmware](docs/compatibility.md) · [Downloads and signatures](https://ecmpilot.nxtrace.org/en/download)
 
-**Experimental TCP port anchoring** can help when a mapping expires between connections. Development builds let you enable it per target. It’s off by default and unavailable in v1.0.1. [Host ECMPilot Anchor](docs/guide/anchor-server.md) or use an authorized idle listener. Service traffic stays direct.
+When the same TCP source port gets a different public mapping after reconnecting, consider **experimental anchoring** in v1.1.0. It is off by default and enabled per target. Start in observation mode. Service traffic stays direct. Kits through v1.0.1 lack this feature.
+
+Host [ECMPilot Anchor](docs/guide/anchor-server.md) on an authorized Linux server. Choose the [installer](https://ecmpilot.nxtrace.org/en/guide/anchor-server#install-anchor), a [standalone download](https://ecmpilot.nxtrace.org/en/download#anchor) or [Docker Compose](docs/guide/anchor-server.md#docker-compose). Both default TCP listeners, 34125 and 34126, share a dedicated key. Allow only the client’s actual public egress. [Check the mapping](docs/guide/cgnat.md#tcp-check) · [Agent pack](https://ecmpilot.nxtrace.org/en/ai/cgnat.txt)
 
 ## When it helps
 
@@ -53,9 +55,9 @@ The field observation was short and used random TCP probes as a reference. Resul
 | --- | --- |
 | `ecmp-optimizer` | Standalone Go service, UCI, procd and ubus |
 | `luci-app-ecmp-optimizer` | Optional LuCI package with the Vue / Naive UI dashboard and classic fallback |
-| `ECMPilot-v1.0.1-<arch>.tar.gz` | Both APK and IPK packages, signed checksums and an installer |
+| `ECMPilot-v1.1.0-<arch>.tar.gz` | Both APK and IPK packages, signed checksums and an installer |
 
-- **New installation.** The [v1.0.1 kit](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1) installs the core and optional LuCI at `1.0.1-r1`. The service starts disabled. Add a target under **Services → ECMPilot**.
+- **New installation.** The [v1.1.0 kit](https://ecmpilot.nxtrace.org/en/download) installs the core and optional LuCI at `1.1.0-r1`. The service starts disabled. Add a target under **Services → ECMPilot**.
 - **v1.0.0 LuCI only · x86_64.** The [1.0.0-r2 update](https://github.com/nxtrace/ECMPilot/releases/tag/luci-v1.0.0-r2) adds bilingual help. Both packages must already be at `1.0.0-r1`. Use the [update's own key and rollback instructions](docs/start/upgrade.md).
 
 ## Reference

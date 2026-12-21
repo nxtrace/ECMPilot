@@ -1,17 +1,31 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { Check, Copy, Download, FileText } from '@lucide/vue'
+import { site } from '../../../../tools/docs/catalog.mjs'
 import { tasks } from '../../../../tools/docs/tasks.mjs'
 import { copyText } from '../copy.js'
 const props = defineProps({ zh:Boolean })
 const selected = ref('overview')
 const done = ref('')
 const href = computed(() => (props.zh ? '/zh/' : '/en/') + 'ai/' + selected.value + '.txt')
+function openTopic() {
+  const id = location.hash.slice(1)
+  if (Object.hasOwn(tasks, id)) {
+    selected.value = id
+    done.value = ''
+  }
+}
+onMounted(() => {
+  openTopic()
+  window.addEventListener('hashchange', openTopic)
+})
+onUnmounted(() => window.removeEventListener('hashchange', openTopic))
 const prompt = computed(() => tasks[selected.value][props.zh ? 3 : 2])
 async function copy(what) {
   const url = href.value
   try {
-    let text = prompt.value
+    const reference = props.zh ? '先阅读以下资料，无法访问时请向我索取离线文本。' : 'Read the following pack first. Ask me for its offline text if unavailable.'
+    let text = reference + '\n' + site + url + '\n\n' + prompt.value
     if (what === 'pack') {
       const response = await fetch(url, { referrerPolicy: 'no-referrer' })
       if (!response.ok || !response.headers.get('content-type')?.includes('text/plain')) throw Error()
@@ -19,8 +33,8 @@ async function copy(what) {
     }
     if (url !== href.value) return
     await copyText(text)
-    done.value = what
-  } catch { done.value = 'error' }
+    if (url === href.value) done.value = what
+  } catch { if (url === href.value) done.value = 'error' }
 }
 </script>
 <template>

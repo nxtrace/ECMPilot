@@ -4,7 +4,7 @@
 
 Use a separate Linux build host. The reference tools are Go 1.27.5, Node.js 24 with npm 11, Python 3.12, Git, OpenSSL 3 and GNU tar. Install a C toolchain, CMake, Meson, Ninja, pkg-config, OpenSSL and zlib headers, curl, zstd and fakeroot. The CI job lists Ubuntu package names. The Go modules target Go 1.23 or newer, use the standard library and resolve the shared management code locally.
 
-Use a clean checkout of the release tag or unpack the matching `ECMPilot-v1.0.1-source.tar.gz` after verifying its signed checksum. Work from the project root. Use a new directory outside the checkout for keys.
+Use a clean checkout of the release tag or unpack the matching `ECMPilot-v1.1.0-source.tar.gz` after verifying its signed checksum. Work from the project root. Use a new directory outside the checkout for keys.
 
 ```sh
 set -eu
@@ -43,10 +43,13 @@ python3 tools/release.py --packages "$work/packages" --keys "$work/keys" --out "
 (
     cd "$work/release"
     usign -V -p ecmpilot.pub -m SHA256SUMS -x SHA256SUMS.sig
+    openssl dgst -sha256 -verify ecmpilot.rsa.pub -signature SHA256SUMS.rsa.sig SHA256SUMS
     sha256sum -c SHA256SUMS
-    sha256sum ecmpilot.pub
+    sha256sum ecmpilot.pub ecmpilot.rsa.pub
 )
 ```
+
+The release tool also builds both Linux Anchor binaries and archives. The installer pins the RSA public key digest for this release. Both usign and OpenSSL verify the same manifest. A [separate workflow](../.github/workflows/anchor-image.yml) packages the verified executables into a multi-platform image.
 
 The source archive uses Git-tracked names. The release tool verifies each npm archive against `package-lock.json`. To reuse the verified npm archives, pass `--npm-cache /path/to/vendor/npm`. Keep private keys separate, never in packages, the checkout, CI artifacts or logs. A local build uses your key. Check the public-key fingerprint through an authenticated channel before installing.
 

@@ -1,6 +1,6 @@
 # 命令与接口
 
-适用于 v1.0.1 和面板 API 1。快照包含端点和配置元数据，命令输出仅在本地查看。 `probe_warmup` 和 `probe_limit` 分别表示预热状态与当前上限。在 `system` 中，将 `AvailableKiB` 与 `MemoryWarnKiB`、`MemoryStopKiB` 对照。按 `MemTotalKiB` 选档。
+按 v1.1.0 和面板 API 1 说明。快照包含端点和配置元数据，命令输出仅在本地查看。 `probe_warmup` 和 `probe_limit` 分别表示预热状态与当前上限。在 `system` 中，将 `AvailableKiB` 与 `MemoryWarnKiB`、`MemoryStopKiB` 对照。按 `MemTotalKiB` 选档。
 
 ## 读取当前状态
 
@@ -29,11 +29,11 @@ ubus call luci.ecmp_optimizer snapshot
 | `restart` | 重建库存。预热时新连接可能使用普通端口。 |
 | `withdraw` | 仅在停服后撤销专表，见[卸载](../start/uninstall.md)。 |
 
-服务以无参数方式启动 `/usr/sbin/ecmp-optimizer`。v1.0.1 的位置参数仅支持 `withdraw`、`legacy-target`（兼容旧目标历史流）和 `panel`（标准输入中的内部 JSON）。后者按需接收 `kind`、`target`、`wan`、`from`、`to`、`port`、`action`。类型包括 `version`、`resource`、`target`、`daily`、`event`、`ports`、`timeline`、`command`。变更通过 LuCI 操作以保留预览和权限检查。
+服务以无参数方式启动 `/usr/sbin/ecmp-optimizer`。除下述计划升级命令外，位置参数支持 `withdraw`、`legacy-target`（兼容旧目标历史流）和 `panel`（标准输入中的内部 JSON）。后者按需接收 `kind`、`target`、`wan`、`from`、`to`、`port`、`action`。类型包括 `version`、`resource`、`target`、`daily`、`event`、`ports`、`timeline`、`command`。变更通过 LuCI 操作以保留预览和权限检查。
 
 <a id="pool-handoff"></a>
 
-## 升级时交接库存（开发版）
+## 升级时交接库存（v1.1.0 起）
 
 **v1.0.1 未包含此功能。** 新旧核心须支持同一交接格式。从不支持交接的旧版首次升级、普通停启和重启都要重新预热。安装器不会自动请求交接。
 
@@ -73,4 +73,4 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"target\",\"limit\":8
 
 凭证不可分享。发生冲突后先处理未提交的 UCI 变更，核对[版本兼容性](versions.md)，勿重放写入请求。
 
-开发分支还支持手动 `anchor_check`，同样需要 `revision`、`confirm: true`、`target`，省略 `port`。使用前先配置两个回显端点并启用该目标的锚定。请求通过后查阅 `anchor.check`，详见 [TCP 自检](../guide/cgnat.md#tcp-check)。
+v1.1.0 支持手动 `anchor_check`，同样需要 `revision`、`confirm: true`、`target`，省略 `port`。使用前先配置两个回显端点并启用该目标的锚定。请求通过后查阅 `anchor.check`，详见 [TCP 自检](../guide/cgnat.md#tcp-check)。

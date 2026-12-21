@@ -8,9 +8,19 @@
 
 ## 全新安装
 
-**v1.0.1** 包含核心和两版 LuCI，包版本均为 `1.0.1-r1`。仅安装核心也使用此套件。[安装步骤](install.md)
+完整套件包含核心和两版 LuCI。仅安装核心也使用此套件。[安装步骤](install.md)
 
 <!-- interactive -->
+
+<a id="anchor"></a>
+
+## Linux 锚定服务
+
+ECMPilot Anchor 仅安装在获准使用的 Linux 主机上。使用默认的两处认证回显前，核对客户端实际出口。路由器仍安装上方套件。
+
+[一键安装](guide/anchor-server.md#install-anchor) · [独立程序与验签](guide/anchor-server.md#server-files) · [Docker Compose](guide/anchor-server.md#docker-compose) · [TCP 自检](guide/cgnat.md#tcp-check)
+
+<!-- anchor-downloads -->[查看已发布的服务器文件](https://ecmpilot.nxtrace.org/zh/download#anchor)
 
 <a id="panel-update"></a>
 
@@ -22,15 +32,16 @@
 
 ## 核验发布者
 
-每套文件单独存放。下载对应压缩包、`SHA256SUMS`、`SHA256SUMS.sig` 和 `ecmpilot.pub`。通过可信渠道核实发布来源，运行 `sha256sum ecmpilot.pub`，对照 [v1.0.1 发行说明](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)或下表对应版本的公钥指纹。
+各版本分目录保存。下载对应压缩包、`SHA256SUMS`、`SHA256SUMS.sig` 和 `ecmpilot.pub`。先通过独立可信渠道核对对应版本的发布者，再用 `sha256sum ecmpilot.pub` 与发行说明或下表对照。
 
 | 发布与校验 | 公钥 SHA-256 |
 | --- | --- |
+<!-- release-key -->
 | [完整套件 v1.0.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1) | `23294e9c4ce68b58e33b48c12fed829006b361454f952a358b3da7f253ec9570` |
 | [完整套件 v1.0.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.0) | `a3424eb46d8b6726abeee7c79cf1158807729b2d09e1dcab9bc6f26b0336700e` |
 | [面板更新 1.0.0-r2](https://github.com/nxtrace/ECMPilot/releases/tag/luci-v1.0.0-r2) | `cb749f79d16a702925dc2a7f47d1ea576309d4c8c80638bf44d3b386bb873937` |
 
-两套公钥不同。按对应教程验签并校验压缩包后再解压。任一步不通过都应停止安装。
+不同版本的公钥可能不同。按对应教程验签并校验压缩包后再解压。任一步不通过都应停止安装。
 
 ## 其他下载
 

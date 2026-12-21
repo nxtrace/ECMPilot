@@ -1,6 +1,6 @@
 # 兼容性技术报告
 
-[系统要求](../compatibility.md) · [安装前检查](../start/preflight.md) · [v1.0.1 发布与验证任务](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
+[系统要求](../compatibility.md) · [安装前检查](../start/preflight.md) · [v1.1.0 路由器与服务端验证](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [v1.0.1 发布与验证任务](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
 ## v1.0.1 · x86_64 升级
 
@@ -38,7 +38,7 @@
 
 ## v1.0.0 · 历史验证
 
-以下记录使用初版软件包和固定内存阈值。当前行为参见上方 v1.0.1 实测。
+以下记录使用初版软件包和固定内存阈值。上方 v1.0.1 结果采用动态阈值。
 
 ### 系统与软件包
 

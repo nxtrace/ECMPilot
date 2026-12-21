@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { parse } from 'parse5'
 import { unzipSync } from 'fflate'
+import { anchorAssets } from './anchor.mjs'
 import { entries, sourcePath, locales, site } from './catalog.mjs'
 
 const dist = 'docs/.vitepress/dist'
@@ -18,6 +19,29 @@ const anchors = new Map()
 const links = []
 const sha = data => createHash('sha256').update(data).digest('hex')
 const help = read('packages/luci-app-ecmp-optimizer/files/www/luci-static/resources/ecmp/help.js')
+
+const release = JSON.parse(read('docs/public/releases.json'))
+const anchor = anchorAssets(release)
+const script = dist + '/install-anchor.sh'
+if (anchor && (!existsSync(script) || sha(readFileSync(script)) !== anchor.installer.sha256)) fail('Anchor installer digest')
+if (!anchor && existsSync(script)) fail('Unexpected Anchor installer')
+if (!preview) for (const lang of locales) {
+  const pack = read(dist + '/' + lang + '/ai/cgnat.txt')
+  const first = read(dist + '/' + lang + '/ai/install.txt')
+  for (const chapter of ['guide/cgnat', 'guide/anchor-server']) {
+    if (![pack, first].every(text => text.includes(site + '/' + lang + '/' + chapter)))
+      fail(lang + ' incomplete Anchor reference: ' + chapter)
+  }
+  if (!pack.startsWith('# ECMPilot ' + release.tag + ' · ')) fail(lang + ' wrong AI release')
+  if (anchor) {
+    if (!pack.includes(anchor.installer.sha256) || !pack.includes(site + '/install-anchor.sh'))
+      fail(lang + ' incomplete verified installer command')
+    if (!anchor.files.every(f => first.includes(f.url) && first.includes(f.sha256)))
+      fail(lang + ' incomplete server downloads')
+  } else if (pack.includes(site + '/install-anchor.sh') || pack.includes('ghcr.io/nxtrace/ecmpilot-anchor:')) {
+    fail(lang + ' unpublished server file')
+  }
+}
 
 function visit(node, fn) {
   if (node.tagName) fn(node.tagName, Object.fromEntries(node.attrs.map(a=>[a.name,a.value])))

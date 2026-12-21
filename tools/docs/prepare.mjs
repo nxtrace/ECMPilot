@@ -3,6 +3,11 @@ import { dirname, join, posix } from 'node:path'
 import { entries, groups, locales, repository, route, site, sourcePath } from './catalog.mjs'
 
 import { schemas } from './schema.mjs'
+import { anchorAssets, anchorMarkdown } from './anchor.mjs'
+
+const release = JSON.parse(readFileSync('docs/public/releases.json', 'utf8'))
+const anchor = anchorAssets(release)
+const published = release.tag.slice(1)
 
 const generated = 'docs/.vitepress/generated'
 const content = 'docs/.vitepress/content'
@@ -73,7 +78,17 @@ for (const locale of locales) {
     if (slug !== 'index' && !active.has(slug)) continue
     const file = sourcePath(locale, slug)
     const root = slug === 'index'
-    const src = readFileSync(file, 'utf8').trim()
+    let src = readFileSync(file, 'utf8').trim()
+    // Router installation examples and AI exports follow the published kits, even on a newer source tree.
+    if (['install', 'start/upgrade', 'build'].includes(slug)) src = src.replaceAll('1.1.0', published)
+    if (slug === 'compatibility') src = src.replace(/^.*1\.1\.0-r1.*$/m, line => line.replaceAll('1.1.0', published))
+    if (slug === 'download') {
+      const key = release.assets.find(asset => asset.name === 'ecmpilot.pub')
+      const row = anchor ? `| [${zh ? '完整套件' : 'Complete kit'} ${release.tag}](${release.url}) | \`${key.sha256}\` |` : ''
+      src = src.replace('<!-- release-key -->\n', row ? row + '\n' : '')
+    }
+    if (slug === 'reference/versions' && !anchor)
+      src = src.split('\n').filter(line => !line.includes('1.1.0-r1')).join('\n')
     const heading = src.match(/^# (.+)$/m)?.[1] || (zh ? zhTitle : enTitle)
     const first = src.split('\n').find(s => s.length > 25 && !/^[\s[!#|<`>*-]/.test(s)) || heading
     const frontmatter = {
@@ -81,7 +96,9 @@ for (const locale of locales) {
       description: first.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*]/g, '').slice(0, zh ? 100 : 162),
       slug, source: file, language: locale
     }
-    let body = render(file, src, false)
+    if (slug === 'guide/anchor-server') src = anchorMarkdown(src, release, zh, site)
+    const page = slug === 'download' && anchor ? src.replace(/<!-- anchor-downloads -->[^\n]*/, '<PortalTool kind="server" :zh="' + zh + '" />') : src
+    let body = render(file, slug === 'download' ? anchorMarkdown(page, release, zh, site) : page, false)
     if (slug === 'evaluation/calculators') body = body.replace(/<a id="(?:budget|inventory|benefit)"><\/a>/g, '')
     const widget = interactions[slug]
     if (widget) {
@@ -92,7 +109,7 @@ for (const locale of locales) {
     if (slug === 'download') {
       body = body.replace('<!-- panel -->', '<PortalTool kind="panel" :zh="' + zh + '" />')
     }
-    const raw = render(file, src, true)
+    const raw = render(file, slug === 'download' ? anchorMarkdown(src, release, zh, site) : src, true)
     plain[locale + '/' + slug] = { raw, heading, source: file }
     write(staging + '/' + locale + '/' + slug + '.md', raw)
     write(content + '/' + locale + '/' + slug + '.md', '---\n' + JSON.stringify(frontmatter) + '\n---\n\n' + body)

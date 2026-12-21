@@ -66,4 +66,4 @@ Edit just this target, change **Mode** from **Observe** to **Live (优选)**, sa
 
 Wait for the status to become live and for ready ports to appear. A warming target uses ordinary ports until ready. Keep existing sessions open. [Create a new connection and verify it](verify.md).
 
-Start with standard selection when the public IP and port stay stable across reconnects. If they change, see [CGNAT options](../guide/cgnat.md). Development builds let you try experimental TCP port anchoring for one target. It’s off by default and unavailable in v1.0.1. Compare actual TCP handshakes before and after the change.
+Start with standard selection when the public IP and port stay stable across reconnects. If they change, see [CGNAT options](../guide/cgnat.md). In v1.1.0, try experimental anchoring on one target. It is off by default. Compare actual TCP handshakes before and after the change.

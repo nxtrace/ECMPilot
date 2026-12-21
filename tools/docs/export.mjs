@@ -10,12 +10,12 @@ import { tasks } from './tasks.mjs'
 const dist = 'docs/.vitepress/dist'
 const pages = JSON.parse(readFileSync('docs/.vitepress/generated/pages.json', 'utf8'))
 const preview = process.env.DOCS_PREVIEW === '1'
-const version = readFileSync('VERSION', 'utf8').trim()
+const release = JSON.parse(readFileSync('docs/public/releases.json', 'utf8'))
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const commit = git('rev-parse', 'HEAD')
 const date = new Date(Number(process.env.SOURCE_DATE_EPOCH || git('log', '-1', '--format=%ct')) * 1000)
 const stamp = date.toISOString()
-const revision = 'ECMPilot v' + version + ' · ' + (preview ? 'PREVIEW · base ' : '') + commit + ' · ' + stamp
+const revision = 'ECMPilot ' + release.tag + ' · ' + (preview ? 'PREVIEW · base ' : '') + commit + ' · ' + stamp
 const files = {}
 function save(path, content, offline = false) {
   mkdirSync(dirname(join(dist, path)), { recursive:true })
@@ -32,7 +32,9 @@ for (const locale of locales) {
     ? '仅供离线分析。先核对版本与权限。不得上传真实端点、日志、配置或凭据。文档示例不授权探测、重启、写入或部署。'
     : 'For offline analysis. Verify the version and permissions. Keep real endpoints, logs, configurations and credentials private. Examples grant no permission to probe, restart, write or deploy.'
   const header = '# ' + revision + '\n\n> ' + rule + '\n\n'
-  const index = header + rows.map(([key, page]) => '- [' + page.heading + '](' + site + '/' + key + '.md)').join('\n') + '\n'
+  const topicLinks = Object.keys(topics).map(topic =>
+    '- [' + tasks[topic][zh ? 1 : 0] + '](' + site + '/' + locale + '/ai/' + topic + '.txt)').join('\n')
+  const index = header + topicLinks + '\n\n' + rows.map(([key, page]) => '- [' + page.heading + '](' + site + '/' + key + '.md)').join('\n') + '\n'
   const full = header + rows.map(sourceText).join('\n')
   directory.push(index)
   all.push(full)
@@ -67,6 +69,7 @@ save('_headers', [
   '/assets/*', '  Cache-Control: public, max-age=31536000, immutable',
   '/examples/*', '  Content-Disposition: attachment',
   '/research/*', '  Content-Disposition: attachment',
+  '/install-anchor.sh', '  Content-Type: text/plain; charset=UTF-8', '  Cache-Control: no-cache',
   '/en/ai/*', '  Content-Type: text/plain; charset=UTF-8',
   '/zh/ai/*', '  Content-Type: text/plain; charset=UTF-8'
 ].join('\n') + '\n')

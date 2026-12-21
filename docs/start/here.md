@@ -20,7 +20,7 @@ Use [one WAN](../practice/single-wan.md) and a single target. Start in observati
 | Task | Read |
 | --- | --- |
 | Determine whether selection can help | [Check fit](../guide/fit.md) · [Simulation](../design.md) |
-| The mapping changes behind a routed modem, CGNAT or multiple NAT layers | [CGNAT options](../guide/cgnat.md) · Experimental TCP port anchoring is opt-in per target in development builds and unavailable in v1.0.1. |
+| The mapping changes behind a routed modem, CGNAT or multiple NAT layers | [CGNAT options](../guide/cgnat.md) · Experimental TCP anchoring requires v1.1.0. It is off by default and enabled per target. |
 | Keep an existing routing policy | [Multi-WAN and iKuai](../practice/multi-wan.md) |
 | Investigate missing ports | [Inventory](../troubleshooting/inventory.md) · [Missed allocations](../troubleshooting/hits.md) |
 | Estimate the cost of more targets | [Calculators](../evaluation/calculators.md) |

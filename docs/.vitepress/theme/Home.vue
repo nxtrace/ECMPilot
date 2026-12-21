@@ -1,7 +1,7 @@
 <script setup>
 import { ArrowRight, ArrowUpRight, Download, ChevronRight, CircleCheck, CircleMinus, GitPullRequest, Route, Network, Server, Globe, Cable, ShieldCheck } from '@lucide/vue'
 import { contentInfo, repository } from './paths'
-import { armKits, fullRelease, memoryTiers } from './lab/selfCheck.js'
+import { anchorRelease, armKits, fullRelease, memoryTiers } from './lab/selfCheck.js'
 import HeroNetwork from './HeroNetwork.vue'
 import TaskLinks from './widgets/TaskLinks.vue'
 import day from '../../public/data/day.json'
@@ -130,7 +130,9 @@ const cases = [
         <p><CircleMinus/>{{t('No UDP or IPv6. The router still chooses the WAN.','仅处理 IPv4 TCP，原路由策略决定出口。')}}</p>
         <p><CircleMinus/>{{t('Without a repeatable latency difference, there may be no gain.','延迟优势无法复现时，可能没有收益。')}}</p>
         <p><CircleMinus/>{{t('Judge gains from real TCP handshakes. RTT alone cannot identify the physical path.', '效果看实际业务的 TCP 握手。仅凭 RTT 无法确定物理路径。')}}</p>
-        <p><CircleMinus/>{{t('Experimental TCP port anchoring is opt-in per target in development builds. It’s unavailable in v1.0.1.', '实验性 TCP 端口锚定仅在开发版提供，默认关闭，须逐目标开启。v1.0.1 暂不支持。')}}</p>
+        <p><CircleMinus/><span>{{anchorRelease
+          ? t('Experimental TCP anchoring is off by default. ', '实验性 TCP 锚定默认关闭。')
+          : t('The current release has no TCP anchoring. ', '当前发布版不含 TCP 锚定。')}}<a class="subtle-link" :href="root+'guide/anchor-server'">{{t('Host an anchor', '自托管锚点')}}</a></span></p>
       </div>
     </section>
     <section class="wrap band community" id="community">

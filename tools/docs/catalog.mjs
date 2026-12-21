@@ -93,6 +93,7 @@ export const route = (lang, slug) => '/' + lang + '/' + (slug === 'index' ? '' :
 export const topics = {
   overview: ['guide/overview', 'guide/fit', 'start/preflight', 'design', 'guide/faq'],
   install: ['start/preflight', 'start/prepare', 'compatibility', 'download', 'install', 'start/first-target', 'start/verify', 'start/upgrade', 'start/uninstall'],
+  cgnat: ['guide/cgnat', 'guide/anchor-server'],
   configuration: ['configuration', 'reference/global', 'reference/target', 'reference/cli', 'reference/versions'],
   'multi-wan': ['practice/multi-wan', 'practice/dynamic-ip', 'advanced/isolation', 'troubleshooting/nat'],
   optimization: ['advanced/selection', 'advanced/retest', 'advanced/inventory', 'advanced/resources', 'advanced/storage', 'practice/scale'],

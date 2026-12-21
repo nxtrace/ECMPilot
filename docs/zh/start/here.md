@@ -20,7 +20,7 @@
 | 要做的事 | 推荐阅读 |
 | --- | --- |
 | 判断是否适用 | [适用自检](../guide/fit.md) · [路径模拟](../design.md) |
-| 共享公网、光猫路由或多层 NAT 下映射变化 | [CGNAT 优化](../guide/cgnat.md) · 实验性 TCP 端口锚定在主线开发版默认关闭，须逐目标手动开启。v1.0.1 暂不提供。 |
+| 共享公网、光猫路由或多层 NAT 下映射变化 | [CGNAT 优化](../guide/cgnat.md) · v1.1.0 的实验性 TCP 锚定默认关闭，须逐目标手动开启。 |
 | 保持既有分流 | [多 WAN 与爱快](../practice/multi-wan.md) |
 | 查找无可用端口的原因 | [库存不足](../troubleshooting/inventory.md) · [没有命中](../troubleshooting/hits.md) |
 | 估算增加目标的代价 | [本地计算器](../evaluation/calculators.md) |

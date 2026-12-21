@@ -1,6 +1,6 @@
 # 升级与包回退
 
-升级到 [v1.0.1](../install.md) 请按[原位升级](#full-upgrade)同时更新两个包，已包含双语帮助。以下面板单独更新仅适用于原版 x86_64 套件。仅需恢复配置时，可在「设置」中载入保存的版本。
+升级到 [v1.1.0](../install.md) 请按[原位升级](#full-upgrade)同时更新两个包，已包含双语帮助。以下面板单独更新仅适用于原版 x86_64 套件。仅需恢复配置时，可在「设置」中载入保存的版本。
 
 <a id="panel-update"></a>
 
@@ -62,7 +62,7 @@ sh install-panel.sh rollback
 
 ## 原位升级
 
-以下步骤适用于同时更换核心和面板。核心重启后需要等待冷却并重建库存。已有连接保留原 NAT 映射，预热期间新连接可能使用普通端口。建议在业务低峰操作。
+以下步骤适用于同时更换核心和面板。默认重启会重建库存。从 v1.0.1 升级需重新预热。仅兼容的新旧核心可提前准备[库存交接](../reference/cli.md#pool-handoff)，锚定目标除外。已有连接保留原 NAT 映射，预热期间新连接可能使用普通端口。建议在业务低峰操作。
 
 1. 备份已安装的软件包、校验值、公钥及 `/etc/config/ecmp_optimizer`。保存 `/etc/ecmp-optimizer` 和已有的 `/etc/luci-ecmp-optimizer/sites.json`。配置版本在 `versions`，运行历史在 `history`。记录当前运行及开机启动状态。
 2. 处理未提交的 UCI 变更。按[安装页](../install.md)验签，执行 `sh install.sh install` 升级两包。仅使用核心时执行 `sh install.sh core`。对照 `-opkg` 或 `.apk-new` 模板保留原配置，无需重复添加目标。
