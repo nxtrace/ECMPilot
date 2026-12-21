@@ -6,9 +6,11 @@
 
 [适用自检](guide/fit.md) · [安装前检查](start/preflight.md) · [已测版本](compatibility.md)
 
-## 全新安装
+## 路由器安装
 
-完整套件包含核心和两版 LuCI。仅安装核心也使用此套件。[安装步骤](install.md)
+<!-- install-paths -->[一键安装](install.md#quick-install) · [AI 辅助](install.md#ai-install) · [手动与离线](install.md#manual-install)
+
+完整套件包含核心和两版 LuCI。仅安装核心也使用此套件。[安装指南](install.md) · [升级与回退](start/upgrade.md)
 
 <!-- interactive -->
 

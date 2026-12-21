@@ -14,6 +14,8 @@ ECMPilot 在当前出口线路上测量 TCP 源端口，为代理、隧道和跨
 映射变化时，可尝试实验性 TCP 端口锚定。需 v1.1.0，默认关闭，逐目标开启。效果以实际业务的 TCP 握手为准。[自托管锚点](guide/anchor-server.md)
 
 [适用自检](guide/fit.md) · [CGNAT 优化](guide/cgnat.md) · [安装前检查](start/preflight.md) · [下载套件](download.md) · [English](../index.md)
+**路由器安装** · [一键安装](install.md#quick-install) · [AI 辅助](install.md#ai-install) · [手动与离线](install.md#manual-install)
+
 
 ## 工作方式
 

@@ -14,7 +14,7 @@ import tempfile
 from matrix import ARM, X86
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from build import ARCHES, CORE, PANEL, ROOT
+from build import ARCHES, CORE, DEPS, PANEL, ROOT
 
 REPO = os.environ["GITHUB_REPOSITORY"]
 VERSION = (ROOT / "VERSION").read_text().strip()
@@ -93,6 +93,19 @@ def check_kit(release, kit, arch):
         manifest(folder, packages(arch) | scripts)
 
 
+def check_router(release):
+    router = (ROOT / "packaging/install-router.sh").read_text()
+    for key, name in [("core_deps", CORE), ("panel_deps", PANEL)]:
+        expected = set(DEPS[name].split())
+        if name == PANEL:
+            expected -= set(DEPS[CORE].split()) | {CORE}
+        deps = re.search(rf"^{key}='([^']+)'$", router, re.M)
+        require(deps and set(deps[1].split()) == expected, f"Installer dependencies: {name}")
+    expected = router.replace("@VERSION@", VERSION).replace("@KEY_SHA256@", digest(release / "ecmpilot.pub"))
+    require((release / "install-router.sh").read_bytes() == expected.encode(), "Router installer mismatch")
+    run("sh", "-n", release / "install-router.sh")
+
+
 def check_source(source):
     tracked = set(run("git", "ls-files", "-z").decode().split("\0")) - {""}
     lock = json.loads((ROOT / "packages" / (PANEL + "-next") / "package-lock.json").read_text())
@@ -158,6 +171,9 @@ def main(release):
     script = (ROOT / "packaging/anchor/install-anchor.sh").read_text()
     expected = script.replace("@VERSION@", VERSION).replace("@RSA_SHA256@", rsa_digest)
     require((release / "install-anchor.sh").read_text() == expected, "Installer mismatch")
+    if tuple(map(int, VERSION.split("."))) > (1, 1, 0):
+        check_router(release)
+        files.add("install-router.sh")
     manifest(release, files | {"install-anchor.sh"}, server=True)
     run("openssl", "dgst", "-sha256", "-verify", "ecmpilot.rsa.pub",
         "-signature", "SHA256SUMS.rsa.sig", "SHA256SUMS", cwd=release)

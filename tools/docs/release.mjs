@@ -3,13 +3,14 @@ import { execFileSync } from 'node:child_process'
 import { createHash, verify } from 'node:crypto'
 import { repository } from './catalog.mjs'
 import { anchorAssets } from './anchor.mjs'
+import { routerAssets, routerScript, scriptPath } from './router.mjs'
 
 const version = 'v' + readFileSync('VERSION', 'utf8').trim()
 const fields = 'assets,isDraft,isPrerelease,tagName,url'
 const checking = process.argv.includes('--check')
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
 
-function anchorInstaller(tag, assets) {
+function publishedInstallers(tag, assets) {
   const release = anchorAssets({ tag, assets })
   if (!release) throw Error('Incomplete Anchor distribution')
   function download(name) {
@@ -32,11 +33,22 @@ function anchorInstaller(tag, assets) {
   const expected = readFileSync('packaging/anchor/install-anchor.sh', 'utf8')
     .replaceAll('@VERSION@', tag.slice(1)).replaceAll('@RSA_SHA256@', pin)
   if (script.toString('utf8') !== expected) throw Error('Installer differs from source')
+  const scripts = [[path, script]]
+  if (assets.some(asset => asset.name === routerScript)) {
+    const router = routerAssets({ tag, assets })
+    if (!router?.installer) throw Error('Unsupported router installer release')
+    const bytes = download(routerScript)
+    const expectedRouter = readFileSync('packaging/install-router.sh', 'utf8')
+      .replaceAll('@VERSION@', tag.slice(1)).replaceAll('@KEY_SHA256@', sha256(download('ecmpilot.pub')))
+    if (!bytes.equals(Buffer.from(expectedRouter))) throw Error('Router installer differs from source')
+    scripts.push([scriptPath, bytes])
+  }
   if (checking) {
-    if (!script.equals(readFileSync(path))) throw Error('Website installer differs from release')
+    for (const [file, bytes] of scripts)
+      if (!bytes.equals(readFileSync(file))) throw Error('Website installer differs from release: ' + file)
   } else {
     if (process.env.ANCHOR_RSA_SHA256 !== pin) throw Error('Set ANCHOR_RSA_SHA256 from the verified signing job')
-    writeFileSync(path, script)
+    for (const [file, bytes] of scripts) writeFileSync(file, bytes)
   }
 }
 
@@ -53,7 +65,7 @@ function refresh(file, tag, required) {
   for (const name of ['SHA256SUMS', 'SHA256SUMS.sig', 'ecmpilot.pub', ...required])
     if (!assets.some(a => a.name === name)) throw Error('Missing ' + name)
   const output = JSON.stringify({ tag, url: release.url, assets }, null, 2) + '\n'
-  if (tag === version) anchorInstaller(tag, assets)
+  if (tag === version) publishedInstallers(tag, assets)
   if (checking) {
     if (readFileSync(file, 'utf8') !== output) throw Error('Run node tools/docs/release.mjs to refresh the signed release metadata.')
   } else writeFileSync(file, output)

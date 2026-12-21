@@ -2,6 +2,10 @@
 
 Choose a topic for a task prompt and the matching handbook chapters. Each plain-text pack includes a version, source revision, timestamp and limits on use. Copying or downloading stays in this browser. This site has no model connection.
 
+<a id="install"></a>
+
+**Installing the router plugin?** [Copy the installation task](../install.md#ai-install) or attach [install.txt](https://ecmpilot.nxtrace.org/en/ai/install.txt). Give the agent the firmware version, package architecture and permitted actions. Keep the router and optional Linux server separate.
+
 <a id="cgnat"></a>
 
 Copy the CGNAT / Anchor task into your agent, or attach [cgnat.txt](https://ecmpilot.nxtrace.org/en/ai/cgnat.txt) offline. Include the router version, server architecture and redacted mapping results. Ask for a read-only plan first.

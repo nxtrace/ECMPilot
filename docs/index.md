@@ -14,6 +14,8 @@ Your WAN doesn’t need a dedicated public address. One WAN is enough, and a dyn
 If the mapping expires on disconnect, experimental TCP port anchoring may help. It requires v1.1.0 and is off by default. Enable it per target. Check the result on real TCP connections. [Host an anchor](guide/anchor-server.md)
 
 [Check fit](guide/fit.md) · [CGNAT options](guide/cgnat.md) · [Pre-installation checklist](start/preflight.md) · [Download](download.md) · [简体中文](zh/index.md)
+**Router installation** · [One-click install](install.md#quick-install) · [AI agent](install.md#ai-install) · [Manual / offline](install.md#manual-install)
+
 
 ## What changes
 

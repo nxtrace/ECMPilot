@@ -72,6 +72,15 @@ def kit(packages, version, revision, arch, keys):
                         f.read_bytes()) for f in sorted(staging.iterdir())])
 
 
+def router_asset(dest, version, fingerprint):
+    # The v1.1.0 manifest is already frozen. Never extend a published kit.
+    if tuple(map(int, version.split("."))) <= (1, 1, 0):
+        return
+    router = (ROOT / "packaging/install-router.sh").read_text()
+    router = router.replace("@VERSION@", version).replace("@KEY_SHA256@", fingerprint)
+    (dest / "install-router.sh").write_text(router)
+
+
 def anchor_assets(dest, version, keys):
     # Bind this release's server installer to the same RSA key as its APKs.
     # The website pins the complete script separately, before it runs.
@@ -131,6 +140,7 @@ def main():
     rsa_digest = anchor_assets(dest, version, args.keys)
     (dest / f"ECMPilot-{tag}-source.tar.gz").write_bytes(sources(version, args.npm_cache))
     fingerprint = hashlib.sha256((args.keys / "ecmpilot.pub").read_bytes()).hexdigest()
+    router_asset(dest, version, fingerprint)
     notes = (ROOT / f"docs/releases/{tag}.md").read_text().replace("@KEY_SHA256@", fingerprint)
     (dest / "RELEASE.md").write_text(notes.replace("@RSA_SHA256@", rsa_digest))
     checksums(dest, args.keys)

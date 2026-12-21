@@ -69,6 +69,8 @@ save('_headers', [
   '/assets/*', '  Cache-Control: public, max-age=31536000, immutable',
   '/examples/*', '  Content-Disposition: attachment',
   '/research/*', '  Content-Disposition: attachment',
+  ...(existsSync(dist + '/install-router.sh')
+    ? ['/install-router.sh', '  Content-Type: text/plain; charset=UTF-8', '  Cache-Control: no-cache'] : []),
   '/install-anchor.sh', '  Content-Type: text/plain; charset=UTF-8', '  Cache-Control: no-cache',
   '/en/ai/*', '  Content-Type: text/plain; charset=UTF-8',
   '/zh/ai/*', '  Content-Type: text/plain; charset=UTF-8'
