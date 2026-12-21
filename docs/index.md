@@ -11,7 +11,7 @@ ECMPilot tests source ports on the current WAN for proxy, tunnel and cross-regio
 
 Your WAN doesn’t need a dedicated public address. One WAN is enough, and a dynamic IPv4 works. Behind CGNAT, a routed modem or multiple NAT layers, try standard selection first when reconnecting from the same source port preserves the public IP and port seen by the service.
 
-If the mapping expires on disconnect, experimental TCP port anchoring may help. It requires v1.1.0 and is off by default. Enable it per target. Check the result on real TCP connections. [Host an anchor](guide/anchor-server.md)
+If the mapping expires on disconnect, experimental TCP port anchoring may help. It requires v1.1.0 or later and is off by default. Enable it per target. Check the result on real TCP connections. [Host an anchor](guide/anchor-server.md)
 
 [Check fit](guide/fit.md) · [CGNAT options](guide/cgnat.md) · [Pre-installation checklist](start/preflight.md) · [Download](download.md) · [简体中文](zh/index.md)
 **Router installation** · [One-click install](install.md#quick-install) · [AI agent](install.md#ai-install) · [Manual / offline](install.md#manual-install)

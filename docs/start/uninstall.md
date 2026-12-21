@@ -10,6 +10,8 @@ Back up the configuration, history and signed packages. Keep an independent mana
 
 ## Restore ordinary NAT and uninstall
 
+In the [verified router installer](../install.md), choose **Uninstall** and review the scope. It stops the service, withdraws the plugin rules and removes the packages, retaining settings and history. Skip the manual removal commands below once it succeeds.
+
 Wait for the service to stop before withdrawing its table.
 
 ```sh

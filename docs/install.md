@@ -2,7 +2,7 @@
 
 [中文](zh/install.md) · [Compatibility](compatibility.md) · [Configuration](configuration.md)
 
-Complete the [pre-installation checklist](start/preflight.md). Match `DISTRIB_ARCH` in `/etc/openwrt_release` to the [signed v1.1.0 kit](download.md). Both packages are `1.1.0-r1`. New installations start disabled with no targets. ARM64 support is experimental and limited to QEMU validation.
+Complete the [pre-installation checklist](start/preflight.md). Match `DISTRIB_ARCH` in `/etc/openwrt_release` to the [signed v1.2.0 kit](download.md). Both packages are `1.2.0-r1`. New installations start disabled with no targets. ARM64 support is experimental and limited to QEMU validation.
 
 Check the [memory tiers](compatibility.md#memory-tiers). Start with one target at 256 MiB, a few at 384 MiB. We recommend 512 MiB or more. At 1 GiB there is more room for other services. For an existing installation, follow [upgrade and rollback](start/upgrade.md).
 
@@ -22,9 +22,14 @@ This command downloads into a private directory under `/tmp`, checks the publish
 
 <!-- router-script -->[Get the verified command for this release](https://ecmpilot.nxtrace.org/en/install)
 
-The command prints the working directory. In that directory, `preflight` and `status` are local, read-only checks. `verify` downloads and checks the kit without installing packages.
+Preflight exits the menu. Run the printed `cd` command to enter the working directory. `preflight` and `status` only read local state. `verify` downloads and verifies the kit. For core only, append `--core-only` to both commands below.
 
-<!-- router-checks -->
+```sh
+sh ./install-router.sh preflight --json &&
+sh ./install-router.sh verify --non-interactive
+```
+
+After both checks pass, reopen the menu with `sh ./install-router.sh`. Choose **Full install** or **Core only**. Review the changes before typing `yes`.
 
 `install` installs the core and LuCI. `core` installs only the core. `upgrade` retains the installed scope. `uninstall` stops the service and removes the plugin rules, retaining settings and history. Non-interactive changes require `--yes`. Review the [rollback procedure](start/upgrade.md) first. With `--assets DIR`, supply the same four files as for offline installation. Keep the script and files on the same release.
 
@@ -65,7 +70,7 @@ Check the signing key against a trusted source first. You need `uclient-fetch` o
 
 ### Transfer files offline
 
-Download `ECMPilot-v1.1.0-<arch>.tar.gz`, `ecmpilot.pub`, `SHA256SUMS` and `SHA256SUMS.sig` from the same [v1.1.0 release](download.md). Copy these four files to a new directory under `/tmp`. Authenticate the release page and compare the SHA-256 of `ecmpilot.pub` with the fingerprint in its release notes. A key downloaded alongside the archive does not independently establish who published it.
+Download `ECMPilot-v1.2.0-<arch>.tar.gz`, `ecmpilot.pub`, `SHA256SUMS` and `SHA256SUMS.sig` from the same [v1.2.0 release](download.md). Copy these four files to a new directory under `/tmp`. Authenticate the release page and compare the SHA-256 of `ecmpilot.pub` with the fingerprint in its release notes. A key downloaded alongside the archive does not independently establish who published it.
 
 ```sh
 sha256sum ecmpilot.pub
@@ -80,13 +85,13 @@ In the directory containing the four files, check the public key fingerprint and
   set -e
   DISTRIB_ARCH=$(awk -F"['\"]" '$1=="DISTRIB_ARCH=" {print $2; exit}' /etc/openwrt_release)
   case "$DISTRIB_ARCH" in ""|*[!a-zA-Z0-9_-]*) exit 1 ;; esac
-  kit="ECMPilot-v1.1.0-${DISTRIB_ARCH}.tar.gz"
+  kit="ECMPilot-v1.2.0-${DISTRIB_ARCH}.tar.gz"
   usign -V -p ecmpilot.pub -m SHA256SUMS -x SHA256SUMS.sig
   awk -v name="$kit" '$2 == name { print }' SHA256SUMS > kit.sha256
   test "$(wc -l < kit.sha256)" -eq 1
   sha256sum -c kit.sha256
   tar xzf "$kit"
-  cd "ECMPilot-1.1.0-${DISTRIB_ARCH}"
+  cd "ECMPilot-1.2.0-${DISTRIB_ARCH}"
   sh install.sh verify
   sh install.sh install
 )
@@ -96,7 +101,7 @@ Use `sh install.sh core` in place of the last command for a standalone service. 
 
 ### Graphical installation
 
-On **24.10**, substitute the exact architecture for `<arch>` and verify and unpack the kit on a trusted computer. In **System → Software → Upload Package**, install `ecmp-optimizer_1.1.0-r1_<arch>.ipk` first, then `luci-app-ecmp-optimizer_1.1.0-r1_<arch>.ipk`. Confirm dependencies at each step. Sign in again and open **Services → ECMPilot**.
+On **24.10**, substitute the exact architecture for `<arch>` and verify and unpack the kit on a trusted computer. In **System → Software → Upload Package**, install `ecmp-optimizer_1.2.0-r1_<arch>.ipk` first, then `luci-app-ecmp-optimizer_1.2.0-r1_<arch>.ipk`. Confirm dependencies at each step. Sign in again and open **Services → ECMPilot**.
 
 On **25.12**, use the signed kit above, then continue in LuCI. The default trust store may reject the project APK key. Keep signature verification enabled.
 
@@ -122,7 +127,7 @@ To stop preferred allocations, switch the target back to Observe. Disable it to 
 
 ## First target
 
-Open **Services → ECMPilot → Targets** and [set up one target](start/first-target.md) in **Observe** mode. Observation sends probes and isolates source ports. Check the current WAN and existing NAT rules before applying. After switching to **Live**, [verify a new connection](start/verify.md).
+Open **Services → ECMPilot** and use [Guided setup](start/first-target.md#guided-setup) to check the remote port, active WAN and existing NAT rules. Review and start observation. This sends probes and isolates source ports. Confirm selection separately, then [verify a fresh connection](start/verify.md).
 
 If the new dashboard cannot load, open `/cgi-bin/luci/admin/services/ecmp_optimizer?ecmp_ui=classic`. Both views share the service and configuration.
 

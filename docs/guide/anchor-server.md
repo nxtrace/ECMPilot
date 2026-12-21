@@ -6,7 +6,7 @@ ECMPilot Anchor keeps a TCP connection open to help preserve an upstream port ma
 
 Start with [standard selection](cgnat.md#nat-types). A dedicated public IPv4 or a stable mapping after reconnects usually needs no server. Consider anchoring only when the same local port gets different public mappings and a live connection may preserve one.
 
-The router needs ECMPilot v1.1.0 with anchoring enabled for an individual target. Kits through v1.0.1 lack this feature. No address or NAT type automatically enables it.
+The router needs ECMPilot v1.1.0 or later with anchoring enabled for an individual target. Kits through v1.0.1 lack this feature. No address or NAT type automatically enables it.
 
 | Where to run | What to install |
 | --- | --- |
@@ -44,7 +44,7 @@ Choose **Install → both** and enter the addresses above for your network. The 
 For unattended setup, use the verified script **instead of** the menu. As root, omit `sudo` from management commands. For separate hosts, select `--instance anchor` on the first and `--instance check` on the second. Securely provision the first key to the second before installation and add `--key-file /root/anchor.key` there.
 
 ```sh
-sudo bash ./install-anchor.sh install --non-interactive --version 1.1.0 \
+sudo bash ./install-anchor.sh install --non-interactive --version 1.2.0 \
   --allow 198.51.100.8/32 --public-ip 203.0.113.30 --listen-ip 192.0.2.30
 ```
 
@@ -71,7 +71,7 @@ For the archive, select the server architecture below. To verify only the standa
 
 ```sh
 arch=amd64
-file="ECMPilot-Anchor-v1.1.0-linux-${arch}.tar.gz"
+file="ECMPilot-Anchor-v1.2.0-linux-${arch}.tar.gz"
 (
   set -eu
   openssl dgst -sha256 -verify ecmpilot.rsa.pub -signature SHA256SUMS.rsa.sig SHA256SUMS
@@ -85,7 +85,7 @@ Only unpack a verified archive in a new directory. Check the version before star
 
 ```sh
 tar -xzf "$file"
-cd "ECMPilot-Anchor-v1.1.0-linux-${arch}"
+cd "ECMPilot-Anchor-v1.2.0-linux-${arch}"
 ./ecmpilot-anchor -version
 ```
 
@@ -107,7 +107,7 @@ For a manual deployment, use a dedicated unprivileged account and a separate sup
 Use a Linux Docker host with the Compose plugin. The archive’s `compose.image.yaml` starts `anchor-a` and `anchor-b` with host networking and a read-only root. Do not run alongside another process using the same ports. The following assumes rootful Docker without user namespace remapping.
 
 <!-- anchor-published -->
-The pinned multi-platform image is `ghcr.io/nxtrace/ecmpilot-anchor:v1.1.0` for Linux amd64 and arm64. In the extracted directory prepare `anchor.key` as above. Set these values in a private `.env` file. The default binds are loopback-only. Include the local host /32 only when running local authentication checks.
+The pinned multi-platform image is `ghcr.io/nxtrace/ecmpilot-anchor:v1.2.0` for Linux amd64 and arm64. In the extracted directory prepare `anchor.key` as above. Set these values in a private `.env` file. The default binds are loopback-only. Include the local host /32 only when running local authentication checks.
 
 ```sh
 ANCHOR_A_LISTEN=192.0.2.30:34125
@@ -143,7 +143,7 @@ For plain Docker, use this alternative with the same key permissions. Set the lo
 ```sh
 (
   set -eu
-  image=ghcr.io/nxtrace/ecmpilot-anchor:v1.1.0
+  image=ghcr.io/nxtrace/ecmpilot-anchor:v1.2.0
   bind=192.0.2.30
   allow=198.51.100.8/32,192.0.2.30/32
   docker pull "$image"

@@ -8,7 +8,8 @@
 
 | 用途 | 核心 | LuCI | 面板 API |
 | --- | --- | --- | --- |
-| [完整套件 v1.1.0](../download.md) · 可选锚定 | `1.1.0-r1` | `1.1.0-r1`，双语 | 1 |
+| [完整套件 v1.2.0](../download.md) · 安装脚本与配置向导 | `1.2.0-r1` | `1.2.0-r1`，双语 | 1 |
+| [完整套件 v1.1.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.1.0) · 可选锚定 | `1.1.0-r1` | `1.1.0-r1`，双语 | 1 |
 | [完整套件 v1.0.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1) | `1.0.1-r1` | `1.0.1-r1`，双语 | 1 |
 | [初版 v1.0.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.0) | `1.0.0-r1` | `1.0.0-r1`，中文 | 1 |
 | [双语面板更新](../download.md#panel-update) | 保留 `1.0.0-r1` | `1.0.0-r1` 升至 `1.0.0-r2` | 1 |

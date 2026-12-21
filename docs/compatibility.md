@@ -19,7 +19,7 @@ For OpenWrt and ImmortalWrt, match both `DISTRIB_RELEASE` and `DISTRIB_ARCH` in 
 
 Use Linux 6.6 or later with fw4, nftables NAT and Conntrack. Check kernel modules and package feeds on other patch releases. The installer checks architecture and release family. Verify the firmware and network stack separately.
 
-Use the [v1.1.0 kit](download.md) for a new installation or a full upgrade. Both packages are `1.1.0-r1`. The [standalone LuCI update](download.md#panel-update) only applies to the original `1.0.0-r1` pair.
+Use the [v1.2.0 kit](download.md) for a new installation or a full upgrade. Both packages are `1.2.0-r1`. The [standalone LuCI update](download.md#panel-update) only applies to the original `1.0.0-r1` pair.
 
 ## Experimental ARM64
 
@@ -58,7 +58,7 @@ SNAPSHOT, prereleases and other architectures or release families are outside su
 
 **Can I use one WAN or a dynamic public address?** Yes. The pool rebuilds on address changes. Keep your current routing policy.
 
-**What about CGNAT, a routed modem or multiple NAT layers?** [Check the mapping](start/preflight.md). If it stays stable across reconnects, try standard selection first. When it changes, see [CGNAT options](guide/cgnat.md). Experimental TCP anchoring requires v1.1.0. It is off by default and enabled per target. Check actual TCP handshakes for any improvement.
+**What about CGNAT, a routed modem or multiple NAT layers?** [Check the mapping](start/preflight.md). If it stays stable across reconnects, try standard selection first. When it changes, see [CGNAT options](guide/cgnat.md). Experimental TCP anchoring requires v1.1.0 or later. It is off by default and enabled per target. Check actual TCP handshakes for any improvement.
 
 **Does the existing firewall still apply?** Forwarding policy remains in force. Matching source NAT runs before normal fw4 masquerading. Observe mode also isolates ports. [Check for conflicts](advanced/isolation.md) or [restore ordinary NAT](start/uninstall.md).
 

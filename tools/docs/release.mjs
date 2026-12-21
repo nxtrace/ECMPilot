@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash, verify } from 'node:crypto'
 import { repository } from './catalog.mjs'
 import { anchorAssets } from './anchor.mjs'
-import { routerAssets, routerScript, scriptPath } from './router.mjs'
+import { requiresRouterInstaller, routerAssets, routerScript, scriptPath } from './router.mjs'
 
 const version = 'v' + readFileSync('VERSION', 'utf8').trim()
 const fields = 'assets,isDraft,isPrerelease,tagName,url'
@@ -74,6 +74,7 @@ function refresh(file, tag, required) {
 const architectures = ['x86_64', 'aarch64_generic', 'aarch64_cortex-a53', 'aarch64_cortex-a72', 'aarch64_cortex-a76']
 const revision = version.slice(1) + '-r1'
 const files = ['ecmpilot.rsa.pub', 'RELEASE.md', 'ECMPilot-' + version + '-source.tar.gz']
+if (requiresRouterInstaller(version)) files.push(routerScript)
 for (const arch of architectures) {
   files.push(`ECMPilot-${version}-${arch}.tar.gz`)
   for (const name of ['ecmp-optimizer', 'luci-app-ecmp-optimizer'])

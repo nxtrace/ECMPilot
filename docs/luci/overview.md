@@ -2,7 +2,7 @@
 
 [简体中文](../zh/luci/overview.md) · [First target](../start/first-target.md) · [Gains](benefits.md)
 
-Open **Services → ECMPilot → Overview** in LuCI. Choose the WAN that carries your traffic, then follow a new connection through port assignment and the TCP handshake. For an empty list, [add a target](manage.md) first.
+Open **Services → ECMPilot → Overview** in LuCI. Choose the WAN that carries your traffic, then follow a new connection through port assignment and the TCP handshake. With an empty list, open [Guided setup](../start/first-target.md#guided-setup).
 
 ![New dashboard with eight fictional targets on two WANs and 230 available ports](../assets/guide/en/overview.png)
 

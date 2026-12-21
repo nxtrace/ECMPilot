@@ -41,7 +41,7 @@ Use a service that can report incoming connections or ask its provider to compar
 | The mapping expires after disconnect | Keep a separate, authorized TCP connection open from the same source port. Retest with a second port on the same host and with a different IP. [TCP mapping checks](../guide/cgnat.md#tcp-check) |
 | No access to server logs | [Observe and retest one target](first-target.md), then [compare real TCP handshakes](verify.md). A preferred allocation alone cannot prove mapping reuse. |
 
-Experimental TCP port anchoring may help when the extra connection preserves the mapping. It requires v1.1.0 and is off by default. Enable it only for the target under test. Judge the result from actual service connections.
+Experimental TCP port anchoring may help when the extra connection preserves the mapping. It requires v1.1.0 or later and is off by default. Enable it only for the target under test. Judge the result from actual service connections.
 
 ## Pick a service
 

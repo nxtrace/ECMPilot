@@ -1,5 +1,11 @@
 # Release history
 
+## v1.2.0 · Installation and first setup
+
+- The [router installer](../install.md) supports preflight, core-only or full installation, in-place upgrades and removal with settings retained.
+- [Downloads](../download.md) offers one-click, AI-assisted and manual installation. The [AI install pack](https://ecmpilot.nxtrace.org/en/ai/install.txt) covers signature checks, rollback and the first connection.
+- [Guided setup](../start/first-target.md#guided-setup) confirms observation and selection separately. It rechecks the WAN before applying changes and separates probe gain from traffic gain.
+
 ## v1.1.0 · Experimental anchoring
 
 [CGNAT anchoring](../guide/cgnat.md) is off by default and enabled per target. A [separate Linux server](../guide/anchor-server.md) supports manual two-endpoint checks. [Planned pool handoff](../reference/cli.md#pool-handoff) requires compatible cores and unanchored targets. An upgrade from v1.0.1 still warms up from scratch. Check [Downloads](../download.md) for published files.

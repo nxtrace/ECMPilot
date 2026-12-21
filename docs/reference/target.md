@@ -1,6 +1,6 @@
 # Target options
 
-Use a named `config target` section. Names have 1–32 ASCII letters, digits or underscores. Reserve `main` for the service. Keep names stable for history and drafts. Rules follow v1.1.0. Kits through v1.0.1 lack anchor options.
+Use a named `config target` section. Names have 1–32 ASCII letters, digits or underscores. Reserve `main` for the service. Keep names stable for history and drafts. Rules follow v1.2.0. Kits through v1.0.1 lack anchor options.
 
 `—` means unset. `*` means required in hand-written UCI.
 

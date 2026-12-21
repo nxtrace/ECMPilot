@@ -8,7 +8,8 @@ Match the installed core and LuCI versions to the feature you plan to use.
 
 | Use | Core | LuCI | Panel API |
 | --- | --- | --- | --- |
-| [Full kit v1.1.0](../download.md) · optional anchoring | `1.1.0-r1` | `1.1.0-r1`, bilingual | 1 |
+| [Full kit v1.2.0](../download.md) · router installer and guided setup | `1.2.0-r1` | `1.2.0-r1`, bilingual | 1 |
+| [Full kit v1.1.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.1.0) · optional anchoring | `1.1.0-r1` | `1.1.0-r1`, bilingual | 1 |
 | [Full kit v1.0.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1) | `1.0.1-r1` | `1.0.1-r1`, bilingual | 1 |
 | [Original v1.0.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.0) | `1.0.0-r1` | `1.0.0-r1`, Chinese | 1 |
 | [Bilingual LuCI update](../download.md#panel-update) | Keep `1.0.0-r1` | Update `1.0.0-r1` to `1.0.0-r2` | 1 |

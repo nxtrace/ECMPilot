@@ -25,7 +25,7 @@
 
 **[适用自检](https://ecmpilot.nxtrace.org/zh/guide/fit)** · **[CGNAT 优化](docs/zh/guide/cgnat.md)** · [安装前检查](docs/zh/start/preflight.md) · [已测版本](docs/zh/compatibility.md) · [下载与验签](https://ecmpilot.nxtrace.org/zh/download)
 
-同一 TCP 源端口重连后公网映射常变时，可试 v1.1.0 的**实验性锚定**。默认关闭，逐目标启用。业务始终直连，先在观察模式核对映射。v1.0.1 及更早版本不支持。
+同一 TCP 源端口重连后公网映射常变时，可试 v1.1.0 起提供的**实验性锚定**。默认关闭，逐目标启用。业务始终直连，先在观察模式核对映射。v1.0.1 及更早版本不支持。
 
 在有权限的 Linux 服务器部署 [ECMPilot Anchor](docs/zh/guide/anchor-server.md)。可用[一键安装](https://ecmpilot.nxtrace.org/zh/guide/anchor-server#install-anchor)、[独立下载](https://ecmpilot.nxtrace.org/zh/download#anchor)或 [Docker Compose](docs/zh/guide/anchor-server.md#docker-compose)。默认使用 TCP 34125 和 34126，共用专用密钥。仅允许客户端实际公网出口。[检查映射](docs/zh/guide/cgnat.md#tcp-check) · [Agent 专题](https://ecmpilot.nxtrace.org/zh/ai/cgnat.txt)
 
@@ -55,9 +55,10 @@
 | --- | --- |
 | `ecmp-optimizer` | 独立 Go 服务、UCI、procd 和 ubus |
 | `luci-app-ecmp-optimizer` | 可选 LuCI 包，含 Vue / Naive UI 新版与经典版 |
-| `ECMPilot-v1.1.0-<arch>.tar.gz` | APK、IPK、签名校验文件和安装脚本 |
+| `ECMPilot-v1.2.0-<arch>.tar.gz` | APK、IPK、签名校验文件和安装脚本 |
 
-- **全新安装**使用 [v1.1.0 套件](https://ecmpilot.nxtrace.org/zh/download)，核心和可选 LuCI 均为 `1.1.0-r1`。服务默认关闭。在「服务 → ECMPilot」添加目标。
+- **安装 v1.2.0** · [一键安装](https://ecmpilot.nxtrace.org/zh/install#quick-install) · [AI 辅助](https://ecmpilot.nxtrace.org/zh/install#ai-install) · [手动与离线](https://ecmpilot.nxtrace.org/zh/install#manual-install)。核心与可选 LuCI 均为 `1.2.0-r1`，新装默认关闭。
+- **首次配置**进入「服务 → ECMPilot」，用[配置向导](https://ecmpilot.nxtrace.org/zh/start/first-target#guided-setup)核对出口并启用观察。单独确认优选后，新建 TCP 连接验证分配。
 - **仅更新 v1.0.0 面板 · x86_64**可用 [LuCI 1.0.0-r2](https://github.com/nxtrace/ECMPilot/releases/tag/luci-v1.0.0-r2) 增加双语帮助。要求已安装的核心和面板均为 `1.0.0-r1`。请使用[面板更新专用公钥与回退步骤](docs/zh/start/upgrade.md)。
 
 ## 参考

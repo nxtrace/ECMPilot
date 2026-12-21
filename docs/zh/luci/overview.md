@@ -2,7 +2,7 @@
 
 [English](../../luci/overview.md) · [首个目标](../start/first-target.md) · [收益分析](benefits.md)
 
-在 LuCI 进入 **服务 → ECMPilot → 运行概览**。先选业务所在的出口，再核对新建连接、优选端口分配和真实握手。首次使用且列表为空时，先[添加目标](manage.md)。
+在 LuCI 进入 **服务 → ECMPilot → 运行概览**。先选业务所在的出口，再核对新建连接、优选端口分配和真实握手。列表为空时，可打开[配置向导](../start/first-target.md#guided-setup)。
 
 ![新版概览演示，8 个目标分布在两条线路，当前可用 230 个端口](../../assets/guide/zh/overview.png)
 

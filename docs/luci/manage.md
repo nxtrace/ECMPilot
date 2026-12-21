@@ -8,6 +8,8 @@ In **Targets**, match each service by outbound device, server IPv4 address and T
 
 ## Add one service
 
+For the first target, use [Guided setup](../start/first-target.md#guided-setup). Follow the steps below for **Advanced** or a router that already has targets.
+
 1. Select the WAN and click **Add**. Give the target a recognizable name. Enter the remote TCP listener port, initially 443. A proxy client's local port will not match that remote service.
 2. For a numeric endpoint choose **Fixed IP** before entering the address. For a domain, enter only the hostname, select **Resolve** and review the answers. **Notify** is a suitable starting policy.
 3. Change the preselected **Live** mode to **Observe**. Keep selection on Auto and inherit the global pool floor. Observe sends probes and confines matching new connections to the ordinary port range.

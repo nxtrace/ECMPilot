@@ -1,6 +1,6 @@
 # Upgrade or roll back a package pair
 
-For [v1.1.0](../install.md), follow [In-place upgrade](#full-upgrade) to replace both packages. Bilingual help is included. The standalone LuCI update below applies only to the original x86_64 pair. A saved configuration can be restored separately in **Settings**.
+For [v1.2.0](../install.md), follow [In-place upgrade](#full-upgrade) to replace both packages. Bilingual help is included. The standalone LuCI update below applies only to the original x86_64 pair. A saved configuration can be restored separately in **Settings**.
 
 <a id="panel-update"></a>
 
@@ -65,7 +65,7 @@ Sign in again and check the original interface. Leave the core running and its N
 Use this procedure when replacing both the core and the dashboard. Restarts rebuild the pool by default. Upgrades from v1.0.1 require a fresh warm-up. Compatible cores can prepare a [pool handoff](../reference/cli.md#pool-handoff) for unanchored targets. Existing connections retain their NAT mappings. New connections can use ordinary ports during warm-up. Schedule the upgrade for a quiet period.
 
 1. Back up your installed packages, checksums, trusted public keys and `/etc/config/ecmp_optimizer`. Save `/etc/ecmp-optimizer` and any existing `/etc/luci-ecmp-optimizer/sites.json`. Saved configurations are under `versions` and runtime history under `history`. Record whether the core is running and enabled at boot.
-2. Resolve pending UCI changes. [Verify the kit](../install.md), then run `sh install.sh install` for both packages or `sh install.sh core` for the core alone. Compare any `-opkg` or `.apk-new` templates with your current configuration. Keep existing targets.
+2. Resolve pending UCI changes. [Verify the download](../install.md). Choose **Upgrade** in the router installer to update the installed components. For a manual upgrade, run `sh install.sh install` for both packages or `sh install.sh core` for the core alone. Compare any `-opkg` or `.apk-new` templates with your current configuration. Keep existing targets.
 3. Check ports, WANs, exclusions and DNS policies. Run `/etc/init.d/ecmp-optimizer status`. For a running service, inspect `ubus call ecmp-optimizer status`. In LuCI, check `compatible` in `ubus call luci.ecmp_optimizer snapshot` and review history. Recheck the configuration revision of any same-tab draft.
 
 ## Roll back the package pair

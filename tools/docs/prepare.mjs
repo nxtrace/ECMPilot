@@ -11,6 +11,7 @@ const anchor = anchorAssets(release)
 const router = routerAssets(release)
 const quick = verifiedInstaller(router)
 const published = release.tag.slice(1)
+const version = readFileSync('VERSION', 'utf8').trim()
 
 const generated = 'docs/.vitepress/generated'
 const content = 'docs/.vitepress/content'
@@ -84,15 +85,16 @@ for (const locale of locales) {
     const root = slug === 'index'
     let src = readFileSync(file, 'utf8').trim()
     // Router installation examples and AI exports follow the published kits, even on a newer source tree.
-    if (['install', 'start/upgrade', 'build'].includes(slug)) src = src.replaceAll('1.1.0', published)
-    if (slug === 'compatibility') src = src.replace(/^.*1\.1\.0-r1.*$/m, line => line.replaceAll('1.1.0', published))
+    if (['install', 'start/upgrade', 'build', 'compatibility', 'guide/anchor-server'].includes(slug))
+      src = src.replaceAll(version, published)
     if (slug === 'download') {
       const key = release.assets.find(asset => asset.name === 'ecmpilot.pub')
-      const row = anchor ? `| [${zh ? '完整套件' : 'Complete kit'} ${release.tag}](${release.url}) | \`${key.sha256}\` |` : ''
+      const row = anchor && !src.includes('](' + release.url + ')') ? `| [${zh ? '完整套件' : 'Complete kit'} ${release.tag}](${release.url}) | \`${key.sha256}\` |` : ''
       src = src.replace('<!-- release-key -->\n', row ? row + '\n' : '')
     }
-    if (slug === 'reference/versions' && !anchor)
-      src = src.split('\n').filter(line => !line.includes('1.1.0-r1')).join('\n')
+    if (slug === 'reference/versions')
+      src = src.split('\n').filter(line => (anchor || !line.includes('1.1.0-r1')) &&
+        (quick || !line.includes('1.2.0-r1'))).join('\n')
     if (slug === 'install') src = routerMarkdown(src, router, quick, zh)
     if (!quick && ['index', 'install', 'download'].includes(slug)) {
       src = src.replace(/\[(?:一键安装|One-click install)\]\((?:install\.md)?#quick-install\) · /, '')

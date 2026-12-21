@@ -5,9 +5,9 @@ import { execFileSync } from 'node:child_process'
 import { parse } from 'parse5'
 import { unzipSync } from 'fflate'
 import { anchorAssets } from './anchor.mjs'
-import { routerAssets, routerScript, verifiedInstaller } from './router.mjs'
+import { requiresRouterInstaller, routerAssets, routerScript, verifiedInstaller } from './router.mjs'
 import { entries, sourcePath, locales, repository, route, site } from './catalog.mjs'
-import { guide } from '../../packages/luci-app-ecmp-optimizer/files/www/luci-static/resources/ecmp/help.js'
+import { guide as helpGuide } from '../../packages/luci-app-ecmp-optimizer/files/www/luci-static/resources/ecmp/help.js'
 
 const dist = 'docs/.vitepress/dist'
 const pending = []
@@ -29,7 +29,7 @@ const release = JSON.parse(read('docs/public/releases.json'))
 const anchor = anchorAssets(release)
 const router = routerAssets(release)
 const quick = verifiedInstaller(router)
-if (quick !== !!router?.installer || quick !== files.has(routerScript) ||
+if (quick !== requiresRouterInstaller(release.tag) || quick !== !!router?.installer || quick !== files.has(routerScript) ||
     quick && !verifiedInstaller(router, dist + '/' + routerScript)) fail('Router installer publication mismatch')
 const script = dist + '/install-anchor.sh'
 if (anchor && (!existsSync(script) || sha(readFileSync(script)) !== anchor.installer.sha256)) fail('Anchor installer digest')
@@ -40,7 +40,9 @@ if (!preview) for (const lang of locales) {
   const guide = read(dist + '/' + lang + '/install.md')
   if (!first.includes(guide) || !guide.includes('usign -V') || !guide.includes('sh install.sh verify'))
     fail(lang + ' incomplete router installation instructions')
-  if (quick && (!guide.includes(router.installer.sha256) || !guide.includes(site + '/' + routerScript)))
+  if (quick && (!first.includes(read(dist + '/' + lang + '/start/first-target.md')) ||
+      !guide.includes(router.installer.sha256) || !guide.includes(site + '/' + routerScript) ||
+      !guide.includes('preflight --json &&\nsh ./' + routerScript + ' verify --non-interactive')))
     fail(lang + ' missing router verification')
   const html = read(dist + '/' + lang + '/install.html')
   if (quick !== html.includes('id="quick-install"')) fail(lang + ' incorrect router installer section')
@@ -52,7 +54,10 @@ if (!preview) for (const lang of locales) {
   }
   if (!pack.startsWith('# ECMPilot ' + release.tag + ' · ')) fail(lang + ' wrong AI release')
   if (anchor) {
-    if (!pack.includes(anchor.installer.sha256) || !pack.includes(site + '/install-anchor.sh'))
+    if (!pack.includes(anchor.installer.sha256) || !pack.includes(site + '/install-anchor.sh') ||
+        !pack.includes('--version ' + release.tag.slice(1) + ' ') ||
+        !pack.includes('ECMPilot-Anchor-' + release.tag + '-linux-${arch}.tar.gz') ||
+        !pack.includes('ghcr.io/nxtrace/ecmpilot-anchor:' + release.tag))
       fail(lang + ' incomplete verified installer command')
     if (!anchor.files.every(f => first.includes(f.url) && first.includes(f.sha256)))
       fail(lang + ' incomplete server downloads')
@@ -92,7 +97,7 @@ for (const lang of locales) {
     if (!targets.has(href)) fail(page + ' missing version link: ' + href)
   }
   // LuCI opens a new tab, so its legacy URLs reach the server before VitePress.
-  for (const { url } of guide(lang === 'zh')) {
+  for (const { url } of helpGuide(lang === 'zh')) {
     if (!url.startsWith(site + '/v1.0/' + lang + '/')) fail('Unexpected help URL: ' + url)
     links.push(['LuCI', url.slice((site + '/v1.0').length)])
   }

@@ -16,7 +16,7 @@ With a routed modem, [check public port mappings](../start/preflight.md) first. 
 
 ## Does CGNAT automatically turn on an anchor?
 
-No. Anchoring requires v1.1.0. It is absent from v1.0.1. It defaults to off on new installs and upgrades. Enable it manually per target. The [TCP check](cgnat.md#tcp-check) compares two user-operated listeners on request. It cannot prove service mapping reuse or RTT gains. The [anchor server](anchor-server.md) holds idle connections and never forwards traffic.
+No. Anchoring requires v1.1.0 or later. It is absent from v1.0.1. It defaults to off on new installs and upgrades. Enable it manually per target. The [TCP check](cgnat.md#tcp-check) compares two user-operated listeners on request. It cannot prove service mapping reuse or RTT gains. The [anchor server](anchor-server.md) holds idle connections and never forwards traffic.
 
 ## Why does observation still send traffic?
 

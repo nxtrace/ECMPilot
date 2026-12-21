@@ -6,6 +6,12 @@ export const routerScript = 'install-router.sh'
 export const scriptPath = 'docs/public/' + routerScript
 
 // Only stable releases after v1.1.0 can carry the router installer. Anchor is independent.
+export function requiresRouterInstaller(tag) {
+  if (!/^v\d+\.\d+\.\d+$/.test(tag)) return false
+  const [major, minor, patch] = tag.slice(1).split('.').map(Number)
+  return major > 1 || major === 1 && (minor > 1 || minor === 1 && patch > 0)
+}
+
 export function routerAssets({ tag, assets }) {
   if (!/^v\d+\.\d+\.\d+$/.test(tag)) return null
   const base = repository + '/releases/download/' + tag
@@ -16,9 +22,7 @@ export function routerAssets({ tag, assets }) {
     .filter(arch => file(`ECMPilot-${tag}-${arch}.tar.gz`))
   if (!required.every(Boolean) || !arches.length) return null
 
-  const [major, minor, patch] = tag.slice(1).split('.').map(Number)
-  const eligible = major > 1 || major === 1 && (minor > 1 || minor === 1 && patch > 0)
-  return { tag, base, arches, required, installer: eligible ? file(routerScript) : null }
+  return { tag, base, arches, required, installer: requiresRouterInstaller(tag) ? file(routerScript) : null }
 }
 
 export function verifiedInstaller(files, path = scriptPath) {
@@ -84,9 +88,5 @@ export function routerMarkdown(text, files, quick, zh) {
   return text
     .replace(/<!-- router-online -->([\s\S]*?)<!-- \/router-online -->/, quick ? '$1' : '<!-- router-offline -->' + pending)
     .replace(/<!-- router-script -->[^\n]*/, () => quick ? download(files, true, zh) : pending)
-    .replace('<!-- router-checks -->', () => [
-      '```sh', 'sh ./' + routerScript + ' preflight --json',
-      'sh ./' + routerScript + ' verify --non-interactive', '```'
-    ].join('\n'))
     .replace(/<!-- router-download -->[^\n]*/, () => files ? download(files, false, zh) : manual)
 }

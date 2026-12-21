@@ -1,6 +1,6 @@
 # TCP port selection behind CGNAT
 
-**Experimental in v1.1.0 and off by default.** Kits through v1.0.1 lack anchoring. Installing, upgrading, adding a target, retaining an endpoint or detecting a shared address never turns it on.
+**Experimental since v1.1.0 and off by default.** Kits through v1.0.1 lack anchoring. Installing, upgrading, adding a target, retaining an endpoint or detecting a shared address never turns it on.
 
 Use ordinary selection when the public mapping is already stable. Consider an anchor when reconnecting from the same local port changes the public port, and a live connection to another endpoint can preserve the mapping. Only test services and listeners you have permission to use.
 

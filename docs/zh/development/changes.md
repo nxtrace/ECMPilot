@@ -1,5 +1,11 @@
 # 发布记录
 
+## v1.2.0 · 安装与首次配置
+
+- [路由器安装](../install.md)支持验签后预检、仅核心或整套安装、原位升级和保留配置卸载。
+- [下载中心](../download.md)提供一键、AI 辅助和手动安装入口。[AI 安装资料](https://ecmpilot.nxtrace.org/zh/ai/install.txt)包含验签、回退与首条连接验证。
+- [配置向导](../start/first-target.md#guided-setup)分两次确认观察和优选。提交前复核出口，分别显示探测与业务收益。
+
 ## v1.1.0 · 实验性锚定
 
 [CGNAT 端口锚定](../guide/cgnat.md)默认关闭，逐目标启用。新增[独立 Linux 服务端](../guide/anchor-server.md)及双端点手动自检。[计划内库存交接](../reference/cli.md#pool-handoff)仅适用于支持同一格式的普通目标。从 v1.0.1 首次升级仍需重新预热。可用文件以[下载中心](../download.md)为准。

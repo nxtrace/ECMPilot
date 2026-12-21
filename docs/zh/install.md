@@ -2,7 +2,7 @@
 
 [English](../install.md) · [兼容范围](compatibility.md) · [配置](configuration.md)
 
-完成[安装前检查](start/preflight.md)，按 `/etc/openwrt_release` 里的 `DISTRIB_ARCH` 下载 [v1.1.0 签名套件](download.md)。核心与面板均为 `1.1.0-r1`，新装默认停用且没有目标。ARM64 为实验性支持，仅经 QEMU 验证。
+完成[安装前检查](start/preflight.md)，按 `/etc/openwrt_release` 里的 `DISTRIB_ARCH` 下载 [v1.2.0 签名套件](download.md)。核心与面板均为 `1.2.0-r1`，新装默认停用且没有目标。ARM64 为实验性支持，仅经 QEMU 验证。
 
 核对[内存档位](compatibility.md#memory-tiers)。256 MiB 从单目标起步，384 MiB 适合少量目标，推荐 512 MiB 起，1 GiB 可为其他服务保留更多余量。已安装用户参见[升级与回退](start/upgrade.md)。
 
@@ -22,9 +22,14 @@
 
 <!-- router-script -->[复制对应版本的官网校验命令](https://ecmpilot.nxtrace.org/zh/install)
 
-命令会输出工作目录。在该目录中，`preflight` 和 `status` 仅读取本机状态，`verify` 下载并核验套件，不安装软件包。
+预检结束会退出菜单。执行上方输出的 `cd` 命令进入工作目录。`preflight` 和 `status` 仅读取本机状态，`verify` 下载并核验套件。仅需核心时，在以下两条命令中都加上 `--core-only`。
 
-<!-- router-checks -->
+```sh
+sh ./install-router.sh preflight --json &&
+sh ./install-router.sh verify --non-interactive
+```
+
+检查通过后，运行 `LC_ALL=zh_CN.UTF-8 sh ./install-router.sh` 重新打开菜单。选择「完整安装」或「仅核心」，核对变更后输入 `yes`。
 
 `install` 安装核心与 LuCI，`core` 只装核心。`upgrade` 保留原安装范围。`uninstall` 停止服务并撤销插件规则，保留配置与历史。非交互变更需 `--yes`，先核对[回退步骤](start/upgrade.md)。使用 `--assets DIR` 时，提供下方离线安装的四个文件，版本须与脚本一致。
 
@@ -65,7 +70,7 @@
 
 ### 离线传包
 
-从同一份 [v1.1.0 发布](download.md)下载 `ECMPilot-v1.1.0-<arch>.tar.gz`、`ecmpilot.pub`、`SHA256SUMS`、`SHA256SUMS.sig`，传到路由器 `/tmp` 下的空目录。先核对发行页身份，将公钥的 SHA-256 与发行说明对照。同一目录下载的公钥本身不能独立证明发布者身份。
+从同一份 [v1.2.0 发布](download.md)下载 `ECMPilot-v1.2.0-<arch>.tar.gz`、`ecmpilot.pub`、`SHA256SUMS`、`SHA256SUMS.sig`，传到路由器 `/tmp` 下的空目录。先核对发行页身份，将公钥的 SHA-256 与发行说明对照。同一目录下载的公钥本身不能独立证明发布者身份。
 
 ```sh
 sha256sum ecmpilot.pub
@@ -80,13 +85,13 @@ sha256sum ecmpilot.pub
   set -e
   DISTRIB_ARCH=$(awk -F"['\"]" '$1=="DISTRIB_ARCH=" {print $2; exit}' /etc/openwrt_release)
   case "$DISTRIB_ARCH" in ""|*[!a-zA-Z0-9_-]*) exit 1 ;; esac
-  kit="ECMPilot-v1.1.0-${DISTRIB_ARCH}.tar.gz"
+  kit="ECMPilot-v1.2.0-${DISTRIB_ARCH}.tar.gz"
   usign -V -p ecmpilot.pub -m SHA256SUMS -x SHA256SUMS.sig
   awk -v name="$kit" '$2 == name { print }' SHA256SUMS > kit.sha256
   test "$(wc -l < kit.sha256)" -eq 1
   sha256sum -c kit.sha256
   tar xzf "$kit"
-  cd "ECMPilot-1.1.0-${DISTRIB_ARCH}"
+  cd "ECMPilot-1.2.0-${DISTRIB_ARCH}"
   sh install.sh verify
   sh install.sh install
 )
@@ -96,7 +101,7 @@ sha256sum ecmpilot.pub
 
 ### 图形安装
 
-**24.10** 将 `<arch>` 换成软件包架构名，可在可信电脑上完成套件校验和解压。进入「系统 → 软件包 → 上传软件包」，先安装 `ecmp-optimizer_1.1.0-r1_<arch>.ipk`，再安装 `luci-app-ecmp-optimizer_1.1.0-r1_<arch>.ipk`，逐次核对依赖。重新登录后进入「服务 → ECMPilot」。
+**24.10** 将 `<arch>` 换成软件包架构名，可在可信电脑上完成套件校验和解压。进入「系统 → 软件包 → 上传软件包」，先安装 `ecmp-optimizer_1.2.0-r1_<arch>.ipk`，再安装 `luci-app-ecmp-optimizer_1.2.0-r1_<arch>.ipk`，逐次核对依赖。重新登录后进入「服务 → ECMPilot」。
 
 **25.12** 请使用上面的签名套件，再进入 LuCI 配置。默认信任库可能拒绝项目 APK 公钥，保留签名验证。
 
@@ -122,7 +127,7 @@ fi
 
 ## 首次优选
 
-进入「服务 → ECMPilot → 目标管理」，按[首个目标图解](start/first-target.md)选择「观察」。观察会主动探测并隔离源端口，应用前核对当前出口线路和现有 NAT 规则。切换优选后[另建连接验证](start/verify.md)。
+进入「服务 → ECMPilot」，用[配置向导](start/first-target.md#guided-setup)核对远端端口、出口和现有 NAT 规则。先预览并开始观察，此时会主动探测和隔离源端口。单独确认优选后，[另建连接验证](start/verify.md)。
 
 新版资源加载失败时，访问 `/cgi-bin/luci/admin/services/ecmp_optimizer?ecmp_ui=classic`。两版共用服务和配置。
 

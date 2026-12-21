@@ -5,15 +5,15 @@ export const tasks = {
   install: ['Router installation', '插件安装',
     `Help me install ECMPilot on my router. Use only the permissions I granted. Never request passwords, keys, raw logs or full configuration.
 1. Start read-only. Check firmware, DISTRIB_ARCH, installed versions, RAM, disk, dependencies, the actual WAN and control of source ports. Ask for missing facts.
-2. Select a matching signed kit, core only or with LuCI. Use a verified router installer only when published. Otherwise verify the manual kit. Never substitute the Linux Anchor installer.
-3. Show the changes, backup and rollback plan. Get missing permission before writes, service changes or probes. Stop on any signature, dependency or compatibility failure.
-4. Check installed versions and LuCI access. Start with one authorized IPv4 TCP target in Observe. Preserve routing and firewall policy.
+2. Select the signed router kit for this version and architecture. Check the publisher key independently. With a verified router script, run preflight first and stop on failure. For core-only checks, use --core-only. Keep the Linux Anchor installer separate.
+3. Preserve pending edits. Show the changes, backup and rollback plan. Obtain any missing authorization before writing, restarting or probing. Stop on failed verification, missing dependencies or incompatibility.
+4. Check installed versions and LuCI access when applicable. Preserve existing targets and routing. For first setup, confirm one permitted remote IPv4, TCP port, active WAN and port reservations. Review before starting observation. It sends probes and changes source NAT for matching new connections.
 5. Only with approval, switch to Live and open a new connection. Report installation, preferred-port allocation and RTT benefit separately. Use matched controls, P95, retries and fallback. Mark missing evidence unknown.`,
     `请协助安装 ECMPilot 路由器插件。只在已授权范围内操作，不索取密码、密钥、原始日志或完整配置。
 1. 先只读核对固件、DISTRIB_ARCH、已装版本、内存、空间、依赖、实际出口和源端口控制权，缺少信息先问我。
-2. 按版本选择签名套件，区分仅核心和含 LuCI。没有已发布且验过的路由器脚本时走手动验签。不要用 Linux Anchor 脚本代替。
-3. 列出变更、备份和回退方案。写入、服务变更和探测须有相应授权。验签、依赖或兼容检查失败就停止。
-4. 核对已装版本和面板入口。先观察一个获准探测的 IPv4 TCP 目标，保留原选路和防火墙策略。
+2. 按版本和架构选择签名套件，独立核对发布者公钥。使用已验签的路由器脚本时，先预检，失败即停止。仅核对核心时加 --core-only。区分路由器和 Linux 锚定服务。
+3. 保留未提交的编辑，列出变更、备份和回退方案。写入、重启和探测须有相应授权。验签、依赖或兼容检查失败就停止。
+4. 核对已装版本及所选面板，保留已有目标和选路。首次配置先核对一个获准目标的远端 IPv4、TCP 端口、在线出口和预留端口。先预览再开始观察。观察会主动探测并改写匹配新连接的源 NAT。
 5. 获准后再切换优选并新建连接。分别报告安装、端口命中和 RTT 收益，核对同窗对照、P95、重传和回退，缺少证据标记未知。`],
   cgnat: ['CGNAT / Anchor', '锚定部署',
     'Start with a read-only plan. Check the installed ECMPilot version, permitted probes, server access and TCP mapping evidence. Separate OpenWrt from the Linux server. Compare the installer, Docker Compose and a manual binary. Allow only the client’s public egress. Preserve firewall rules. Never ask for keys. Start with one target in observation mode. Explain what two matching echoes prove, what requires service-side evidence, when to stop and how to roll back. Do not deploy or probe without explicit permission.',
