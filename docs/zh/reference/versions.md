@@ -1,6 +1,8 @@
 # 版本与 JSON 结构
 
-[稳定版](https://ecmpilot.nxtrace.org/latest/zh/reference/versions)、[旧版帮助](https://ecmpilot.nxtrace.org/v1.0/zh/reference/versions)和[开发入口](https://ecmpilot.nxtrace.org/next/zh/reference/versions)共用同一手册。先核对已安装的核心与 LuCI 版本，再使用对应功能。
+[稳定版](../index.md) · [旧版帮助](https://github.com/nxtrace/ECMPilot/blob/v1.0.1/docs/zh/reference/versions.md) (v1.0.1) · [开发入口](https://github.com/nxtrace/ECMPilot/blob/main/docs/zh/reference/versions.md) (main)
+
+先核对已安装的核心与 LuCI 版本，再使用对应功能。
 
 ## 已发布版本
 
