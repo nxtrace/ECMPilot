@@ -1,6 +1,8 @@
 # Versions and JSON schemas
 
-[Latest](https://ecmpilot.nxtrace.org/latest/en/reference/versions), [older LuCI help](https://ecmpilot.nxtrace.org/v1.0/en/reference/versions) and [Next](https://ecmpilot.nxtrace.org/next/en/reference/versions) share this handbook. Match the installed core and LuCI versions to the feature you plan to use.
+[Latest](../index.md) · [older LuCI help](https://github.com/nxtrace/ECMPilot/blob/v1.0.1/docs/reference/versions.md) (v1.0.1) · [Next](https://github.com/nxtrace/ECMPilot/blob/main/docs/reference/versions.md) (main)
+
+Match the installed core and LuCI versions to the feature you plan to use.
 
 ## Published software
 

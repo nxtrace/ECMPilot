@@ -6,7 +6,8 @@ import { parse } from 'parse5'
 import { unzipSync } from 'fflate'
 import { anchorAssets } from './anchor.mjs'
 import { routerAssets, routerScript, verifiedInstaller } from './router.mjs'
-import { entries, sourcePath, locales, site } from './catalog.mjs'
+import { entries, sourcePath, locales, repository, route, site } from './catalog.mjs'
+import { guide } from '../../packages/luci-app-ecmp-optimizer/files/www/luci-static/resources/ecmp/help.js'
 
 const dist = 'docs/.vitepress/dist'
 const pending = []
@@ -19,7 +20,10 @@ const pages = JSON.parse(read('docs/.vitepress/generated/pages.json'))
 const anchors = new Map()
 const links = []
 const sha = data => createHash('sha256').update(data).digest('hex')
-const help = read('packages/luci-app-ecmp-optimizer/files/www/luci-static/resources/ecmp/help.js')
+const redirects = new Set(read(dist + '/_redirects').trim().split('\n'))
+for (const prefix of ['latest', 'v1.0', 'next']) {
+  if (!redirects.has('/' + prefix + '/* /:splat 302')) fail('Missing legacy redirect: ' + prefix)
+}
 
 const release = JSON.parse(read('docs/public/releases.json'))
 const anchor = anchorAssets(release)
@@ -74,20 +78,32 @@ for (const key of Object.keys(pages)) {
     if (tag === 'img' && attr.alt === undefined) fail(file + ' missing alt')
     if (attr.src && /^(?:https?:)?\/\//.test(attr.src)) fail(file + ' remote resource')
     const href = attr.href || attr.src
-    if (href && !/^(?:https?:|mailto:|data:)/.test(href)) links.push([path,href])
+    if (href) links.push([path,href])
   })
   anchors.set(file, ids)
   if (canonical !== site + path || languages !== 3) fail(file + ' canonical or language')
   if (/<!-- interactive -->|<PortalTool|<script\b/i.test(pages[key].raw)) fail('Non-Markdown in ' + key)
 }
-for (const match of help.matchAll(/\['[a-z-]+', \d+, '([a-z/-]+(?:#[a-z0-9-]+)?)'/g)) {
-  for (const lang of locales) links.push(['LuCI', '/v1.0/' + lang + '/' + match[1]])
+for (const lang of locales) {
+  const page = route(lang, 'reference/versions')
+  const source = sourcePath(lang, 'reference/versions')
+  const targets = new Set(links.filter(([path]) => path === page).map(([, href]) => href))
+  for (const href of [route(lang, 'index'), repository + '/blob/v1.0.1/' + source, repository + '/blob/main/' + source]) {
+    if (!targets.has(href)) fail(page + ' missing version link: ' + href)
+  }
+  // LuCI opens a new tab, so its legacy URLs reach the server before VitePress.
+  for (const { url } of guide(lang === 'zh')) {
+    if (!url.startsWith(site + '/v1.0/' + lang + '/')) fail('Unexpected help URL: ' + url)
+    links.push(['LuCI', url.slice((site + '/v1.0').length)])
+  }
 }
 for (const [path, href] of links) {
   let url
   try { url = new URL(href, site + (path === 'LuCI' ? '/' : path)) }
   catch { fail(path + ' invalid link'); continue }
-  const name = decodeURIComponent(url.pathname).replace(/^\/(?:(?:latest|v1\.0|next)\/)?/, '')
+  if (url.origin !== site) continue
+  const name = decodeURIComponent(url.pathname).slice(1)
+  if (/^(?:latest|v1\.0|next|docs)\//.test(name)) fail(path + ' uses a server redirect: ' + href)
   const file = name.endsWith('/') ? name + 'index.html' : files.has(name) ? name : name + '.html'
   if (!files.has(file) || (url.hash && !anchors.get(file)?.has(decodeURIComponent(url.hash.slice(1))))) {
     if (preview && !files.has(file)) continue
