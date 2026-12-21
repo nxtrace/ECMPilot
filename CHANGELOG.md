@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.1](docs/releases/v1.2.1.md)
+
+- Compare [median gain](docs/luci/benefits.md) and mean gain over matched intervals. Use matched traffic counts or give each target equal weight.
+- Inspect [live handshake anomalies](docs/luci/details.md) by target. Compare a [source port](docs/luci/ports.md) with its last retest and distinguish observed retransmissions from timing clues.
+- Check the running core version before accepting panel changes. Update the core and LuCI together. Selection and forwarding rules are unchanged.
+
+- [收益分析](docs/zh/luci/benefits.md)增加同期配对的中位收益，保留均值收益，支持连接加权和目标等权。
+- 按目标查看[业务握手异常](docs/zh/luci/details.md)，对比[同一端口](docs/zh/luci/ports.md)的复测和实际握手，区分观测重传与疑似重传。
+- 面板写入前核对运行中的核心版本。核心和 LuCI 请一并升级。优选策略与转发规则保持不变。
+
 ## [1.2.0](docs/releases/v1.2.0.md)
 
 - Add a [signed router installer](docs/install.md) for preflight, verification, full or core-only installation, upgrades and removal. Keep new installations disabled.

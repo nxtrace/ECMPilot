@@ -55,9 +55,9 @@ The field observation was short and used random TCP probes as a reference. Resul
 | --- | --- |
 | `ecmp-optimizer` | Standalone Go service, UCI, procd and ubus |
 | `luci-app-ecmp-optimizer` | Optional LuCI package with the Vue / Naive UI dashboard and classic fallback |
-| `ECMPilot-v1.2.0-<arch>.tar.gz` | Both APK and IPK packages, signed checksums and an installer |
+| `ECMPilot-v1.2.1-<arch>.tar.gz` | Both APK and IPK packages, signed checksums and an installer |
 
-- **Install v1.2.0** · [One-click](https://ecmpilot.nxtrace.org/en/install#quick-install) · [AI assistance](https://ecmpilot.nxtrace.org/en/install#ai-install) · [Manual and offline](https://ecmpilot.nxtrace.org/en/install#manual-install). The core and optional LuCI are `1.2.0-r1`. New installations start disabled.
+- **Install v1.2.1** · [One-click](https://ecmpilot.nxtrace.org/en/install#quick-install) · [AI assistance](https://ecmpilot.nxtrace.org/en/install#ai-install) · [Manual and offline](https://ecmpilot.nxtrace.org/en/install#manual-install). The core and optional LuCI are `1.2.1-r1`. New installations start disabled.
 - **First setup.** Open **Services → ECMPilot** and [check the WAN](https://ecmpilot.nxtrace.org/en/start/first-target#guided-setup). Confirm observation and selection separately. Open a fresh TCP connection to verify assignment.
 - **v1.0.0 LuCI only · x86_64.** The [1.0.0-r2 update](https://github.com/nxtrace/ECMPilot/releases/tag/luci-v1.0.0-r2) adds bilingual help. Both packages must already be at `1.0.0-r1`. Use the [update's own key and rollback instructions](docs/start/upgrade.md).
 

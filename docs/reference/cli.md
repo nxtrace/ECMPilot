@@ -1,6 +1,6 @@
 # Commands and RPC
 
-These commands describe v1.2.0 and panel API 1. Keep command output local. Snapshots include endpoints and configuration metadata. The status fields `probe_warmup` and `probe_limit` show warm-up and the current cap. In `system`, compare `AvailableKiB` with `MemoryWarnKiB` and `MemoryStopKiB`. The tier uses `MemTotalKiB`.
+These commands describe v1.2.1 and panel API 1. Keep command output local. Snapshots include endpoints and configuration metadata. The status fields `probe_warmup` and `probe_limit` show warm-up and the current cap. In `system`, compare `AvailableKiB` with `MemoryWarnKiB` and `MemoryStopKiB`. The tier uses `MemTotalKiB`.
 
 ## Read current status
 
@@ -15,6 +15,8 @@ ubus call luci.ecmp_optimizer snapshot
 The final command requires the panel. The core `status` method takes no arguments and reports `offline` when its snapshot is missing or older than 10 seconds. During startup the object may be absent. Wait for [running state](../install.md#cli-configuration).
 
 Core `history` accepts `kind` (default `target`, also `resource`, `daily`, `event`), optional `target` name, exclusive `before` in Unix seconds, `offset` starting at 0 and `limit` default 32, range 1–128. Use `next` as the next offset with the same filters.
+
+Since v1.2.1, the `package_version` field in core status identifies the running binary. After updating both packages, check for `1.2.1-r1` and `compatible: true` in the panel snapshot. The panel blocks writes while an older core still runs.
 
 ## Service controls
 
@@ -55,10 +57,18 @@ The object `luci.ecmp_optimizer` accepts a `data` string containing one JSON obj
 ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"target\",\"limit\":8}"}'
 ```
 
-- `snapshot` reports compatibility, settings and current status. `history` needs `kind` set to `resource`, `target`, `daily` or `event`. Only target history accepts `bins: true`.
+- `snapshot` reports compatibility, settings and current status. `history` needs `kind` set to `resource`, `target`, `daily`, `event` or `handshakes`. Only target history accepts `bins: true`.
 - `distribution` and `decay` aggregate target data. `ports` and `timeline` require a known `target`. Only timeline takes a specific `port`, 61000–65535.
 - Use optional `target` and `wan` names where applicable. Resource data is global. `from` is inclusive, `to` exclusive. Both are Unix seconds. Defaults span 86400 seconds ending at now + 1. The range may span up to 91 days and end up to 86400 seconds ahead of the router clock.
 - `step` ranges from 0 to 86400 seconds. Resource and target minimums are 60 and 900. Other views ignore it. `offset` is 0–2000000. `limit` defaults to 128 and is capped at 512.
+
+Target history carries paired medians in `Typical`. `Optimized.Slow` requires complete latency coverage. Treat missing values as unknown.
+
+Only the read-only LuCI `history` method accepts `handshakes`. It requires a current target and a compatible running core. Use only `target`, `from`, `to` and `limit` as filters. The default is the last 24 hours. Start within the last 7 days, request at most 86401 seconds and expect at most 50 anomalies. Replace `demo` with the target section name.
+
+```sh
+ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"handshakes\",\"target\":\"demo\",\"limit\":8}"}'
+```
 
 ## Privileged methods
 
@@ -73,6 +83,6 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"target\",\"limit\":8
 
 Do not share proofs or replay writes after a conflict. Reconcile pending UCI edits and verify [version compatibility](versions.md).
 
-The v1.2.0 setup wizard passes the same `setup_ipv4` to `preview` and `apply`. Both require the selected WAN to be up with the same device and IPv4 address. Regular edits omit this field so an offline target can still be disabled.
+The v1.2.1 setup wizard passes the same `setup_ipv4` to `preview` and `apply`. Both require the selected WAN to be up with the same device and IPv4 address. Regular edits omit this field so an offline target can still be disabled.
 
 Version v1.1.0 adds manual `anchor_check` with `revision`, `confirm: true` and `target`. Omit `port`. Configure both echo endpoints and enable anchoring on this target first. After acceptance read `anchor.check`. See the [TCP check](../guide/cgnat.md#tcp-check).

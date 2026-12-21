@@ -26,6 +26,13 @@ The list covers tracked states for this target. Excluded ports are omitted. A no
 2. Review the last verification, retest pass rate and last use. The rate divides retained ports by graded retests. Last use comes from an observed selected connection. Aggregate assignments cannot establish when a specific port was used.
 3. Select 24 h, 7 d or 30 d. In **Retests and traffic**, separate discovery, independent retests and traffic. Classic labels traffic **Selected traffic**. Check the result column for failures and retransmissions. A missing RTT has no numeric value. Older observations may have only a [daily summary](history.md).
 
+## Retest and live handshake
+
+The difference is live RTT minus the latest earlier valid retest on that source port in the same exploration cycle. The gap must be under 60 minutes. Without that reference, the difference is unavailable.
+
+- **Observed retransmission** means the monitor saw a repeated SYN. That handshake contributes no RTT.
+- **Possible retransmission** is a timing clue. A valid handshake took over one second, exceeded the retest by 900–1200 ms and took at least four times as long. The measured RTT still counts toward gain. Timing alone cannot establish packet loss.
+
 ## Cooldown and expiry
 
 ![Learning target with measured RTTs and no ready ports during cooldown](../assets/guide/en/cooldown.png)

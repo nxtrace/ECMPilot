@@ -97,7 +97,7 @@ export const topics = {
   configuration: ['configuration', 'reference/global', 'reference/target', 'reference/cli', 'reference/versions'],
   'multi-wan': ['practice/multi-wan', 'practice/dynamic-ip', 'advanced/isolation', 'troubleshooting/nat'],
   optimization: ['advanced/selection', 'advanced/retest', 'advanced/inventory', 'advanced/resources', 'advanced/storage', 'practice/scale'],
-  diagnostics: groups.find(g => g[3][0][0] === 'troubleshooting/install')[3].map(r => r[0]),
-  evaluation: ['results', 'evaluation/metrics', 'evaluation/stability', 'evaluation/experiment', 'evaluation/overhead'],
+  diagnostics: ['luci/details', 'luci/ports', 'reference/cli', ...groups.find(g => g[3][0][0] === 'troubleshooting/install')[3].map(r => r[0])],
+  evaluation: ['results', 'luci/benefits', 'evaluation/metrics', 'evaluation/stability', 'evaluation/experiment', 'evaluation/overhead'],
   development: ['development/architecture', 'development/algorithm', 'build', 'development/compatibility-report', 'development/debug', 'development/contribute', 'development/security']
 }

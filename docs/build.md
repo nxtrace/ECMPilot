@@ -4,7 +4,7 @@
 
 Use a separate Linux build host. The reference tools are Go 1.27.5, Node.js 24 with npm 11, Python 3.12, Git, OpenSSL 3 and GNU tar. Install a C toolchain, CMake, Meson, Ninja, pkg-config, OpenSSL and zlib headers, curl, zstd and fakeroot. The CI job lists Ubuntu package names. The Go modules target Go 1.23 or newer, use the standard library and resolve the shared management code locally.
 
-Use a clean checkout of the release tag or unpack the matching `ECMPilot-v1.2.0-source.tar.gz` after verifying its signed checksum. Work from the project root. Use a new directory outside the checkout for keys.
+Use a clean checkout of the release tag or unpack the matching `ECMPilot-v1.2.1-source.tar.gz` after verifying its signed checksum. Work from the project root. Use a new directory outside the checkout for keys.
 
 ```sh
 set -eu

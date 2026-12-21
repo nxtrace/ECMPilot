@@ -2,6 +2,14 @@
 
 [系统要求](../compatibility.md) · [安装前检查](../start/preflight.md) · [v1.1.0 路由器与服务端验证](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 复测](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 发布与验证任务](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.2.1 · 业务握手与版本核对
+
+[路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/50886704244)覆盖 OpenWrt 24.10.8、25.12.7 和 ImmortalWrt 24.10.7、25.12.2。四套 x86_64 固件升级和回退均保留原配置。升级后双目标突发建连 288 次，全部成功。120 次获得优选端口，168 次在库存用尽后分配普通端口。
+
+OpenWrt 25.12.7 的四台 KVM 虚拟机分别使用 256、384、512 和 1024 MiB 内存。内存保护暂停期间均未发起新探测，压力解除后分两阶段恢复。四组服务 CPU 采样峰值为单核的 1.001%，服务 RSS 采样峰值为 12.85 MiB。这些数值来自模拟业务，未测量实机转发时延。
+
+16 台 ARM64 虚拟机共完成 1,536 次初始探测，均获得优选端口，冲突为 0。ImmortalWrt 24.10.7 的 `aarch64_cortex-a53` 用例首轮记录了模拟存储控制器中断超时，未返回结果。[单项复测](https://github.com/nxtrace/ECMPilot/actions/runs/50890770605)使用相同提交、时钟与保护阈值，通过验收。ARM64 仍属实验性支持，未验证实板和硬件卸载。
+
 ## v1.2.0 · 安装与升级
 
 [路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/50874449596)覆盖 OpenWrt 24.10.8、25.12.7 和 ImmortalWrt 24.10.7、25.12.2。四套 x86_64 虚拟机升级和回退均保留配置。升级后的双目标突发测试共建立 288 条 TCP 连接，112 条获得优选端口，176 条在库存用尽后使用普通端口。

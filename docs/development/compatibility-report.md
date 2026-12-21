@@ -2,6 +2,14 @@
 
 [System requirements](../compatibility.md) · [Pre-installation checklist](../start/preflight.md) · [v1.1.0 router and server checks](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 retry](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 builds and verification jobs](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.2.1 · Live handshakes and version checks
+
+[Router checks](https://github.com/nxtrace/ECMPilot/actions/runs/50886704244) covered OpenWrt 24.10.8 and 25.12.7 and ImmortalWrt 24.10.7 and 25.12.2. All four x86_64 images retained settings across upgrades and rollbacks. After upgrade, all 288 connections in two-target bursts succeeded. Of these, 120 received preferred ports and 168 received ordinary ports after the pools emptied.
+
+Four OpenWrt 25.12.7 KVM guests used 256, 384, 512 and 1024 MiB of memory. No new probes started during the protective pause. Probing resumed in two stages after pressure eased. Peak sampled service CPU was 1.001% of one core and peak sampled service RSS was 12.85 MiB across these four tests. The synthetic workload did not measure hardware forwarding latency.
+
+Across 16 ARM64 guests, 1,536 initial probes connected. Every guest received a preferred port and no conflicts were recorded. On the first run the ImmortalWrt 24.10.7 `aarch64_cortex-a53` guest logged an emulated storage interrupt timeout and returned no result. The [targeted retry](https://github.com/nxtrace/ECMPilot/actions/runs/50890770605) passed with the same commit, clock and protection thresholds. ARM64 remains experimental. Physical boards and hardware offload are unverified.
+
 ## v1.2.0 · Installation and upgrades
 
 [Router checks](https://github.com/nxtrace/ECMPilot/actions/runs/50874449596) covered OpenWrt 24.10.8 and 25.12.7 and ImmortalWrt 24.10.7 and 25.12.2. All four x86_64 guests retained settings through upgrades and rollbacks. After upgrade, 288 TCP connections succeeded in bursts across two targets per guest. Of these, 112 received preferred ports and 176 used ordinary ports after the pools emptied.

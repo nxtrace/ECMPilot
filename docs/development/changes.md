@@ -1,5 +1,11 @@
 # Release history
 
+## v1.2.1 · Median gain and handshake anomalies
+
+- Compare [median gain](../luci/benefits.md) and mean gain over matched intervals. Use matched traffic counts or give each target equal weight.
+- Inspect [live handshake anomalies](../luci/details.md) by target. Compare a [source port](../luci/ports.md) with its last retest and distinguish observed retransmissions from timing clues.
+- Check the running core version before accepting panel changes. Update the core and LuCI together. Selection and forwarding rules are unchanged.
+
 ## v1.2.0 · Installation and first setup
 
 - The [router installer](../install.md) supports preflight, core-only or full installation, in-place upgrades and removal with settings retained.

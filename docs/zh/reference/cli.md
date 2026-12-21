@@ -1,6 +1,6 @@
 # 命令与接口
 
-按 v1.2.0 和面板 API 1 说明。快照包含端点和配置元数据，命令输出仅在本地查看。 `probe_warmup` 和 `probe_limit` 分别表示预热状态与当前上限。在 `system` 中，将 `AvailableKiB` 与 `MemoryWarnKiB`、`MemoryStopKiB` 对照。按 `MemTotalKiB` 选档。
+按 v1.2.1 和面板 API 1 说明。快照包含端点和配置元数据，命令输出仅在本地查看。 `probe_warmup` 和 `probe_limit` 分别表示预热状态与当前上限。在 `system` 中，将 `AvailableKiB` 与 `MemoryWarnKiB`、`MemoryStopKiB` 对照。按 `MemTotalKiB` 选档。
 
 ## 读取当前状态
 
@@ -15,6 +15,8 @@ ubus call luci.ecmp_optimizer snapshot
 最后一条命令需要安装面板。核心 `status` 无参数，快照缺失或超过 10 秒未更新时返回 `offline`。刚启动时对象可能尚未出现，按[运行状态检查](../install.md#命令行配置)等待。
 
 核心 `history` 的 `kind` 默认 `target`，也可用 `resource`、`daily`、`event`。可选 `target` 名称和不含边界的 `before` 时间戳，单位为 Unix 秒。`offset` 从 0 开始。`limit` 默认 32，范围 1–128。保持筛选条件，以 `next` 作为下一页偏移。
+
+v1.2.1 起，核心状态中的 `package_version` 表示运行中的版本。核心与面板均更新后，确认该字段为 `1.2.1-r1` 且面板快照显示 `compatible: true`。旧进程尚在运行时，面板会拦截写入。
 
 ## 控制服务
 
@@ -55,10 +57,18 @@ ubus call luci.ecmp_optimizer snapshot
 ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"target\",\"limit\":8}"}'
 ```
 
-- `snapshot` 返回兼容性、配置和当前状态。`history` 的 `kind` 需指定为 `resource`、`target`、`daily` 或 `event`。仅目标历史接受 `bins: true`。
+- `snapshot` 返回兼容性、配置和当前状态。`history` 的 `kind` 需指定为 `resource`、`target`、`daily`、`event` 或 `handshakes`。仅目标历史接受 `bins: true`。
 - `distribution` 和 `decay` 汇总目标数据。`ports` 和 `timeline` 要求有效 `target`。仅时间线接受指定 `port`，范围 61000–65535。
 - 视情况按 `target` 和 `wan` 名称筛选。资源数据按全局统计。`from` 含起点，`to` 不含终点，均为 Unix 秒。默认取路由器当前时间加 1 秒前的 86400 秒。跨度最多 91 天，结束时间最多超前 86400 秒。
 - `step` 为 0–86400 秒，资源和目标最低分别为 60 和 900。其他视图忽略。`offset` 为 0–2000000。`limit` 默认 128，最多 512。
+
+目标历史中，`Typical` 保存同期中位数配对结果。`Optimized.Slow` 仅在分布完整时提供。缺失字段不能按零计算。
+
+`handshakes` 仅适用于面板的只读 `history`。需指定当前目标名，且核心运行中、版本匹配。仅传 `target`、`from`、`to` 和 `limit` 作为筛选参数。默认最近 24 小时，起点在近 7 天内，跨度最多 86401 秒，最多返回 50 条异常。下例中的 `demo` 替换为目标段名。
+
+```sh
+ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"handshakes\",\"target\":\"demo\",\"limit\":8}"}'
+```
 
 ## 管理权限接口
 
@@ -73,6 +83,6 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"target\",\"limit\":8
 
 凭证不可分享。发生冲突后先处理未提交的 UCI 变更，核对[版本兼容性](versions.md)，勿重放写入请求。
 
-v1.2.0 的首次配置向导在 `preview` 和 `apply` 中传入相同的 `setup_ipv4`。两次均核对该线路在线，设备和出口 IPv4 与预览一致。普通编辑不传此字段，仍可停用离线目标。
+v1.2.1 的首次配置向导在 `preview` 和 `apply` 中传入相同的 `setup_ipv4`。两次均核对该线路在线，设备和出口 IPv4 与预览一致。普通编辑不传此字段，仍可停用离线目标。
 
 v1.1.0 支持手动 `anchor_check`，同样需要 `revision`、`confirm: true`、`target`，省略 `port`。使用前先配置两个回显端点并启用该目标的锚定。请求通过后查阅 `anchor.check`，详见 [TCP 自检](../guide/cgnat.md#tcp-check)。

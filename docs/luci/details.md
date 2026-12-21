@@ -27,6 +27,14 @@ Select a name in **Overview** or open **Details** from the row menu. Check the r
 
 **Counters** shows live assignments, empty and inactive fallbacks, and conflicts. Use differences from the same run to check a single assignment. Take a new baseline after a restart or WAN change. Open **Trends** for changes over time, [Port pool](ports.md) to inspect a source port or [Events](history.md) for context.
 
+## Live handshake anomalies
+
+For the selected period, anomalies = attempts − valid RTTs + valid handshakes over one second. Failures, timeouts and observed retransmissions have no valid RTT. A failed attempt with a retransmission counts once. Incomplete counts or latency coverage produce a dash.
+
+![Three anomalies in seven simulated attempts with retest and live times by source port](../assets/guide/en/handshakes.png)
+
+**View anomalies** shows up to 50 of the latest archived anomalies in the last 24 hours for the current WAN, egress address and destination. This list has its own time range. Recent handshakes may still be pending. An individual failure record cannot distinguish a timeout from another cause. See [source port history](ports.md) to compare the retest and the live handshake.
+
 ## Retest or relearn
 
 - **Retest** queues up to eight eligible ports and a set of random controls. Check the port records after the batch finishes.

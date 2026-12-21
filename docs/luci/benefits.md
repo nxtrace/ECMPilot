@@ -19,9 +19,13 @@ Keep Observe, Pilot and Live periods separate. Pool availability and runtime sta
 
 Compare samples for the same target, WAN, outbound IP and server within each reporting period, usually 15 minutes. Gains include only periods with valid samples in both groups.
 
-Positive gain means faster handshakes. Negative gain means slower ones. Median and P95 change the RTT display. Gain cards always compare means. A dash indicates that a percentile could not be combined reliably.
+Positive gain means faster handshakes. Traffic gain compares means and keeps valid handshakes over one second. **Median gain** compares the two medians in each matched interval. When the results diverge, check slow handshakes and P95. Changing the RTT display leaves both calculations unchanged.
 
-Traffic gain defaults to **By traffic**, so busy targets carry more weight. Probe gain defaults to **Equal targets**. When the results differ widely, check each target separately.
+Within one target, each interval carries the weight of its matched live handshakes. Across targets, traffic gain defaults to **By traffic** and probe gain to **Equal targets**. See [pairing and weighting](../evaluation/metrics.md).
+
+## Live handshake anomalies
+
+**Target rate** divides that target's anomalies by its attempts. **Share of anomalies** divides them by all anomalies with complete data in the current selection. A busy target can have a large share and a low rate. Open [target details](details.md) to inspect individual handshakes.
 
 ## Locate a regression
 
