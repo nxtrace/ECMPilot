@@ -196,7 +196,7 @@ Compose 版回到原项目执行 `docker compose -f compose.image.yaml down`。�
 
 ## 高级配置
 
-- 脚本管理 `ecmpilot-anchor@anchor.service` 与 `ecmpilot-anchor@check.service`。各实例可独立配置地址和端口。选择互不重复的 TCP 端口，范围 1024–65535。
+- 服务名为 `ecmpilot-anchor@<实例名>.service`。锚点实例为 `anchor`，自检实例为 `check`，可分别配置地址和端口。选择互不重复的 TCP 端口，范围 1024–65535。
 - 独立程序默认监听 `127.0.0.1:34125`，只允许 `127.0.0.1/32`。显式设置 `-allow` 和 `-key-file`。认证验证双方身份，回显内容未加密。第三方纯空闲监听服务不支持回显自检。
 - 每实例 `-max-conns` 默认 4096，`-max-per-ip` 默认 512。为共享出口和重连保留余量。路由器默认整机 256、每出口 128。增加服务端容量不会提高上游 NAT 限额。
 - `-stats-interval` 默认 `1m`，设为 `0` 可关闭定期统计。分别观察 `active`、`peers`、`peak`、`cpu_ms`、`rss_kib`、文件描述符和内核 TCP 内存。RSS 为负表示无法获取。

@@ -196,7 +196,7 @@ For Compose, run `docker compose -f compose.image.yaml down` in the original pro
 
 ## Advanced configuration
 
-- The script manages `ecmpilot-anchor@anchor.service` and `ecmpilot-anchor@check.service`. Address and port settings are per instance. Use distinct TCP ports in 1024–65535.
+- The service name is `ecmpilot-anchor@<name>.service`. Use `anchor` for the anchor and `check` for the TCP check. Each instance has its own address and port. Use distinct TCP ports in 1024–65535.
 - A bare program defaults to `127.0.0.1:34125` and permits `127.0.0.1/32`. Set `-allow` and `-key-file` explicitly. Authentication verifies both ends but does not encrypt the reply. An idle-only third-party listener cannot perform the echo check.
 - Per instance, `-max-conns` defaults to 4096, `-max-per-ip` to 512. Reserve capacity for reconnects and shared egress. Router limits default to 256 total and 128 per WAN. More server slots do not change upstream NAT limits.
 - `-stats-interval` defaults to `1m`. Use `0` to disable summaries. Monitor `active`, `peers`, `peak`, `cpu_ms`, `rss_kib`, file descriptors and kernel TCP memory separately. A negative RSS value means unavailable.
