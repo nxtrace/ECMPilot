@@ -1,0 +1,90 @@
+name: Anchor image
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Publish once and verify, or verify anonymous pulls only
+        type: choice
+        required: true
+        default: verify
+        options: [verify, publish]
+      release_run_id:
+        description: Successful Build and verify run for the v1.1.0 tag
+        type: string
+        required: true
+      rsa_sha256:
+        description: Independently checked SHA-256 of ecmpilot.rsa.pub
+        type: string
+        required: true
+
+permissions: {}
+concurrency:
+  group: anchor-image-v1.1.0
+  cancel-in-progress: false
+env:
+  IMAGE: ghcr.io/nxtrace/ecmpilot-anchor
+  RELEASE_RUN_ID: ${{ inputs.release_run_id }}
+  RSA_SHA256: ${{ inputs.rsa_sha256 }}
+
+jobs:
+  publish:
+    if: github.repository == 'nxtrace/ECMPilot' && github.ref == 'refs/tags/v1.1.0' && inputs.mode == 'publish'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify signed tag artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/ci/anchor/image-source.sh
+      - name: Publish the signed binaries as a single multi-platform image
+        env:
+          DOCKER_CONFIG: ${{ runner.temp }}/ghcr
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -m 700 "$DOCKER_CONFIG"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          unset GH_TOKEN
+          trap 'docker logout ghcr.io' EXIT
+          bash tools/ci/anchor/image-publish.sh
+
+  verify:
+    needs: publish
+    if: >-
+      !cancelled() && github.repository == 'nxtrace/ECMPilot' && github.ref == 'refs/tags/v1.1.0' &&
+      (inputs.mode == 'verify' || needs.publish.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify signed tag artifacts independently
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/ci/anchor/image-source.sh
+      - name: Log in only for the first check of a possibly private package
+        if: inputs.mode == 'publish'
+        env:
+          DOCKER_CONFIG: ${{ runner.temp }}/ghcr
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -m 700 "$DOCKER_CONFIG"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Pull and compare both platform binaries
+        env:
+          DOCKER_CONFIG: ${{ runner.temp }}/ghcr
+        run: |
+          if [[ ! -d "$DOCKER_CONFIG" ]]; then mkdir -m 700 "$DOCKER_CONFIG"; fi
+          trap 'docker logout ghcr.io' EXIT
+          bash tools/ci/anchor/image-verify.sh

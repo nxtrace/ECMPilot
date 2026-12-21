@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Linux host networking. The shared key must be readable by UID 65532 only.
+x-anchor: &anchor
+  image: ghcr.io/nxtrace/ecmpilot-anchor:v1.1.0
+  network_mode: host
+  user: "65532:65532"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  ulimits:
+    nofile: 8192
+  volumes:
+    - type: bind
+      source: ./anchor.key
+      target: /anchor.key
+      read_only: true
+      bind:
+        create_host_path: false
+  entrypoint:
+    - /usr/local/bin/ecmpilot-anchor
+    - "-key-file=/anchor.key"
+    - "-allow=${ANCHOR_ALLOW:?Set the permitted IPv4 addresses or CIDRs}"
+    - "-max-conns=${ANCHOR_MAX_CONNS:-4096}"
+    - "-max-per-ip=${ANCHOR_MAX_PER_IP:-512}"
+    - "-stats-interval=${ANCHOR_STATS_INTERVAL:-1m}"
+
+services:
+  anchor-a:
+    <<: *anchor
+    command: ["-listen=${ANCHOR_A_LISTEN:-127.0.0.1:34125}"]
+  anchor-b:
+    <<: *anchor
+    command: ["-listen=${ANCHOR_B_LISTEN:-127.0.0.1:34126}"]

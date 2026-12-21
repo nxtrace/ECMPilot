@@ -54,6 +54,9 @@ jobs:
             kit="ECMPilot-Anchor-v$version-linux-$arch"
             tar xzf "$kit.tar.gz"
             test -x "$kit/ecmpilot-anchor"
+            cmp "$kit/ecmpilot-anchor" "ecmpilot-anchor-v$version-linux-$arch"
+            readelf -l "$kit/ecmpilot-anchor" > "$RUNNER_TEMP/segments"
+            if grep -Eq 'INTERP|DYNAMIC' "$RUNNER_TEMP/segments"; then exit 1; fi
             machine=X86-64
             if [[ "$arch" == arm64 ]]; then machine=AArch64; fi
             readelf -h "$kit/ecmpilot-anchor" | grep -q "$machine"
@@ -64,6 +67,8 @@ jobs:
           systemd-analyze verify ./ecmpilot-anchor.service
           docker compose -f compose.yaml config -q
           docker compose -f compose.yaml -f compose.auth.yaml config -q
+          ANCHOR_ALLOW=127.0.0.1/32 docker compose -f compose.image.yaml config -q
+          bash -n "$GITHUB_WORKSPACE/packaging/anchor/install-anchor.sh"
       - id: matrix
         if: startsWith(github.ref, 'refs/heads/codex/verified-')
         env:
@@ -113,6 +118,9 @@ jobs:
               apk --no-network --keys-dir "$PWD" --repositories-file /dev/null verify ./*.apk
             )
           done
+      - name: Exercise signed Anchor installer on the disposable runner
+        if: github.event_name == 'push' && (startsWith(github.ref, 'refs/heads/codex/verified-') || startsWith(github.ref, 'refs/heads/codex/release-') || startsWith(github.ref, 'refs/tags/v'))
+        run: bash tools/ci/anchor/installer.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: startsWith(github.ref, 'refs/heads/codex/verified-')
         with:

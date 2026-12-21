@@ -72,6 +72,32 @@ def kit(packages, version, revision, arch, keys):
                         f.read_bytes()) for f in sorted(staging.iterdir())])
 
 
+def anchor_assets(dest, version, keys):
+    # Bind this release's server installer to the same RSA key as its APKs.
+    # The website pins the complete script separately, before it runs.
+    digest = hashlib.sha256((keys / "ecmpilot.rsa.pub").read_bytes()).hexdigest()
+    script = (ROOT / "packaging/anchor/install-anchor.sh").read_text()
+    script = script.replace("@VERSION@", version).replace("@RSA_SHA256@", digest)
+    (dest / "install-anchor.sh").write_text(script)
+    with tempfile.TemporaryDirectory() as tmp:
+        run(sys.executable, "-B", ROOT / "packaging/anchor/build.py", "--out", tmp)
+        for arch in ("amd64", "arm64"):
+            for name in [f"ECMPilot-Anchor-v{version}-linux-{arch}.tar.gz",
+                         f"ecmpilot-anchor-v{version}-linux-{arch}"]:
+                shutil.copyfile(Path(tmp) / name, dest / name)
+    return digest
+
+
+def sign_server_manifest(dest, keys):
+    # Keep the original usign signature. Linux hosts can verify the same bytes
+    # with their distribution's OpenSSL without installing router tools.
+    signature = dest / "SHA256SUMS.rsa.sig"
+    run("openssl", "dgst", "-sha256", "-sign", keys / "release.rsa",
+        "-out", signature, dest / "SHA256SUMS")
+    run("openssl", "dgst", "-sha256", "-verify", dest / "ecmpilot.rsa.pub",
+        "-signature", signature, dest / "SHA256SUMS")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--packages", type=Path, required=True, help="Output root from build.py")
@@ -102,18 +128,13 @@ def main():
             for pkg in (f"{name}-{version}-r1-{arch}.apk", f"{name}_{version}-r1_{arch}.ipk"):
                 shutil.copyfile(pkgs / pkg, dest / pkg)
         (dest / f"ECMPilot-{tag}-{arch}.tar.gz").write_bytes(kit(pkgs, version, version+"-r1", arch, args.keys))
-    # Anchor is self-hosted on a separate Linux server. Never put it in a
-    # router kit. The common signed manifest covers both standalone archives.
-    with tempfile.TemporaryDirectory() as tmp:
-        run(sys.executable, "-B", ROOT / "packaging/anchor/build.py", "--out", tmp)
-        for machine in ("amd64", "arm64"):
-            name = f"ECMPilot-Anchor-{tag}-linux-{machine}.tar.gz"
-            shutil.copyfile(Path(tmp) / name, dest / name)
+    rsa_digest = anchor_assets(dest, version, args.keys)
     (dest / f"ECMPilot-{tag}-source.tar.gz").write_bytes(sources(version, args.npm_cache))
     fingerprint = hashlib.sha256((args.keys / "ecmpilot.pub").read_bytes()).hexdigest()
     notes = (ROOT / f"docs/releases/{tag}.md").read_text().replace("@KEY_SHA256@", fingerprint)
-    (dest / "RELEASE.md").write_text(notes)
+    (dest / "RELEASE.md").write_text(notes.replace("@RSA_SHA256@", rsa_digest))
     checksums(dest, args.keys)
+    sign_server_manifest(dest, args.keys)
     print("Release public key SHA-256", fingerprint)
 
 

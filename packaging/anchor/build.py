@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Build standalone, unsigned ECMPilot Anchor archives for Linux."""
+"""Build matching static Linux Anchor binaries and archives. release.py signs the manifest."""
 import argparse
 import hashlib
 import os
@@ -17,7 +17,7 @@ from build import tar_gz
 
 ARCHES = ("amd64", "arm64")
 FILES = ("ecmpilot-anchor.service", "anchor.env.example", "auth.conf.example",
-         "Dockerfile", ".dockerignore", "compose.yaml", "compose.auth.yaml")
+         "Dockerfile", ".dockerignore", "compose.yaml", "compose.auth.yaml", "compose.image.yaml")
 
 
 def archive(version, arch):
@@ -29,14 +29,15 @@ def archive(version, arch):
         subprocess.run(["go", "build", "-trimpath", "-buildvcs=false", "-ldflags",
                         f"-s -w -X main.version={version}", "-o", binary, "./cmd/ecmpilot-anchor"],
                        cwd=ROOT / "packages/ecmp-optimizer", env=env, check=True)
-        items = [(name, 0o755, None), (f"{name}/{binary.name}", 0o755, binary.read_bytes())]
+        payload = binary.read_bytes()
+        items = [(name, 0o755, None), (f"{name}/{binary.name}", 0o755, payload)]
     files = [HERE / n for n in FILES]
     files += [ROOT / "LICENSE", ROOT / "NOTICE.md", ROOT / "licenses/Go-LICENSE", ROOT / "licenses/Go-PATENTS"]
     for path in files:
         if path.is_symlink() or not path.is_file():
             raise ValueError(f"Invalid package file {path.name}")
         items.append((f"{name}/{path.name}", 0o644, path.read_bytes()))
-    return name + ".tar.gz", tar_gz(items)
+    return name + ".tar.gz", tar_gz(items), payload
 
 
 def main():
@@ -52,10 +53,15 @@ def main():
         parser.error("Use an empty output directory")
     sums = []
     for arch in ([args.arch] if args.arch else ARCHES):
-        name, data = archive(version, arch)
-        (args.out / name).write_bytes(data)
-        sums.append(f"{hashlib.sha256(data).hexdigest()}  {name}\n")
-        print(args.out / name)
+        name, data, binary = archive(version, arch)
+        raw = f"ecmpilot-anchor-v{version}-linux-{arch}"
+        for filename, body in [(name, data), (raw, binary)]:
+            path = args.out / filename
+            path.write_bytes(body)
+            if filename == raw:
+                path.chmod(0o755)
+            sums.append(f"{hashlib.sha256(body).hexdigest()}  {filename}\n")
+            print(path)
     (args.out / "SHA256SUMS").write_text("".join(sums))
 
 

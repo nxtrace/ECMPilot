@@ -26,6 +26,7 @@ type options struct {
 	listen, allow, keyPath string
 	total, perIP           int
 	interval               time.Duration
+	checkLocal             bool
 }
 
 func main() {
@@ -36,6 +37,7 @@ func main() {
 	flag.IntVar(&o.total, "max-conns", 4096, "maximum simultaneous connections")
 	flag.IntVar(&o.perIP, "max-per-ip", 512, "maximum simultaneous connections per source IPv4")
 	flag.DurationVar(&o.interval, "stats-interval", time.Minute, "statistics interval (0 disables periodic logging)")
+	flag.BoolVar(&o.checkLocal, "check-local", false, "verify the authenticated listener on this host and exit")
 	showVersion := flag.Bool("version", false, "print the version and exit")
 	flag.Parse()
 	if flag.NArg() != 0 {
@@ -68,6 +70,31 @@ func allowlist(value string) ([]netip.Prefix, error) {
 	return prefixes, nil
 }
 
+// Check the installed listener from its own address, including the peer
+// reported by the server. This does not test a firewall or upstream NAT.
+func checkLocal(addr netip.AddrPort, key []byte) error {
+	if key == nil {
+		return errors.New("-check-local requires -key-file")
+	}
+	if addr.Addr().IsUnspecified() {
+		addr = netip.AddrPortFrom(netip.AddrFrom4([4]byte{127, 0, 0, 1}), addr.Port())
+	}
+	dialer := net.Dialer{Timeout: 2 * time.Second, LocalAddr: &net.TCPAddr{IP: addr.Addr().AsSlice()}}
+	conn, err := dialer.Dial("tcp4", addr.String())
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	observed, err := anchorproto.Query(conn, key)
+	if err != nil {
+		return err
+	}
+	if observed != conn.LocalAddr().(*net.TCPAddr).AddrPort() {
+		return errors.New("local endpoint mismatch")
+	}
+	return nil
+}
+
 func run(o options) error {
 	addr, err := netip.ParseAddrPort(o.listen)
 	if err != nil || !addr.Addr().Is4() || addr.Addr().IsMulticast() || addr.Port() == 0 {
@@ -88,6 +115,9 @@ func run(o options) error {
 		return err
 	}
 	defer clear(key)
+	if o.checkLocal {
+		return checkLocal(addr, key)
+	}
 	listener, err := net.ListenTCP("tcp4", net.TCPAddrFromAddrPort(addr))
 	if err != nil {
 		return err

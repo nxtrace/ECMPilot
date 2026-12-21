@@ -40,10 +40,11 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def manifest(folder, files):
+def manifest(folder, files, *, server=False):
+    signatures = SIGNATURE | ({"SHA256SUMS.rsa.sig"} if server else set())
     names = {p.name for p in folder.iterdir()}
-    require(names == files | PUBLIC | SIGNATURE, f"Unexpected files in {folder}")
-    expected = "".join(f"{digest(folder / name)}  {name}\n" for name in sorted(names - SIGNATURE))
+    require(names == files | PUBLIC | signatures, f"Unexpected files in {folder}")
+    expected = "".join(f"{digest(folder / name)}  {name}\n" for name in sorted(names - signatures))
     require((folder / "SHA256SUMS").read_text() == expected, "Incomplete checksums")
     run("usign", "-V", "-p", "ecmpilot.pub", "-m", "SHA256SUMS", "-x", "SHA256SUMS.sig", cwd=folder)
 
@@ -149,14 +150,22 @@ def main(release):
     with tempfile.TemporaryDirectory() as tmp:
         run(sys.executable, "-B", ROOT / "packaging/anchor/build.py", "--out", tmp)
         for machine in ("amd64", "arm64"):
-            name = f"ECMPilot-Anchor-v{VERSION}-linux-{machine}.tar.gz"
-            require(digest(release / name) == digest(Path(tmp) / name), f"Anchor mismatch: {machine}")
-            files.add(name)
-    manifest(release, files)
+            for name in [f"ECMPilot-Anchor-v{VERSION}-linux-{machine}.tar.gz",
+                         f"ecmpilot-anchor-v{VERSION}-linux-{machine}"]:
+                require(digest(release / name) == digest(Path(tmp) / name), f"Anchor mismatch: {name}")
+                files.add(name)
+    rsa_digest = digest(release / "ecmpilot.rsa.pub")
+    script = (ROOT / "packaging/anchor/install-anchor.sh").read_text()
+    expected = script.replace("@VERSION@", VERSION).replace("@RSA_SHA256@", rsa_digest)
+    require((release / "install-anchor.sh").read_text() == expected, "Installer mismatch")
+    manifest(release, files | {"install-anchor.sh"}, server=True)
+    run("openssl", "dgst", "-sha256", "-verify", "ecmpilot.rsa.pub",
+        "-signature", "SHA256SUMS.rsa.sig", "SHA256SUMS", cwd=release)
     check_source(release / source)
     template = (ROOT / f"docs/releases/v{VERSION}.md").read_text()
     notes = (release / "RELEASE.md").read_text()
-    require(notes == template.replace("@KEY_SHA256@", digest(release / "ecmpilot.pub")), "Release notes")
+    template = template.replace("@KEY_SHA256@", digest(release / "ecmpilot.pub"))
+    require(notes == template.replace("@RSA_SHA256@", rsa_digest), "Release notes")
     verify_jobs(release, notes)
     for asset in sorted(release.iterdir()):
         print("ASSET", digest(asset), asset.name)
