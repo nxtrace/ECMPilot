@@ -243,7 +243,7 @@ func (s live) command(data json.RawMessage) any {
 		if q.Target != "" || q.Port != 0 {
 			return fail("invalid", "操作无效")
 		}
-	case "recheck", "relearn":
+	case "recheck", "relearn", "anchor_check":
 		if _, ok := s.Targets[q.Target]; !ok || (q.Port != 0 && (q.Action != "recheck" || q.Port < 61000 || q.Port > 65535)) {
 			return fail("invalid_target", "目标或端口无效")
 		}

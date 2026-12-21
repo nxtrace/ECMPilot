@@ -11,6 +11,7 @@ const analysisNames = [tr('收益总览', 'Summary'), tr('线路对比', 'WANs')
 const monitorNames = [tr('资源监测', 'Resources'), tr('探测开销', 'Probe cost'), tr('运行健康', 'Health'), tr('事件记录', 'Events')];
 const weights = [[0, tr('连接加权', 'By traffic')], [1, tr('目标等权', 'Equal targets')]];
 const eventNames = {
+	anchor_check: tr('映射自检', 'Mapping check'),
 	reload: tr('配置重载', 'Reload'), pause: tr('保护暂停', 'Paused'), resume: tr('恢复运行', 'Resumed'), probe_limit: tr('探测限速', 'Rate limit'),
 	conflict: tr('端口冲突', 'Port conflicts'), empty: tr('库存用尽', 'Empty pools'), recheck: tr('复测', 'Retest'), relearn: tr('重新学习', 'Relearn'),
 	restart: tr('服务重启', 'Restart'), clear: tr('清空历史', 'Clear history'), start: tr('开始运行', 'Started'), stop: tr('停止运行', 'Stopped'),

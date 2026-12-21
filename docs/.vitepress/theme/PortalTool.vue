@@ -11,7 +11,7 @@ let observer
 const toolFiles = import.meta.glob(['./lab/*.vue','./research/Results.vue','./help/HelpDemo.vue','./widgets/*.vue'])
 const tools = Object.fromEntries(Object.entries(toolFiles).map(([name, load]) => [name.split('/').pop().replace('.vue',''), defineAsyncComponent(load)]))
 const component = computed(() => tools[{
-  path:'PathLab', fit:'SelfCheck', research:'Results', help:'HelpDemo', compatibility:'Compatibility',
+  path:'PathLab', fit:'SelfCheck', anchor:'AnchorLab', research:'Results', help:'HelpDemo', compatibility:'Compatibility',
   downloads:'Downloads', panel:'Downloads', ai:'AiPacks', tasks:'TaskLinks', calculators:'Calculators'
 }[props.kind]])
 onMounted(() => {

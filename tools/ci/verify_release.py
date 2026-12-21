@@ -144,6 +144,14 @@ def main(release):
         kit = f"ECMPilot-v{VERSION}-{arch}.tar.gz"
         files.update(packages(arch) | {kit})
         check_kit(release, kit, arch)
+    # Rebuild from the same checkout to reject stale, incomplete or mixed
+    # server kits without depending on a second external artifact service.
+    with tempfile.TemporaryDirectory() as tmp:
+        run(sys.executable, "-B", ROOT / "packaging/anchor/build.py", "--out", tmp)
+        for machine in ("amd64", "arm64"):
+            name = f"ECMPilot-Anchor-v{VERSION}-linux-{machine}.tar.gz"
+            require(digest(release / name) == digest(Path(tmp) / name), f"Anchor mismatch: {machine}")
+            files.add(name)
     manifest(release, files)
     check_source(release / source)
     template = (ROOT / f"docs/releases/v{VERSION}.md").read_text()

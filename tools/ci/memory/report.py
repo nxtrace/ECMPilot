@@ -133,8 +133,17 @@ def summarize(out, report):
         require(snap.get("compatible") and snap["core"] == core and snap["features"]["manage"]
                 and snap["features"]["commands"] and snap["status"]["state"] == "running", "LuCI snapshot failed")
         require(state["state"] == "running" and snap["revision"] == state["config_hash"], "Core API mismatch")
-        require(len(snap["config"]["targets"]) == 2 and snap["config"] == read("new-snapshot")["config"],
-                "Unexpected LuCI settings change")
+        settings = snap["config"]
+        if tag == "old":
+            # The old API omits anchor fields. This fixture sets none in UCI.
+            # Expect the exact opt-in defaults, preserving every other value.
+            settings["main"] = {"anchor_limit": 256, "anchor_wan_limit": 128, **settings["main"]}
+            defaults = {"anchor_enabled": False, "anchor_mode": "idle", "anchor": "",
+                        "anchor_key": "", "anchor_check": ""}
+            settings["targets"] = [{**defaults, **t} for t in settings["targets"]]
+        require(len(settings["targets"]) == 2 and json.dumps(settings, sort_keys=True) ==
+                json.dumps(read("new-snapshot")["config"], sort_keys=True), "Unexpected LuCI settings change")
+        require(all("anchor" not in t for t in state["targets"].values()), "Anchor active without opt-in")
         for suffix in ("keys", "config"):
             require((out / f"{tag}-{suffix}.txt").read_bytes() == (out / f"new-{suffix}.txt").read_bytes(),
                     f"{suffix} changed")

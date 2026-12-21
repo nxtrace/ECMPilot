@@ -14,6 +14,8 @@ import Trend from './Trend.vue'
 
 const tabs = [tr('实时状态', 'Status'), tr('收益趋势', 'Trends'), tr('端口库存', 'Port pool'), tr('事件记录', 'Events')]
 const t = focus
+const anchor = computed(() => t.value && stats.anchor.details(s.snapshot, t.value.raw))
+const checkLabel = tr('映射自检', 'Check mapping')
 const width = ref(944)
 const viewport = ref(window.innerWidth)
 const outer = ref(null)
@@ -245,6 +247,40 @@ const settings = computed(() => {
             <section class="panel stack">
               <div class="row between"><h3>{{ tr('握手对比', 'TCP handshakes') }}</h3><small>{{ tr('最近样本 · ms', 'Recent samples · ms') }}</small></div>
               <Matrix :headers="[tr('指标', 'Metric'), tr('随机对照', 'Random control'), tr('独立复测', 'Retests'), tr('真实优选', 'Live traffic')]" :rows="comparison" />
+            </section>
+            <section class="panel stack">
+              <div class="row between wraprow">
+                <div class="row wraprow">
+                  <h3>{{ stats.anchor.labels.anchor_enabled }}</h3>
+                  <HelpButton topic="anchor" :label="stats.anchor.labels.anchor_enabled" />
+                  <b :class="t.live.anchor?.reason ? 'bad' : 'hint'">{{ anchor.state }}</b>
+                </div>
+                <n-button v-if="anchor.enabled && anchor.echo && t.raw.anchor_check" size="small"
+                  :disabled="!canCommand(t.id, checkLabel)" @click="command(checkLabel, t.id)">
+                  {{ checkLabel }}
+                </n-button>
+              </div>
+              <small v-if="anchor.hint">{{ anchor.hint }}</small>
+              <template v-if="anchor.enabled">
+                <div class="two" :class="{ one: mobile }">
+                  <div>
+                    <h3>{{ tr('连接状态', 'Connection status') }}</h3>
+                    <Pairs :items="anchor.health" />
+                  </div>
+                  <div>
+                    <h3>{{ tr('资源占用', 'Resource usage') }} <HelpButton topic="anchor-limits" :label="tr('资源占用', 'Resource usage')" /></h3>
+                    <Pairs :items="anchor.resources" />
+                  </div>
+                </div>
+                <Pairs :items="anchor.test" />
+                <div class="row wraprow">
+                  <small>{{ anchor.note }}</small>
+                  <HelpButton topic="anchor-check" :text="tr('帮助', 'Help')" />
+                </div>
+                <h3>{{ tr('锚定前后业务收益', 'Traffic gain before and after anchoring') }}</h3>
+                <Matrix :headers="anchor.comparison.headers" :rows="anchor.comparison.rows" />
+                <small>{{ anchor.comparison.note }}</small>
+              </template>
             </section>
             <div class="two" :class="{ one: mobile }">
               <section class="panel">

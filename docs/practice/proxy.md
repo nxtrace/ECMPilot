@@ -38,4 +38,4 @@ config target 'tunnel'
 
 Keep the original tunnel open and start a separate client process for a new tunnel. Opening a tab or sending WebSocket Ping can reuse the existing socket. Check for a new connection at the server and [confirm the assignment](../start/verify.md). Compare handshake times separately from application round trips.
 
-When source ports are rewritten or connection limits are tight, disable this target and apply. Close only your temporary client. Keep the existing proxy, routes and sessions.
+A rewritten port can remain stable. If it changes across reconnects, [check the TCP mapping](../troubleshooting/nat.md). Disable this target if reuse remains unreliable or the peer is under connection pressure. Close only your temporary client. Keep the existing proxy, routes and sessions.

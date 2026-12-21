@@ -38,3 +38,5 @@ Choose a default WAN and enter one `host:port`, `host:port@fixed-IP` or `IPv4:po
 - **Reset** discards all unapplied changes across targets and global settings. It cannot undo immediate actions such as retests or relearning.
 - **Disabled** keeps the saved target. Applying it while the core runs removes isolation for that target and returns new connections to ordinary NAT. Delete also removes the configuration. Existing flows keep their mappings.
 - **Export** downloads statistics. For configuration recovery, use [Saved versions](settings.md).
+
+[Behind CGNAT?](../guide/cgnat.md) Check TCP mapping before opting in. Experimental anchoring is off by default.

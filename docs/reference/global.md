@@ -1,6 +1,6 @@
 # Service options
 
-One named `config service 'main'` in `/etc/config/ecmp_optimizer` controls all targets. Values below follow v1.0.1. UCI stores values as strings. The types describe how they are interpreted.
+One named `config service 'main'` in `/etc/config/ecmp_optimizer` controls all targets. Values follow v1.0.1 except where marked experimental. UCI stores values as strings. The types describe how they are interpreted.
 
 `—` means unset.
 
@@ -41,3 +41,14 @@ One named `config service 'main'` in `/etc/config/ecmp_optimizer` controls all t
 ## Apply or restore
 
 In LuCI, save the draft, preview the diff and confirm. For manual UCI edits inspect `uci changes ecmp_optimizer` and follow the [commit and reload steps](../install.md#cli-configuration). Keep a backup and compare targets, devices and exclusions before and after. Existing connections retain their mappings.
+
+<a id="anchor-limits"></a>
+
+## Anchor budgets (experimental)
+
+| Name | Range | Default | Scope |
+| --- | --- | --- | --- |
+| `anchor_limit` | `8–1024` | `256` | All opening and connected anchor sockets |
+| `anchor_wan_limit` | `8–512` | `128` | Per egress device across remote endpoints |
+
+Each group is also capped at 256. The lowest applicable limit wins. Limits never enable a target. [Capacity planning](../guide/cgnat.md)

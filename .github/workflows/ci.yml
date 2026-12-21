@@ -42,6 +42,26 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
           fi
+      - name: Verify standalone Linux Anchor packages
+        run: |
+          python3 -B packaging/anchor/build.py --out "$RUNNER_TEMP/anchor"
+          version=$(cat VERSION)
+          cd "$RUNNER_TEMP/anchor"
+          sha256sum -c SHA256SUMS
+          for arch in amd64 arm64; do
+            kit="ECMPilot-Anchor-v$version-linux-$arch"
+            tar xzf "$kit.tar.gz"
+            test -x "$kit/ecmpilot-anchor"
+            machine=X86-64
+            if [[ "$arch" == arm64 ]]; then machine=AArch64; fi
+            readelf -h "$kit/ecmpilot-anchor" | grep -q "$machine"
+          done
+          cd "ECMPilot-Anchor-v$version-linux-amd64"
+          test "$(./ecmpilot-anchor -version)" = "ECMPilot Anchor $version"
+          sed -i "s|/usr/local/bin/ecmpilot-anchor|$PWD/ecmpilot-anchor|" ecmpilot-anchor.service
+          systemd-analyze verify ./ecmpilot-anchor.service
+          docker compose -f compose.yaml config -q
+          docker compose -f compose.yaml -f compose.auth.yaml config -q
       - id: matrix
         if: startsWith(github.ref, 'refs/heads/codex/verified-')
         env:

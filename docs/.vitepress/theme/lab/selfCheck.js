@@ -33,7 +33,7 @@ export function checkSteps(t, a = {}) {
   const bypass = a.flow === 'bypass'
   const side = a.uplink === 'side'
   const noControl = side && ['bridge', 'no'].includes(a.control)
-  const privateWan = a.wan === 'private'
+  const privateWan = !bypass && !noControl && a.wan === 'private'
   const unsupportedTransport = ['udp', 'ipv6'].includes(a.protocol)
   const steps = [
     {
@@ -88,16 +88,23 @@ export function checkSteps(t, a = {}) {
             private: t('私网或共享地址', 'Private or shared IP'),
             none: t('仅 IPv6 或无 IPv4', 'IPv6 only or no IPv4')
           }),
-        !bypass && !noControl && privateWan && question('nat', t('哪台设备把地址转换为公网地址？', 'Where does the address change to a public IP?'),
+        privateWan && question('nat', t('哪台设备把地址转换为公网地址？', 'Where does the address change to a public IP?'),
           t('查看光猫或上级路由器的外网地址。运营商共享地址常见于 CGNAT，经过多次转换则选「多层转换」。', 'Check the modem or upstream router’s WAN address. An ISP may share a public IP using CGNAT. Choose multiple layers for more than one translation.'), {
             single: t('光猫或上级路由器', 'Modem or router'), cgnat: t('运营商', 'ISP'), multi: t('多层转换', 'Multiple layers')
           }),
-        !bypass && !noControl && privateWan && question('mapping', t('多次连接同一服务器时，服务器看到的地址和端口是否保持一致？', 'Does the server see the same address and port on each connection?'),
-          t('经许可后，在同一线路用相同源端口，间隔不同时间重连同一地址和端口。请服务方核对记录。', 'With permission, reconnect to the same IP and port over the same WAN using the same source port. Vary the idle time and check the server logs.'), {
-            stable: t('地址一致，端口保持原值', 'Same IP and original port'),
-            translated: t('地址一致，端口改写后固定', 'Same IP and fixed rewritten port'),
+        privateWan && question('mapping', t('不用锚定，间隔重连后公网地址和端口稳定吗？', 'Without an anchor, do the public IP and port stay the same after idle gaps?'),
+          t('经许可，在同一线路用相同源端口，间隔不同时间重连同一目标。请服务方比对首测、复测和实际业务。', 'With permission, reconnect to the same endpoint from the same WAN and source port after different idle times. Compare the first probe, retests and real traffic in the server logs.'), {
+            stable: t('稳定，端口未改写', 'Stable, original port'),
+            translated: t('稳定，端口固定改写', 'Stable, rewritten port'),
             unstable: t('地址或端口常变化', 'IP or port often changes'),
-            untested: t('尚未测试', 'Not tested')
+            untested: t('尚未核实', 'Not verified')
+          }, true),
+        privateWan && a.mapping === 'unstable' && question('anchor', t('保持锚定连接时，业务服务器确认复用了吗？', 'With an anchor open, did the service confirm reuse?'),
+          t('由业务服务器核对测速和实际连接的公网地址与端口。仅两处回显一致，无法证明业务复用或延迟改善。', 'Check the public IP and port of probes and real connections at the service. Matching replies from two echo endpoints prove neither reuse by the service nor lower latency.'), {
+            verified: t('业务确认复用', 'Service confirmed reuse'),
+            failed: t('业务确认仍变化', 'Service still sees changes'),
+            echo: t('仅两处回显一致', 'Only echo endpoints match'),
+            untested: t('尚未核实', 'Not verified')
           }, true)
       ].filter(Boolean)
     },
@@ -142,7 +149,7 @@ export function checkSteps(t, a = {}) {
     }
   ]
   if (blockers(a, t).length) return steps.slice(0, 1)
-  if (bypass || noControl || a.wan === 'none' || (privateWan && a.mapping === 'unstable')) return steps.slice(0, 2)
+  if (bypass || noControl || a.wan === 'none' || (privateWan && a.mapping === 'unstable' && a.anchor === 'failed')) return steps.slice(0, 2)
   if (unsupportedTransport || a.permission === 'no' || ['variable', 'unpinned'].includes(a.endpoint)) return steps.slice(0, 3)
   return steps
 }
@@ -155,8 +162,10 @@ export function assess(a, t) {
   const line = ['practice/multi-wan', t('核对线路', 'Check the WAN')]
   const wan = ['start/preflight#' + t('核对-wan-ipv4', 'compare-wan-ipv4-addresses'), t('核对地址', 'Check the address')]
   const dns = ['practice/dynamic-ip', t('核对域名', 'Check DNS')]
-  const nat = ['start/preflight#' + t('上游还有-nat-时', 'check-an-upstream-nat'), t('如何测试', 'Test the mapping')]
+  const nat = ['guide/cgnat#tcp-check', t('核对映射', 'Check TCP mapping')]
+  const anchorGuide = ['guide/cgnat', t('锚定指南', 'Anchor guide')]
   const experiment = ['evaluation/experiment', t('自测指南', 'Test for a gain')]
+  const unstable = a.wan === 'private' && a.mapping === 'unstable'
   const unknown = (...keys) => keys.some(key => !a[key] || a[key] === 'unknown')
 
   const system = { key: 'system', title: t('系统兼容性', 'System compatibility'), notes: blockers(a, t) }
@@ -218,8 +227,8 @@ export function assess(a, t) {
       issue('stop', route, t('旁路由无法分配源端口。', 'The side router cannot assign source ports.'))
     if (a.wan === 'none' || ['udp', 'ipv6'].includes(a.protocol))
       issue('stop', service, t('仅支持 IPv4 TCP 连接。', 'The connection must use IPv4 TCP.'))
-    if (a.wan === 'private' && a.mapping === 'unstable')
-      issue('stop', nat, t('公网地址或端口经常变化。', 'The public IP or port changes too often.'))
+    if (unstable && a.anchor === 'failed')
+      issue('stop', nat, t('普通重连和锚定后，业务端看到的映射都不稳定。', 'The service sees changing mappings both with and without an anchor.'))
     if (a.permission === 'no')
       issue('stop', service, t('未获许可，请保持停用。', 'Keep testing disabled without permission.'))
     if (a.endpoint === 'variable')
@@ -228,7 +237,7 @@ export function assess(a, t) {
       issue('stop', line, t('先固定服务使用的线路。', 'Pin the service to one WAN.'))
 
     if (network.state === 'stop') {
-      network.label = t('暂不适用', 'Not suitable')
+      network.label = t('当前环境不适用', 'Not suitable in this setup')
     } else {
       if (unknown('permission'))
         issue('review', service, t('观察模式也需测速许可。', 'Observe mode also needs permission.'))
@@ -236,25 +245,32 @@ export function assess(a, t) {
         issue('review', route, t('核对连接经过的设备和端口分配。', 'Check which router handles the connection and assigns ports.'))
       if (unknown('wan'))
         issue('review', wan, t('比对同一线路的内外地址。', 'Compare the WAN and public IPs on the same connection.'))
-      if (a.wan === 'private') {
-        if (a.mapping === 'translated')
-          issue('review', nat, t('核对测速与业务的端口是否一致。', 'Check that tests and traffic use the same rewritten port.'))
-        else if (a.mapping !== 'stable')
-          issue('review', nat, t('在服务器上核对地址和端口。', 'Check the IP and port at the server.'))
-        if (a.nat === 'cgnat' || a.nat === 'multi')
-          issue('review', nat, t('共享或多层转换需间隔复测。', 'Retest shared or nested NAT at different intervals.'))
-        else if (unknown('nat'))
-          issue('review', nat, t('确认上游谁在转换地址。', 'Find out where the address changes upstream.'))
-      }
+      if (a.wan === 'private' && !unstable && !['stable', 'translated'].includes(a.mapping))
+        issue('review', nat, t('间隔重连，核对业务端看到的公网地址和端口。', 'Reconnect after idle gaps and compare the public IP and port at the service.'))
       if (a.endpoint === 'hostname')
         issue('review', dns, t('核实域名实际连接的 IPv4。', 'Identify the IPv4 address the client uses.'))
       if (unknown('service', 'protocol', 'endpoint'))
         issue('review', service, t('核实服务协议、目标和线路。', 'Confirm the protocol, endpoint and WAN.'))
-      if (network.state === 'review') {
-        network.label = t('先核实', 'Verify first')
+      if (network.state === 'review' || system.state !== 'pass') {
+        network.state = 'review'
+        network.label = t('需进一步检查', 'Further checks needed')
+        if (!network.notes.length)
+          network.notes.push(t('先核对系统兼容性。', 'Confirm system compatibility first.'))
+      } else if (unstable) {
+        if (a.anchor === 'verified') {
+          network.state = 'pass'
+          network.label = t('支持锚定优化', 'TCP anchoring supported')
+          network.notes.push(t('已确认业务复用，延迟收益另测。', 'The service confirms reuse. Measure latency separately.'))
+        } else {
+          network.state = 'review'
+          network.label = t('可尝试锚定优化', 'Try TCP anchoring')
+          network.link = nat
+          network.notes.push(t('用实际业务核对 TCP 映射复用。', 'Verify TCP mapping reuse at the actual service.'))
+        }
+        network.notes.push(t('开发分支默认关闭，v1.0.1 不含锚定。', 'Off by default on the development branch. Not included in v1.0.1.'))
       } else {
         network.state = 'pass'
-        network.label = t('初步符合', 'Likely suitable')
+        network.label = t('支持普通优选', 'Standard selection supported')
         network.notes.push(t('安装前确认能分配源端口。', 'Check source port control before installing.'))
       }
       if (a.wan === 'dynamic')
@@ -291,5 +307,6 @@ export function assess(a, t) {
     benefit.label = t('值得验证', 'Worth testing')
     benefit.notes.push(t('先观察一个目标，比较实际握手。', 'Observe one target and compare real handshakes.'))
   }
+  if (ready && unstable) next = anchorGuide
   return { parts: [system, network, benefit], next }
 }

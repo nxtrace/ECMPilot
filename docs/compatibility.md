@@ -4,6 +4,8 @@
 
 For OpenWrt and ImmortalWrt, match both `DISTRIB_RELEASE` and `DISTRIB_ARCH` in `/etc/openwrt_release`. **x86_64** is fully supported. **ARM64** support is experimental.
 
+**Public IPv4 and some CGNAT networks are supported.** A private IPv4 on the WAN is fine when OpenWrt controls the outgoing TCP source port. The remote service needs a public IPv4 address, a stable TCP port and permission for periodic probes. [Check fit](guide/fit.md)
+
 <!-- interactive -->
 
 ## Supported x86_64 families
@@ -52,7 +54,7 @@ SNAPSHOT, prereleases and other architectures or release families are outside su
 
 **Can I use one WAN or a dynamic public address?** Yes. The pool rebuilds on address changes. Keep your current routing policy.
 
-**What about upstream NAT or a side router?** Check whether OpenWrt handles the connection and whether the source port remains stable. [Check the topology and mapping](start/preflight.md)
+**What about CGNAT, a routed modem or multiple NAT layers?** [Check the mapping](start/preflight.md). If it stays stable across reconnects, try standard selection first. When it changes, see [CGNAT options](guide/cgnat.md). Experimental TCP port anchoring is opt-in per target in development builds and unavailable in v1.0.1. Check actual TCP handshakes for any improvement.
 
 **Does the existing firewall still apply?** Forwarding policy remains in force. Matching source NAT runs before normal fw4 masquerading. Observe mode also isolates ports. [Check for conflicts](advanced/isolation.md) or [restore ordinary NAT](start/uninstall.md).
 

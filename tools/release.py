@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 from urllib.parse import urlsplit
 from urllib.request import urlopen
@@ -101,6 +102,13 @@ def main():
             for pkg in (f"{name}-{version}-r1-{arch}.apk", f"{name}_{version}-r1_{arch}.ipk"):
                 shutil.copyfile(pkgs / pkg, dest / pkg)
         (dest / f"ECMPilot-{tag}-{arch}.tar.gz").write_bytes(kit(pkgs, version, version+"-r1", arch, args.keys))
+    # Anchor is self-hosted on a separate Linux server. Never put it in a
+    # router kit. The common signed manifest covers both standalone archives.
+    with tempfile.TemporaryDirectory() as tmp:
+        run(sys.executable, "-B", ROOT / "packaging/anchor/build.py", "--out", tmp)
+        for machine in ("amd64", "arm64"):
+            name = f"ECMPilot-Anchor-{tag}-linux-{machine}.tar.gz"
+            shutil.copyfile(Path(tmp) / name, dest / name)
     (dest / f"ECMPilot-{tag}-source.tar.gz").write_bytes(sources(version, args.npm_cache))
     fingerprint = hashlib.sha256((args.keys / "ecmpilot.pub").read_bytes()).hexdigest()
     notes = (ROOT / f"docs/releases/{tag}.md").read_text().replace("@KEY_SHA256@", fingerprint)

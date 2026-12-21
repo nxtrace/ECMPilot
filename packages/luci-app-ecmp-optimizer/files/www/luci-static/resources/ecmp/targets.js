@@ -197,7 +197,28 @@ function fmtPort(port) {
 	return Number.isInteger(port) ? String(port) : '—';
 }
 
-function comparison(station) {
+function mapping(app, t) {
+	const info = stats.anchor.details(app.snapshot, t);
+	const label = stats.anchor.labels.anchor_enabled;
+	return h('section', 'panel pad stack',
+		h('div', 'head', h('div', 'tools', h('h2', null, label), widgets.guideButton('anchor', null, label),
+			flag(info.state, app.snapshot.status?.targets?.[t.name]?.anchor?.reason ? 'caution' : info.enabled ? '' : 'off')),
+			info.enabled && info.echo && t.anchor_check && button(tr('映射自检', 'Check mapping'),
+				() => app.manager.command('anchor_check', t), '', '', { disabled: !app.manager.canCheck(t) })),
+		info.hint && h('small', null, info.hint),
+		info.enabled && [
+			h('div', 'grid2',
+				h('div', null, h('h2', null, tr('连接状态', 'Connection status')), pairs(info.health)),
+				h('div', null, h('div', 'tools', h('h2', null, tr('资源占用', 'Resource usage')),
+					widgets.guideButton('anchor-limits', null, tr('资源占用', 'Resource usage'))), pairs(info.resources))),
+			pairs(info.test),
+			h('div', 'tools', h('small', null, info.note), widgets.guideButton('anchor-check', tr('帮助', 'Help'))),
+			h('h2', null, tr('锚定前后业务收益', 'Traffic gain before and after anchoring')),
+			table(info.comparison.headers, info.comparison.rows), h('small', null, info.comparison.note)
+		]);
+}
+
+function comparison(app, station) {
 	const { t, live } = station;
 	const samples = ['control', 'recheck', 'optimized'].map(key => live.stats?.[key]);
 	const number = key => samples.map(s => s?.Valid > 0 ? fmt(s[key], 2) : '—');
@@ -210,6 +231,7 @@ function comparison(station) {
 	return [
 		h('section', 'panel tablebox', h('div', 'head', h('h2', null, tr('握手对比', 'TCP handshakes')), h('small', null, tr('最近样本 · ms', 'Recent samples · ms'))),
 			table([tr('指标', 'Metric'), ...stats.groups], metrics)),
+		mapping(app, t),
 		h('section', 'panel pad', pairs([
 			[tr('当前状态', 'Current state'), [flag(...station.state), live.pause && ' · ' + widgets.reason(live.pause)]],
 			[tr('当前连接', 'Connections'), fmt(live.established)],
@@ -380,7 +402,7 @@ function detail(app, target) {
 				cell(tr('业务收益', 'Traffic gain'), gain(business.pct), business.delta != null && diff(business.delta)),
 				cell(tr('探测收益', 'Probe gain'), gain(probe.pct), probe.delta != null && diff(probe.delta))));
 		let body;
-		if (page === 0) body = comparison(station);
+		if (page === 0) body = comparison(app, station);
 		if (page === 1) {
 			const history = app.history([station]);
 			body = [h('div', 'tools', app.timePick(app.page === 1)),

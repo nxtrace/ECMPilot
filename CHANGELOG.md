@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased · 未发布
+
+- Add experimental [TCP port anchoring for some CGNAT networks](docs/guide/cgnat.md) and a [self-hosted Anchor service](docs/guide/anchor-server.md). Each target starts with anchoring off. A shared WAN address never triggers a check or changes the setting.
+- Keep primary buttons readable during the [compatibility check](docs/guide/fit.md) and include third-party notices when building LuCI with linked dependencies.
+
+部分 CGNAT 网络可试用 [TCP 端口锚定](docs/zh/guide/cgnat.md)和[自托管锚点](docs/zh/guide/anchor-server.md)。默认关闭，需按目标手动开启。检测到共享地址不会自动自检或启用。修正[适用自检](docs/zh/guide/fit.md)按钮切换时的对比度及软链接构建 LuCI 时的第三方许可清单。
+
 ## [1.0.1](docs/releases/v1.0.1.md)
 
 - Reserve qualified ports for gaps near the front of the queue and bring a scheduled retest forward when several entries are about to expire.

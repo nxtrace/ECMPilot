@@ -8,6 +8,8 @@ export const groups = [
     ['guide/origin', 'The first experiment', '研究起点'],
     ['design', 'How selection works', '优选原理'],
     ['guide/fit', 'Is it a good fit?', '适用自检'],
+    ['guide/cgnat', 'TCP behind CGNAT', 'CGNAT 优化'],
+    ['guide/anchor-server', 'Deploy ECMPilot Anchor', '部署锚定服务'],
     ['guide/faq', 'FAQ', '常见问题']
   ]],
   ['guide', 'Quick start', '快速开始', [

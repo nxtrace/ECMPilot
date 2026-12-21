@@ -4,6 +4,8 @@
 
 使用 OpenWrt 或 ImmortalWrt 时，先核对 `/etc/openwrt_release` 中的 `DISTRIB_RELEASE` 和 `DISTRIB_ARCH`。正式支持 **x86_64**，**ARM64** 为实验性支持。
 
+**支持公网 IPv4 及部分 CGNAT 网络。** 本地 WAN 可以使用私网地址，OpenWrt 须能控制出站 TCP 源端口。远端服务需要公网 IPv4 和稳定的 TCP 端口，并允许定期短连接探测。[适用自检](guide/fit.md)
+
 <!-- interactive -->
 
 ## 正式支持的 x86_64 系列
@@ -52,7 +54,7 @@ SNAPSHOT、预发布版及其他架构或版本系列不在支持范围内。请
 
 **单 WAN 或动态公网可以用吗？** 可以。换址后重新建立库存，无需更改当前出口线路。
 
-**上游还有 NAT 或使用旁路设备呢？** 关键是业务是否经过 OpenWrt，以及源端口能否稳定保留。[核对网络结构和映射](start/preflight.md)
+**共享公网、光猫路由或多层 NAT 能用吗？** 先[核对上游映射](start/preflight.md)。重连时映射稳定，先用普通优选。映射变化时可查看 [CGNAT 优化](guide/cgnat.md)。实验性 TCP 端口锚定在主线开发版默认关闭，须逐目标手动开启。v1.0.1 暂不提供。效果以实际业务的 TCP 握手为准。
 
 **现有防火墙还生效吗？** 转发策略保持不变。匹配连接的源 NAT 早于常规 fw4 地址伪装。观察模式也会隔离端口，启用前先[核对冲突](advanced/isolation.md)。完整恢复原 NAT 请看[撤销步骤](start/uninstall.md)。
 

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# On Linux without user namespace remapping: UID 65532, mode 0400.
+services:
+  anchor:
+    entrypoint: ["/usr/local/bin/ecmpilot-anchor", "-key-file=/anchor.key"]
+    volumes:
+      - type: bind
+        source: ./anchor.key
+        target: /anchor.key
+        read_only: true
+        bind:
+          create_host_path: false

@@ -10,7 +10,13 @@ No. A dynamic public IP works, and the router rebuilds the pool when the address
 
 ## What about a routed modem, CGNAT or a secondary router?
 
-An upstream NAT can rewrite ports. [Check public port mappings](../start/preflight.md) first. A secondary router can qualify when it handles the traffic and controls its source ports. A DNS-only device cannot optimize traffic that bypasses it.
+CGNAT can work. Start with ordinary selection if reconnecting to the same service from the same source port preserves the public mapping. If it changes, see the [NAT type comparison](cgnat.md#nat-types) before trying an anchor.
+
+With a routed modem, [check public port mappings](../start/preflight.md) first. A secondary router can qualify when it handles the traffic and controls its source ports. A DNS-only device cannot optimize traffic that bypasses it.
+
+## Does CGNAT automatically turn on an anchor?
+
+No. Anchoring is available on the main development branch and absent from v1.0.1. It defaults to off on new installs and upgrades. Enable it manually per target. The [TCP check](cgnat.md#tcp-check) compares two user-operated listeners on request. It cannot prove service mapping reuse or RTT gains. The [anchor server](anchor-server.md) holds idle connections and never forwards traffic.
 
 ## Why does observation still send traffic?
 

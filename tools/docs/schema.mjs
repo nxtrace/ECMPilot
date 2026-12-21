@@ -35,12 +35,16 @@ const stock = values => ({type:'integer',enum:values})
 const enabled = {type:'boolean'}
 const exclusions = string('^(?: *[0-9]{1,5}(?:-[0-9]{1,5})? *(?:, *[0-9]{1,5}(?:-[0-9]{1,5})? *)*)?$')
 const main = fields('settings', {
-  enabled, stock:stock(stocks), exclude_preferred_ports:exclusions, dns_interval:stock(intervals)
+  enabled, stock:stock(stocks), exclude_preferred_ports:exclusions, dns_interval:stock(intervals),
+  anchor_limit:number(8,1024), anchor_wan_limit:number(8,512)
 })
 const segment = '(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
 const id = string(options(snapshot,'identifier'))
 const label = extract(validate,/domainLabel\s+= regexp.MustCompile\(`\^(.+)\$`/)
+const remote = string('^(?:'+segment+'(?:\\.'+segment+'){3}:(?:[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]))?$')
 const target = fields('target', {
+  anchor_enabled:enabled, anchor:remote, anchor_mode:choice('idle','echo'),
+  anchor_key:string('^[a-zA-Z0-9_]{0,32}$'), anchor_check:remote,
   name:{ ...id, not:{ const:'main' } }, label:short('t.Label'),
   domain:{...string('^(?:(?:' + label + '\\.)+(?![0-9]+$)' + label + ')?$'), maxLength:253},
   address:string('^' + segment + '(?:\\.' + segment + '){3}$'),
@@ -49,6 +53,15 @@ const target = fields('target', {
   exclude_ports:exclusions, dns:choice('fixed','notify','auto'), region:short('t.Region'), note:short('t.Note'),
   tags:{type:'array',maxItems:Number(extract(validate,/len\(t.Tags\) > (\d+)/)),items:{ ...short('tag'), minLength:1,not:string('^\\s*$') }}
 })
+// Existing exports predate the opt-in fields. In their absence the
+// optimizer cannot open any anchor connections.
+for (const item of [main,target]) item.required = item.required.filter(k => !k.startsWith('anchor'))
+target.dependentSchemas = {
+  anchor_enabled:{
+    if:{properties:{enabled:{const:true},anchor_enabled:{const:true}}},
+    then:{properties:{anchor:{type:'string',minLength:1}},required:['anchor']}
+  }
+}
 target.if = {properties:{domain:{const:''}}}
 target.then = {properties:{dns:{const:'fixed'}}}
 const targets = {type:'array',items:target}

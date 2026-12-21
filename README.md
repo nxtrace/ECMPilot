@@ -18,12 +18,14 @@ A TCP tunnel can spend hours on a slow path. Where equal-cost multipath routing 
 | --- | --- |
 | System | OpenWrt or ImmortalWrt 24.10 or 25.12 with Linux 6.6+, fw4, nftables NAT and Conntrack |
 | Architecture | x86_64 and four experimental ARM64 variants (QEMU only). 256 MiB for light use, 384 MiB for a few targets, 512 MiB recommended, 1 GiB for more headroom. |
-| Network | The router must control outgoing source ports for matching new IPv4 TCP connections, forwarded or initiated locally. |
+| Network | **Public IPv4 and some CGNAT networks are supported.** OpenWrt must be able to assign the outgoing source port for new IPv4 TCP connections it opens or forwards. |
 | Service | Use a public IPv4 address or a hostname whose public IPv4 you can verify, a stable TCP port and permission for periodic short connections. |
 
-A public IPv4 address on the WAN is ideal. Behind CGNAT, a routed modem or multiple NAT layers, [verify external port mappings](docs/start/preflight.md) first. A dynamic public IP works. The pool rebuilds when it changes. One WAN is sufficient. PPPoE and server administration rights are optional. Selection may offer little benefit when latency differences do not persist or the application rarely reconnects.
+Your WAN doesn’t need a dedicated public IPv4 address. One WAN is enough, and a dynamic address works. PPPoE and server administration rights are optional. Behind CGNAT, a routed modem or multiple NAT layers, [check the mapping](docs/start/preflight.md). Try standard selection first when the service sees the same public IP and port on reconnect.
 
-**[Check fit](https://ecmpilot.nxtrace.org/en/guide/fit)** · [Pre-installation checklist](docs/start/preflight.md) · [Tested firmware](docs/compatibility.md) · [Downloads and signatures](https://ecmpilot.nxtrace.org/en/download)
+**[Check fit](https://ecmpilot.nxtrace.org/en/guide/fit)** · **[CGNAT options](docs/guide/cgnat.md)** · [Pre-installation checklist](docs/start/preflight.md) · [Tested firmware](docs/compatibility.md) · [Downloads and signatures](https://ecmpilot.nxtrace.org/en/download)
+
+**Experimental TCP port anchoring** can help when a mapping expires between connections. Development builds let you enable it per target. It’s off by default and unavailable in v1.0.1. [Host ECMPilot Anchor](docs/guide/anchor-server.md) or use an authorized idle listener. Service traffic stays direct.
 
 ## When it helps
 
@@ -31,7 +33,7 @@ A Beijing–Frankfurt tunnel showed RTT bands near 129 and 140 ms. The [original
 
 - **Test first.** Start in observation mode and compare random controls with port retests. In this mode matched new flows use ordinary-range NAT.
 - **Enable per target.** Live mode assigns recently verified ports. No available port means immediate ordinary-range fallback. A shortage never queues an application connection.
-- **Check the result.** Compare real handshake RTT, retransmissions and P95 against contemporaneous controls. A NAT farther upstream can rewrite the port. A different return path or a change in the ECMP hash can erase the benefit.
+- **Check the result.** Compare real TCP handshake RTT, retransmissions and P95 with random probes from the same period. Upstream remapping, a different return path or a change in the ECMP hash can erase the benefit.
 
 ## What we measured
 

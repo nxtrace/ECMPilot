@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log"
 	"maps"
+	"net/netip"
 	"os"
 	"os/signal"
 	"slices"
@@ -40,6 +41,9 @@ type daemon struct {
 	startup                int64
 	waitingStart           bool
 	priorDemand            int64
+	held                   anchorSet
+	anchoring              anchorStats
+	opening                int
 }
 
 func newDaemon(c config, w link, start int64) *daemon {
@@ -146,6 +150,9 @@ func (d *daemon) status(now int64) map[string]any {
 		"initial": d.initial, "boundary_ms": round(d.cut), "measured": d.publishedAt, "verified_at": d.evidenceAt,
 		"retry_after": d.retryAfter, "checked": d.checked, "kept": d.kept, "stats": stats,
 	}
+	if d.cfg.anchor.IsValid() {
+		data["anchor"] = d.anchorStatus()
+	}
 	c, r := d.previous[control], d.previous[recheck]
 	if c.Valid > 0 && r.Valid > 0 {
 		data["gain_ms"] = round(c.Mean - r.Mean)
@@ -216,6 +223,12 @@ func (d *daemon) update(now int64, m mapping, count counters, guard string) (str
 	spare, fresh := d.candidates(now)
 	free := d.available() + len(spare)
 	healthy := d.pause == "" && !d.waitingStart && now >= d.startup
+	if d.cfg.anchor.IsValid() && d.anchorQuota() == 0 {
+		healthy = false
+		if d.pause == "" {
+			d.limited(now)
+		}
+	}
 	// Benefit estimates never disable an enabled target. Once the first
 	// valid port is issued, later shortages are ordinary kernel misses.
 	if d.cfg.mode == "live" && (missed || (healthy && d.active && !d.cold)) {
@@ -234,7 +247,7 @@ func (d *daemon) update(now int64, m mapping, count counters, guard string) (str
 	if !previous && !eligible && len(d.slots) == 0 && count.Cursor == 0 {
 		return "", nil
 	}
-	return d.publish(now, d.stock.Target, spare, eligible)
+	return d.publish(now, d.inventoryGoal(), spare, eligible)
 }
 
 type engine struct {
@@ -265,6 +278,14 @@ func (e *engine) receive(pkt segment) {
 
 func (e *engine) resolved(r result) {
 	e.inFlight--
+	if r.check != nil {
+		e.resolveCheck(r, time.Now().Unix())
+		return
+	}
+	if r.opened {
+		e.resolveAnchor(r)
+		return
+	}
 	if a := r.owner.pending[r.port]; a != nil {
 		a.done = true
 		a.success = r.err == nil
@@ -288,7 +309,7 @@ func (e *engine) settle(ds []*daemon) {
 			if err := d.finish(time.Now()); err != nil {
 				log.Print(err)
 			}
-			wait = wait || d.inflight > 0
+			wait = wait || d.inflight+d.opening > 0
 		}
 		if !wait {
 			break
@@ -371,7 +392,8 @@ func (e *engine) sync(now int64) error {
 			continue
 		}
 		d := old[c.name]
-		if d == nil || d.cfg.endpoint != c.endpoint || d.link != w || d.cfg.wan != c.wan || d.cfg.exclude != c.exclude || d.cfg.strategy != c.strategy {
+		if d == nil || d.cfg.endpoint != c.endpoint || d.link != w || d.cfg.wan != c.wan || d.cfg.exclude != c.exclude || d.cfg.strategy != c.strategy ||
+			d.cfg.anchor != c.anchor || d.cfg.anchorCheck != c.anchorCheck || d.cfg.anchorMode != c.anchorMode || d.cfg.anchorKey != c.anchorKey {
 			start := max(now+delay, e.fenced[c.endpoint])
 			for _, prev := range e.targets {
 				if prev.cfg.endpoint == c.endpoint {
@@ -381,7 +403,18 @@ func (e *engine) sync(now int64) error {
 			if d != nil {
 				start = max(start, now+cooldown)
 			}
+			previous := d
 			d = newDaemon(c, w, start)
+			if c.anchor.IsValid() {
+				if e.held == nil {
+					e.held = anchorSet{}
+				}
+				d.held = e.held
+				if previous != nil && !previous.cfg.anchor.IsValid() && previous.cfg.endpoint == c.endpoint &&
+					previous.cfg.wan == c.wan && previous.link == w && previous.cfg.mode == c.mode && previous.cfg.strategy == c.strategy {
+					d.anchoring.before = previous.businessGain()
+				}
+			}
 			d.waitingStart = true
 			scope := d.scope()
 			for _, v := range e.history.daily {
@@ -426,8 +459,18 @@ func (e *engine) sync(now int64) error {
 			e.fenced[d.cfg.endpoint] = now + cooldown
 		}
 		batch.WriteString(create)
+		pinned := map[anchorGroup]bool{}
 		for _, d := range targets {
 			batch.WriteString(d.routeRule())
+			if g, ok := d.anchorScope(); ok {
+				for _, remote := range []netip.AddrPort{d.cfg.anchor, d.cfg.anchorCheck} {
+					g.remote = remote
+					if g.remote.IsValid() && !pinned[g] {
+						pinned[g] = true
+						batch.WriteString(anchorRule(g))
+					}
+				}
+			}
 		}
 	}
 	batch.WriteString(modify)
@@ -476,7 +519,7 @@ func (e *engine) sync(now int64) error {
 // on an active target stays within the maintenance budget.
 func (e *engine) warming() bool {
 	for _, d := range e.targets {
-		if d.pause == "" && d.cfg.mode != "observe" && (d.waitingStart || d.cold && !d.active) {
+		if d.pause == "" && d.cfg.mode != "observe" && d.anchorWarming() && (d.waitingStart || d.cold && !d.active) {
 			return true
 		}
 	}
@@ -502,7 +545,7 @@ func (e *engine) startNext(clock time.Time) *daemon {
 	now := clock.Unix()
 	var next *daemon
 	for _, d := range e.targets {
-		if !d.waitingStart || now < d.startup || now < d.retryAfter || d.pause != "" {
+		if !d.waitingStart || now < d.startup || now < d.retryAfter || d.pause != "" || d.cfg.anchor.IsValid() && d.anchorQuota() == 0 {
 			continue
 		}
 		if next == nil || d.priorDemand > next.priorDemand {
@@ -541,6 +584,8 @@ func (e *engine) tick(now int64) error {
 	if err != nil {
 		return err
 	}
+	e.checkAnchors(now)
+	e.planAnchors(now, guard)
 	data := map[string]any{}
 	for _, c := range e.config {
 		data[c.name] = map[string]any{"state": "wan_down", "device": c.device, "target": c.address, "port": c.port}
@@ -556,12 +601,16 @@ func (e *engine) tick(now int64) error {
 			return fmt.Errorf("%s: %w", d.id, err)
 		}
 		batch.WriteString(b)
-		data[d.id] = d.status(now)
 	}
 	if batch.Len() > 0 {
 		if err := nft(batch.String()); err != nil {
 			return err
 		}
+	}
+	// Close anchors only once the kernel no longer offers their ports.
+	e.releaseAnchors(now)
+	for _, d := range e.targets {
+		data[d.id] = d.status(now)
 	}
 	// Publish the lower limit in the same tick as the last activation.
 	e.system.warming = e.warming()
@@ -630,6 +679,7 @@ func run() (resultErr error) {
 		if resultErr == nil {
 			e.settle(e.targets)
 		}
+		e.closeAnchors()
 		now := time.Now().Unix()
 		kind := "stop"
 		if resultErr != nil {

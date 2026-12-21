@@ -56,3 +56,5 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"target\",\"limit\":8
 | `command` | Current running `revision`, `confirm: true` and `action`. `restart` and `clear` are global. `clear` erases history. `relearn` requires `target`. `recheck` requires `target` and can specify `port` 61000–65535. |
 
 Do not share proofs or replay writes after a conflict. Reconcile pending UCI edits and verify [version compatibility](versions.md).
+
+The development branch adds manual `anchor_check` with `revision`, `confirm: true` and `target`. Omit `port`. Configure both echo endpoints and enable anchoring on this target first. After acceptance read `anchor.check`. See the [TCP check](../guide/cgnat.md#tcp-check).

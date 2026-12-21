@@ -38,9 +38,11 @@ const result = await build({
 })
 const used = new Set(
   Object.keys(Object.values(result.metafile.outputs)[0].inputs)
-    .map((p) => p.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)?.[0])
+    // esbuild resolves a linked dependency directory to its real path.
+    .map((p) => p.match(/^(?:.*\/)?node_modules\/(?:@[^/]+\/)?[^/]+/)?.[0])
     .filter(Boolean),
 )
+if (!used.size) throw Error('No bundled dependencies found for license collection')
 const notices = []
 const supplements = JSON.parse(read('notices/sources.json'))
 const included = new Set()

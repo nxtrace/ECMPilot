@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-only
+services:
+  anchor:
+    build:
+      context: .
+      network: none
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    ulimits:
+      nofile: 8192
+    command:
+      - "-listen=${ANCHOR_LISTEN:-127.0.0.1:34125}"
+      - "-allow=${ANCHOR_ALLOW:-127.0.0.1/32}"
+      - "-max-conns=${ANCHOR_MAX_CONNS:-4096}"
+      - "-max-per-ip=${ANCHOR_MAX_PER_IP:-512}"
+      - "-stats-interval=${ANCHOR_STATS_INTERVAL:-1m}"

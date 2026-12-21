@@ -1,6 +1,6 @@
 # Set up your first target
 
-After the [pre-installation checks](preflight.md), start with one WAN and one remote service.
+After the [pre-installation checks](preflight.md), choose one WAN and one service that permits periodic TCP probes. OpenWrt must control the outgoing TCP source port. Only the remote service needs a public IPv4 address.
 
 Screenshots use [LuCI 1.0.0-r2](../download.md#panel-update).
 
@@ -48,7 +48,7 @@ A simple save preserves a draft. It does not apply the configuration. If the rev
 
 ## Wait for eligible ports
 
-Open **Overview (运行概览)** and select the target. Startup explores 96 ports. A measured port needs to clear Conntrack and cool down for 125 seconds. In a continuous distribution, candidates also need an independent retest and another cooldown. Starting several targets together can increase the wait.
+Open **Overview (运行概览)** and select the target. With standard selection, the first round explores 96 ports. A measured port needs to clear Conntrack and cool down for 125 seconds. A continuous latency distribution also requires an independent retest and another cooldown. Starting several targets together can increase the wait.
 
 ![Example during cooldown with no settled history yet](../assets/guide/en/cooldown.png)
 
@@ -65,3 +65,5 @@ Edit just this target, change **Mode** from **Observe** to **Live (优选)**, sa
 ![Existing target changed to Live, retaining its WAN, port and strategy](../assets/guide/en/preferred.png)
 
 Wait for the status to become live and for ready ports to appear. A warming target uses ordinary ports until ready. Keep existing sessions open. [Create a new connection and verify it](verify.md).
+
+Start with standard selection when the public IP and port stay stable across reconnects. If they change, see [CGNAT options](../guide/cgnat.md). Development builds let you try experimental TCP port anchoring for one target. It’s off by default and unavailable in v1.0.1. Compare actual TCP handshakes before and after the change.

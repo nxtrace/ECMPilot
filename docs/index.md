@@ -6,12 +6,14 @@ ECMPilot tests source ports on the current WAN for proxy, tunnel and cross-regio
 | --- | --- |
 | System | OpenWrt or ImmortalWrt 24.10 or 25.12 |
 | Architecture | x86_64 · ARM64 experimental |
-| Network | The router controls outgoing source ports for forwarded or locally initiated IPv4 TCP connections |
-| Service | A verifiable public IPv4 or hostname, a stable TCP port and permission for periodic short connections |
+| Network | **Public IPv4 and some CGNAT networks are supported.** OpenWrt must control the outgoing source port of locally initiated or forwarded IPv4 TCP connections. |
+| Service | A stable TCP port, a remote public IPv4 address or a hostname that resolves to one, and permission for periodic short connections. |
 
-A public IPv4 directly on the WAN is ideal. With CGNAT, a routed modem or more than one NAT layer, check that external port mappings stay stable. A dynamic public IP works. The pool rebuilds when it changes. A single WAN is sufficient. PPPoE and server administration rights are optional.
+Your WAN doesn’t need a dedicated public address. One WAN is enough, and a dynamic IPv4 works. Behind CGNAT, a routed modem or multiple NAT layers, try standard selection first when reconnecting from the same source port preserves the public IP and port seen by the service.
 
-[Check fit](guide/fit.md) · [Pre-installation checklist](start/preflight.md) · [Download](download.md) · [简体中文](zh/index.md)
+If the mapping expires on disconnect, experimental TCP port anchoring may help. Development builds let you enable it per target. It’s off by default and unavailable in v1.0.1. Check the result on real TCP connections. [Host an anchor](guide/anchor-server.md)
+
+[Check fit](guide/fit.md) · [CGNAT options](guide/cgnat.md) · [Pre-installation checklist](start/preflight.md) · [Download](download.md) · [简体中文](zh/index.md)
 
 ## What changes
 

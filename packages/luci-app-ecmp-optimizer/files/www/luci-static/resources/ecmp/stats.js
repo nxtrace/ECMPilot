@@ -1,6 +1,7 @@
 'use strict';
 'require baseclass';
 'require ecmp.ui as widgets';
+'require ecmp.anchor as anchor';
 
 const { tr } = widgets;
 const periods = [tr('1 小时', '1 h'), tr('6 小时', '6 h'), tr('24 小时', '24 h'), tr('7 天', '7 d'), tr('30 天', '30 d')];
@@ -223,6 +224,6 @@ function decay(rows, by, prefs) {
 }
 
 return baseclass.extend({
-	periods, quantiles, groups, kinds, range, groupBy, sum, ratio, average, metric,
+	anchor, periods, quantiles, groups, kinds, range, groupBy, sum, ratio, average, metric,
 	summary, stateOf, matches, targets, total, timeline, decay
 });

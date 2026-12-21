@@ -30,8 +30,8 @@ const cases = [
             <div><dt>{{t('System','系统')}}</dt><dd>OpenWrt / ImmortalWrt · 24.10 {{t('or','或')}} 25.12</dd></div>
             <div><dt>{{t('CPU','架构')}}</dt><dd>x86_64<template v-if="armKits.length"> · {{ t('ARM64 (experimental)', 'ARM64（实验性）') }}</template></dd></div>
             <div v-if="memoryTiers"><dt>{{t('RAM','内存')}}</dt><dd>{{ t('256 MiB for light use · 512 MiB recommended', '轻量 256 MiB · 推荐 512 MiB') }}</dd></div>
-            <div><dt>{{t('Network','网络')}}</dt><dd>{{t('The router must control outgoing IPv4 TCP source ports. A public WAN IPv4 is ideal. With CGNAT or another NAT upstream, check that port mappings are stable.', '路由器能指定 IPv4 TCP 源端口，推荐 WAN 直接持有公网 IPv4。CGNAT、光猫路由或多层 NAT 需先验证端口映射稳定性。')}}</dd></div>
-            <div><dt>{{t('Service','业务')}}</dt><dd>{{t('A public IPv4 or verifiable hostname, a stable TCP port and permission for periodic short connections.', '远端公网 IPv4 可核实，TCP 端口稳定，允许定期短连接。')}}</dd></div>
+            <div><dt>{{t('Network','网络')}}</dt><dd><strong>{{ t('Supports public IPv4 and some CGNAT networks.', '支持公网 IPv4 及部分 CGNAT 网络。') }}</strong>{{ t(' OpenWrt must control outgoing TCP source ports. ', 'OpenWrt 须能指定出站 TCP 源端口。') }}<a class="subtle-link" :href="root+'guide/cgnat'">{{ t('CGNAT options', 'CGNAT 优化') }}</a></dd></div>
+            <div><dt>{{t('Service','业务')}}</dt><dd>{{t('A remote service with a verifiable public IPv4 address, a stable TCP port and permission for periodic probes.', '远端服务有可核实的公网 IPv4 和稳定的 TCP 端口，允许定期短连接探测。')}}</dd></div>
           </dl>
           <div class="actions">
             <a class="primary" :href="root+'guide/fit'">{{ t('Check fit','适用自检') }} <ArrowRight :size="17"/></a>
@@ -109,15 +109,17 @@ const cases = [
     <section class="wrap band boundaries" id="scope">
       <div>
         <h2>{{t('Where it helps','适合的业务')}}</h2>
-        <p><CircleCheck/>{{t('A single WAN is enough. A dynamic public IP works too.','单条线路即可，公网地址可动态分配。')}}</p>
+        <p><CircleCheck/>{{t('One WAN is enough. It doesn’t need its own public IPv4 address.', '单条线路即可，本地 WAN 无需独立公网 IPv4。')}}</p>
         <p><CircleCheck/>{{t('The service reconnects often and faster ports stay faster on retest.','新建连接频繁，复测时仍有延迟优势。')}}</p>
-        <p><CircleCheck/>{{t('Connections can start on the router or pass through it.','支持路由器本机发起或转发的连接。')}}</p>
+        <p><CircleCheck/>{{t('OpenWrt can originate the connection or forward it.','支持 OpenWrt 本机发起或转发的连接。')}}</p>
+        <p><CircleCheck/>{{t('You can try a shared public IP, a routed modem or multiple NAT layers. Start with standard selection if the mapping is stable.','共享公网、光猫路由或多层 NAT 下均可尝试。映射稳定时先用普通优选。')}}</p>
       </div>
       <div>
         <h2>{{t('Limits','适用边界')}}</h2>
         <p><CircleMinus/>{{t('No UDP or IPv6. The router still chooses the WAN.','仅处理 IPv4 TCP，原路由策略决定出口。')}}</p>
         <p><CircleMinus/>{{t('Without a repeatable latency difference, there may be no gain.','延迟优势无法复现时，可能没有收益。')}}</p>
-        <p><CircleMinus/>{{t('Handshake RTT cannot identify physical paths or predict application delay.','握手 RTT 无法证明物理路径或应用时延。')}}</p>
+        <p><CircleMinus/>{{t('Judge gains from real TCP handshakes. RTT alone cannot identify the physical path.', '效果看实际业务的 TCP 握手。仅凭 RTT 无法确定物理路径。')}}</p>
+        <p><CircleMinus/>{{t('Experimental TCP port anchoring is opt-in per target in development builds. It’s unavailable in v1.0.1.', '实验性 TCP 端口锚定仅在开发版提供，默认关闭，须逐目标开启。v1.0.1 暂不支持。')}}</p>
       </div>
     </section>
     <section class="wrap band community" id="community">

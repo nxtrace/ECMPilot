@@ -91,3 +91,5 @@ uci commit ecmp_optimizer
 启用后按[命令行配置](install.md#命令行配置)确认服务已启动。
 
 手写配置请明确填写 `main.stock` 和每个目标的 `port`。DHCP 或静态地址改为 PPPoE 时重新核对设备名。[排障及撤销规则](install.md#故障排查)
+
+[CGNAT 优化](guide/cgnat.md)为实验功能，默认关闭。先核对 TCP 映射，再决定是否为该目标开启。

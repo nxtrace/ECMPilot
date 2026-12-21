@@ -18,12 +18,14 @@
 | --- | --- |
 | 系统 | OpenWrt 或 ImmortalWrt 24.10、25.12 系列，Linux 6.6+、fw4、nftables NAT 和 Conntrack |
 | 架构 | x86_64 正式支持，四种 ARM64 架构实验性支持，仅经 QEMU 验证。256 MiB 轻量使用，384 MiB 少量目标，推荐 512 MiB，1 GiB 余量更充足。 |
-| 网络 | 路由器能控制匹配业务新建 IPv4 TCP 连接的出口源端口，转发或本机发起均可 |
+| 网络 | **支持公网 IPv4 及部分 CGNAT 网络。** OpenWrt 能控制本机发起或转发的 IPv4 TCP 连接的出站源端口。 |
 | 业务 | 远端公网 IPv4 或可核实公网解析的域名，TCP 端口稳定，允许定期短连接 |
 
-推荐 WAN 直接持有公网 IPv4。使用 CGNAT、光猫路由或多层 NAT 时，先[验证上游端口映射是否稳定](docs/zh/start/preflight.md)。动态公网地址可用，换址后会重建库存。单条线路即可，无需 PPPoE 或服务器管理权限。延迟优势无法复现或业务极少新建连接时，可能没有明显收益。
+本地 WAN 无需独立公网 IPv4。单条线路、动态地址均可，无需 PPPoE 或服务器管理权限。使用共享公网、光猫路由或多层 NAT 时，先[核对上游端口映射](docs/zh/start/preflight.md)。用相同源端口重连后，远端看到的公网地址和端口仍然一致，就先用普通优选。
 
-**[适用自检](https://ecmpilot.nxtrace.org/zh/guide/fit)** · [安装前检查](docs/zh/start/preflight.md) · [已测版本](docs/zh/compatibility.md) · [下载与验签](https://ecmpilot.nxtrace.org/zh/download)
+**[适用自检](https://ecmpilot.nxtrace.org/zh/guide/fit)** · **[CGNAT 优化](docs/zh/guide/cgnat.md)** · [安装前检查](docs/zh/start/preflight.md) · [已测版本](docs/zh/compatibility.md) · [下载与验签](https://ecmpilot.nxtrace.org/zh/download)
+
+连接断开后映射失效时，可尝试**实验性 TCP 端口锚定**。主线开发版默认关闭，须逐目标手动开启。v1.0.1 暂不提供。可[自托管 ECMPilot Anchor](docs/zh/guide/anchor-server.md)或使用获准的空闲监听服务，业务继续直连。
 
 ## 适用场景
 
@@ -31,7 +33,7 @@
 
 - **先观察**。比较随机对照与同端口复测的延迟。观察模式下，匹配的新连接仍使用普通区间的 NAT。
 - **逐个启用**。优选模式分配近期验证的端口。库存不足时立即回退普通端口，业务无需等待补货。
-- **核对收益**。对比真实握手、同期对照、重传和 P95。上游 NAT 改写端口、回程变化或 ECMP 重新分配都可能使收益消失。
+- **核对收益**。将实际业务的 TCP 握手延迟与同期随机探测对比，同时检查重传和 P95。上游 NAT 改写端口、回程变化或 ECMP 重新分配都可能使收益消失。
 
 ## 实测结果
 

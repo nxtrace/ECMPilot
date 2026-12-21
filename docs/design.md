@@ -30,6 +30,16 @@ Each pool belongs to a target, WAN, outbound address and server endpoint. A new 
 
 With suitable spares, rotation starts after 45 minutes. Ratings expire at 60 minutes. A slot can be retired a little earlier to cover the allocation lease. If the next slot is empty the connection falls back, even when later slots hold usable ports.
 
+<a id="anchor"></a>
+
+## Experimental TCP anchor
+
+Only a target explicitly configured with `anchor_enabled=1` opens an anchor. A marked idle TCP socket uses the same WAN IP, device and source port as the first probe but a separate remote endpoint. Reuse depends on the upstream NAT. The service connection remains direct. No probe or mapping check is triggered by detecting CGNAT.
+
+An anchor is shared across matching groups. The scheduler retains the original socket through queued and pending probes, grading, retests and unissued stock. Loss invalidates dependent records. The kernel withdraws unspent keys and normal cooldown applies. A replacement socket requires new measurements. A group can hold at most 256 connections and also shares per-device and global budgets.
+
+[Mapping demo and failure behavior](guide/cgnat.md) · [Server deployment](guide/anchor-server.md)
+
 ## Counters
 
 | Field | Meaning |
@@ -40,6 +50,7 @@ With suitable spares, rotation starts after 45 minutes. Ratings expire at 60 min
 | `non_initial`, `probe_nat` | Loose tracking of non-initial traffic and marked probes. Neither belongs in the business hit rate. |
 | `stock`, `available`, `spare`, `cooling` | Goal, unspent slots, eligible reserves and held inventory. |
 | `checked`, `kept` | Graded port retests and those meeting the quality cutoff. |
+| `anchor` | Only for opted-in targets. Group and system usage, opening, failures, losses, limits, manual check and before/after samples. |
 
 Compare counter differences for one uninterrupted run. Keep Observe, Pilot and Live periods separate. See [hit rate, latency and retests](evaluation/metrics.md) for the calculations.
 

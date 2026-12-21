@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-only
+[Unit]
+Description=ECMPilot Anchor
+After=network.target
+
+[Service]
+Type=exec
+DynamicUser=yes
+Environment=ANCHOR_KEY_FILE=
+EnvironmentFile=/etc/ecmpilot-anchor/anchor.env
+ExecStart=/usr/local/bin/ecmpilot-anchor \
+    -listen=${ANCHOR_LISTEN} -allow=${ANCHOR_ALLOW} \
+    -max-conns=${ANCHOR_MAX_CONNS} -max-per-ip=${ANCHOR_MAX_PER_IP} \
+    -stats-interval=${ANCHOR_STATS_INTERVAL} -key-file=${ANCHOR_KEY_FILE}
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=8192
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+RestrictAddressFamilies=AF_INET
+
+[Install]
+WantedBy=multi-user.target

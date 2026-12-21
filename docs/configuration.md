@@ -91,3 +91,5 @@ uci commit ecmp_optimizer
 After enabling the service, follow the [CLI steps](install.md#cli-configuration) to confirm it has started.
 
 Initialize `main.stock` and every target port explicitly in hand-written files. Recheck the device after switching from DHCP or static addressing to PPPoE. [Troubleshooting and withdrawal](install.md#troubleshooting).
+
+[Behind CGNAT?](guide/cgnat.md) Check TCP mapping before opting in. Experimental anchoring is off by default.

@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# /etc/systemd/system/ecmpilot-anchor.service.d/auth.conf (systemd >= 247)
+[Service]
+LoadCredential=anchor.key:/etc/ecmpilot-anchor/anchor.key
+RuntimeDirectory=%N
+RuntimeDirectoryMode=0700
+ExecStartPre=/usr/bin/install -m 0400 %d/anchor.key %t/%N/anchor.key
+Environment=ANCHOR_KEY_FILE=%t/%N/anchor.key

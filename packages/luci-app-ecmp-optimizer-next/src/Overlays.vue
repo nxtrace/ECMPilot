@@ -320,7 +320,7 @@ function close() {
           <n-button :disabled="s.busy" @click="dismiss">{{ tr('取消', 'Cancel') }}</n-button>
           <n-button
             :key="s.modal"
-            :disabled="activeAction.ids ? locked : !canCommand(activeAction.id)" :loading="s.busy"
+            :disabled="activeAction.ids ? locked : !canCommand(activeAction.id, activeAction.label)" :loading="s.busy"
             :type="confirmDanger ? 'error' : 'primary'" @click="execute"
           >{{ activeAction.ids ? tr('加入草稿', 'Add to draft') : activeAction.final ? tr('确认', 'Confirm') : tr('继续', 'Continue') }}</n-button>
         </div>

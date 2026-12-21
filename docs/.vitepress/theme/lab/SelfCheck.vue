@@ -12,9 +12,9 @@ const index = ref(0)
 const current = computed(() => steps.value[index.value])
 const showHelp = ref(false)
 const remaining = computed(() => current.value?.questions.filter(q => !q.optional && !answers[q.key]).length ?? 0)
-const guide = computed(() => t('/zh/start/preflight#上游还有-nat-时', '/en/start/preflight#check-an-upstream-nat'))
+const guide = computed(() => t('/zh/guide/cgnat', '/en/guide/cgnat'))
 function showHint(key: string) {
-  return showHelp.value || answers[key] === 'unknown' || key === 'mapping' || key === 'packageArch'
+  return showHelp.value || answers[key] === 'unknown' || ['nat', 'mapping', 'anchor', 'packageArch'].includes(key)
 }
 function choose(key: string, value: string) {
   answers[key] = value
@@ -75,9 +75,10 @@ function reset() {
         </div>
         <p v-if="showHint(q.key)" :id="id + '-hint-' + q.key" class="ec-note">
           {{ q.hint }}
+          <a v-if="q.key === 'nat'" :href="guide + '#nat-types'" target="_blank" rel="noopener noreferrer">{{ t('NAT 类型', 'NAT types') }}</a>
           <template v-if="q.optional">
             {{ t('可跳过。', 'Optional.') }}
-            <a :href="guide" target="_blank" rel="noopener noreferrer">{{ t('如何测试', 'How to test') }}</a>
+            <a :href="guide + '#tcp-check'" target="_blank" rel="noopener noreferrer">{{ q.key === 'anchor' ? t('锚定指南', 'Anchor guide') : t('如何测试', 'How to test') }}</a>
           </template>
         </p>
       </div>
@@ -183,6 +184,7 @@ function reset() {
 }
 .ec-footer .ec-back:hover, .ec-footer button:disabled { background: var(--vp-c-bg-soft) }
 .ec-footer button:disabled { color: var(--vp-c-text-2); cursor: not-allowed }
+.ec-footer .ec-next { transition: none }
 .ec-footer .ec-next:enabled, .ec-footer .ec-link {
   background: var(--vp-button-brand-bg);
   border-color: transparent;

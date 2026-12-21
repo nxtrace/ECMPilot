@@ -56,3 +56,5 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"target\",\"limit\":8
 | `command` | 当前运行的 `revision`、`confirm: true` 和 `action`。`restart`、`clear` 作用于全局，`clear` 会清除历史。`relearn` 要求 `target`。`recheck` 要求 `target`，可选 `port` 为 61000–65535。 |
 
 凭证不可分享。发生冲突后先处理未提交的 UCI 变更，核对[版本兼容性](versions.md)，勿重放写入请求。
+
+开发分支还支持手动 `anchor_check`，同样需要 `revision`、`confirm: true`、`target`，省略 `port`。使用前先配置两个回显端点并启用该目标的锚定。请求通过后查阅 `anchor.check`，详见 [TCP 自检](../guide/cgnat.md#tcp-check)。

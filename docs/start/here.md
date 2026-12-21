@@ -1,6 +1,8 @@
 # Start here
 
-Pick a remote service that opens new TCP connections through a predictable WAN. A proxy listening on your laptop is only the local end. You need the **server address, remote port and actual outgoing network device**.
+Choose a remote service that allows periodic TCP probes. Check the **remote public IPv4 address, TCP port and outgoing device**. For a proxy, use the server’s port, even when the client listens on a different local port.
+
+Your WAN can have a private IPv4 address. OpenWrt needs to control the outgoing TCP source port. If the service sees a stable public IP and port on reconnect, start with standard selection.
 
 <!-- interactive -->
 
@@ -11,13 +13,14 @@ Use [one WAN](../practice/single-wan.md) and a single target. Start in observati
 1. [Check the network and router](preflight.md), then [choose the service and WAN](prepare.md).
 2. [Install the signed kit](../install.md). New installations start disabled.
 3. [Add your first target](first-target.md). Wait for exploration, retests when needed, and cooldown.
-4. [Create a separate TCP connection](verify.md). First confirm allocation, then compare completed, paired intervals.
+4. [Create a separate TCP connection](verify.md). Confirm the allocation, then compare real handshake times with random probes from the same periods.
 
 ## Choose a different starting point
 
 | Task | Read |
 | --- | --- |
-| Determine whether selection can help | [Local checklist](../guide/fit.md) · [Simulation](../design.md) |
+| Determine whether selection can help | [Check fit](../guide/fit.md) · [Simulation](../design.md) |
+| The mapping changes behind a routed modem, CGNAT or multiple NAT layers | [CGNAT options](../guide/cgnat.md) · Experimental TCP port anchoring is opt-in per target in development builds and unavailable in v1.0.1. |
 | Keep an existing routing policy | [Multi-WAN and iKuai](../practice/multi-wan.md) |
 | Investigate missing ports | [Inventory](../troubleshooting/inventory.md) · [Missed allocations](../troubleshooting/hits.md) |
 | Estimate the cost of more targets | [Calculators](../evaluation/calculators.md) |

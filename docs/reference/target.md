@@ -1,6 +1,6 @@
 # Target options
 
-Use a named `config target` section. Names have 1–32 ASCII letters, digits or underscores. Reserve `main` for the service. Keep names stable for history and drafts. These are the v1.0.1 rules.
+Use a named `config target` section. Names have 1–32 ASCII letters, digits or underscores. Reserve `main` for the service. Keep names stable for history and drafts. Rules follow v1.0.1 except where marked experimental.
 
 `—` means unset. `*` means required in hand-written UCI.
 
@@ -62,7 +62,7 @@ Use a named `config target` section. Names have 1–32 ASCII letters, digits or 
 | Option | Type or values | Default | Effect and limits |
 | --- | --- | --- | --- |
 | `strategy` | `auto / percentile` | `auto` | Auto detects separated bands. Percentile requires a retest even for clear bands. |
-| `validation_batches` | `2` | `—` | Optional finite study. Two rounds on initialization share the global budget and do not supply inventory. Omit to disable. UCI only. |
+| `validation_batches` | `2` | `—` | Optional finite study. Two rounds on initialization share the global budget and do not supply inventory. With anchoring, each round needs 96 fresh candidates alongside normal stock. Insufficient capacity postpones the round by 15 minutes. Omit to disable. UCI only. |
 
 <a id="stock"></a>
 
@@ -79,6 +79,20 @@ Use a named `config target` section. Names have 1–32 ASCII letters, digits or 
 | Option | Type or values | Default | Effect and limits |
 | --- | --- | --- | --- |
 | `exclude_ports` | `1024–60999` | `—` | Comma-separated single ports or inclusive ranges, sorted and disjoint, e.g. 8080,9000-9010. Affects ordinary NAT and random controls. Keep at least one port and allow room for concurrent sessions. |
+
+<a id="anchor"></a>
+
+## Upstream NAT anchor
+
+| Option | Type or values | Default | Effect and limits |
+| --- | --- | --- | --- |
+| `anchor_enabled` | `0 / 1` | `0` | Explicit opt-in per target. Stored endpoints alone remain inactive. |
+| `anchor` | IPv4:port | `—` | Dedicated TCP listener, different from every enabled service endpoint. |
+| `anchor_mode` | `idle / echo` | `idle` | Plain idle TCP or ECMPilot Anchor with public endpoint replies. |
+| `anchor_key` | `[a-zA-Z0-9_]{1,32}` | `—` | Optional file ID for `echo`. Only the ID belongs here. |
+| `anchor_check` | IPv4:port | `—` | Independent `echo` endpoint for a manual check only. Must differ from all enabled services and anchors. |
+
+These fields are experimental in the development branch. See [CGNAT](../guide/cgnat.md) and [budgets](global.md#anchor-limits).
 
 <a id="metadata"></a>
 

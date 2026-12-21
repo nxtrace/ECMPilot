@@ -63,7 +63,7 @@ function render(file, source, raw) {
   }).join('\n').trim() + '\n'
 }
 const interactions = {
-  design: 'path', results: 'research', 'guide/fit': 'fit', compatibility: 'compatibility', download: 'downloads',
+  design: 'path', results: 'research', 'guide/fit': 'fit', 'guide/cgnat': 'anchor', compatibility: 'compatibility', download: 'downloads',
   'evaluation/calculators': 'calculators', 'luci/overview': 'help', 'development/ai': 'ai', 'start/here': 'tasks'
 }
 const plain = {}
