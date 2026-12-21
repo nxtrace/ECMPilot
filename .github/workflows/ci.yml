@@ -42,6 +42,8 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
           fi
+      - name: Replay the anonymized day benchmark
+        run: python3 -B tools/benchmark/replay.py --check
       - name: Verify standalone Linux Anchor packages
         run: |
           python3 -B packaging/anchor/build.py --out "$RUNNER_TEMP/anchor"
