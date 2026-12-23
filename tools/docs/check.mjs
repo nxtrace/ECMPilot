@@ -120,8 +120,15 @@ const tokens = body => Array.from(body.matchAll(/`([a-z][\w.]*|[0-9][\d.,–-]*)
 const digits = body => [...new Set(Array.from(body.replace(/!?\[[^\]]*\]\(.*?\)/g,'').matchAll(/(?<![\w])\d+(?:[.,]\d+)*/g), x=>x[0]))].sort()
 const ref = process.env.DOCS_BASE
 let changed
+const copyedit = new Set()
 if (ref && !/^0+$/.test(ref) && /^[0-9a-f]{40}$/.test(ref)) {
   changed = new Set(execFileSync('git',['diff','--name-only',ref,'HEAD','--','docs'],{encoding:'utf8'}).split('\n'))
+  // Allow explicit single-locale copyediting when every docs commit in the range opts in.
+  const raw = execFileSync('git',['log','-z','--format=%(trailers:key=Docs-Copyedit,valueonly,separator=%x2C)',`${ref}..HEAD`,'--','docs'],{encoding:'utf8'})
+  if (raw) {
+    const sets = raw.split('\0').slice(0, -1).map(line => new Set(line.split(',').map(v => v.trim()).filter(v => locales.includes(v))))
+    for (const lang of locales) if (sets.length && sets.every(s => s.has(lang))) copyedit.add(lang)
+  }
 }
 for (const [slug] of [['index'],...entries]) {
   const pair = locales.map(lang=>sourcePath(lang,slug))
@@ -129,7 +136,9 @@ for (const [slug] of [['index'],...entries]) {
     pending.push(slug + ' — missing page'); continue
   }
   const [en, zh] = pair.map(read)
-  if (changed && changed.has(pair[0]) !== changed.has(pair[1])) pending.push(slug + ' — review counterpart')
+  const changedLocale = changed && changed.has(pair[0]) !== changed.has(pair[1])
+    ? (changed.has(pair[0]) ? locales[0] : locales[1]) : null
+  if (changedLocale && !copyedit.has(changedLocale)) pending.push(slug + ' — review counterpart')
   if (String(commands(en)) !== String(commands(zh))) pending.push(slug + ' — commands')
   if (/^(reference\/(target|global|cli)|configuration|compatibility)$/.test(slug)) {
     if (String([...new Set(tokens(en))].sort()) !== String([...new Set(tokens(zh))].sort()))
