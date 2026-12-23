@@ -20,7 +20,7 @@
 
 ECMPilot Anchor 仅安装在获准使用的 Linux 主机上。使用默认的两处认证回显前，核对客户端实际出口。路由器仍安装上方套件。
 
-[一键安装](guide/anchor-server.md#install-anchor) · [独立程序与验签](guide/anchor-server.md#server-files) · [Docker Compose](guide/anchor-server.md#docker-compose) · [TCP 自检](guide/cgnat.md#tcp-check)
+[脚本安装](guide/anchor-server.md#install-anchor) · [独立程序与验签](guide/anchor-server.md#server-files) · [Docker Compose](guide/anchor-server.md#docker-compose) · [TCP 自检](guide/cgnat.md#tcp-check)
 
 <!-- anchor-downloads -->[查看已发布的服务器文件](https://ecmpilot.nxtrace.org/zh/download#anchor)
 
