@@ -214,8 +214,8 @@ const story = computed(() => {
     return t('原连接保持不变，新连接走路径 ' + lanes[next.value!.path].label + '。',
       'The old flow stays on its path. The new one takes path ' + lanes[next.value!.path].label + '.')
   if (params.value.paths === 1 || !params.value.spread)
-    return params.value.jitter ? t('路径无时延差，握手波动来自抖动。', 'No path advantage. Jitter alone changes the handshake.')
-      : t('路径无时延差，换端口没有收益。', 'Equal path delays. Changing ports brings no gain.')
+    return params.value.jitter ? t('路径无延迟差，握手波动来自抖动。', 'No path advantage. Jitter alone changes the handshake.')
+      : t('路径无延迟差，换端口没有收益。', 'Equal path delays. Changing ports brings no gain.')
   const delta = original.value.ms - next.value!.ms
   if (Math.abs(delta) < 0.005) return t('两次握手耗时相同。', 'Both handshakes took the same time.')
   return delta > 0 ? t('本次握手快了 ', 'This handshake was faster by ') + ms(delta)
@@ -369,7 +369,7 @@ const story = computed(() => {
     </div>
     <div v-show="panel === 'data'" :id="id + 'data'" class="ep-panel">
       <template v-if="panel === 'data'">
-        <p>{{ t('复测最快的两成端口。握手时延还受抖动影响。',
+        <p>{{ t('复测最快的两成端口。握手延迟还受抖动影响。',
           'The fastest fifth of ports are retested. Jitter affects individual handshake times.') }}</p>
         <div class="ep-table" tabindex="0" role="region" :aria-label="t('路径统计', 'Path statistics')">
           <table>

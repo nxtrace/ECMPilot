@@ -57,7 +57,7 @@ const reserves = [
     </div>
     <details v-if="memoryTiers" class="memory">
       <summary>{{ t('RAM · 256 MiB minimum, 512 MiB recommended', '标称内存 · 最低 256 MiB，推荐 512 MiB') }}</summary>
-      <p>{{ t('The system selects a tier by visible RAM (MemTotal). Available RAM (MemAvailable) below the thresholds triggers a warning or pause.', '按系统可见总内存（MemTotal）分档。可用内存（MemAvailable）低于对应阈值时预警或暂停。') }}</p>
+      <p>{{ t('The system selects a tier by visible RAM (MemTotal). Available RAM (MemAvailable) below the thresholds triggers a warning or pause.', '按系统可见总内存分档。当可用内存低于对应阈值时，将触发预警或暂停探测。') }}</p>
       <table>
         <caption>{{ t('Memory thresholds in MiB', '内存阈值（MiB）') }}</caption>
         <thead><tr><th scope="col">{{ t('Visible RAM (T)', '可见总量 T') }}</th><th scope="col">{{ t('Warn', '预警') }}</th><th scope="col">{{ t('Pause', '暂停') }}</th></tr></thead>

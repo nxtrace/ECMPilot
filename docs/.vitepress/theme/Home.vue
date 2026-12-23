@@ -29,13 +29,13 @@ const cases = [
           </a>
           <h1 v-if="zh">为 TCP 新连接<br><span>优选低延迟路径</span></h1>
           <h1 v-else>Find a faster path<br><span>for new TCP flows</span></h1>
-          <p>{{ t('ECMPilot measures source ports on your current WAN. New proxy, tunnel and cross-region connections can use a faster port. Existing sessions keep their mapping.', 'ECMPilot 在当前出口线路上测量源端口，为代理、隧道和跨地域服务的新连接优选低延迟端口。已有连接保持原映射。') }}</p>
+          <p>{{ t('ECMPilot measures source ports on your current WAN. New proxy, tunnel and cross-region connections can use a faster port. Existing sessions keep their mapping.', 'ECMPilot 在当前出口线路上测量源端口。可为代理、隧道和跨地域服务的新连接优选低延迟端口，已有连接保持原映射。') }}</p>
           <dl class="requirements">
             <div><dt>{{t('System','系统')}}</dt><dd>OpenWrt / ImmortalWrt · 24.10 {{t('or','或')}} 25.12</dd></div>
             <div><dt>{{t('CPU','架构')}}</dt><dd>x86_64<template v-if="armKits.length"> · {{ t('ARM64 (experimental)', 'ARM64（实验性）') }}</template></dd></div>
             <div v-if="memoryTiers"><dt>{{t('RAM','内存')}}</dt><dd>{{ t('256 MiB for light use · 512 MiB recommended', '轻量 256 MiB · 推荐 512 MiB') }}</dd></div>
-            <div><dt>{{t('Network','网络')}}</dt><dd><strong>{{ t('Supports public IPv4 and some CGNAT networks.', '支持公网 IPv4 及部分 CGNAT 网络。') }}</strong>{{ t(' OpenWrt must control outgoing TCP source ports. ', 'OpenWrt 须能指定出站 TCP 源端口。') }}<a class="subtle-link" :href="root+'guide/cgnat'">{{ t('CGNAT options', 'CGNAT 优化') }}</a></dd></div>
-            <div><dt>{{t('Service','业务')}}</dt><dd>{{t('A remote service with a verifiable public IPv4 address, a stable TCP port and permission for periodic probes.', '远端服务有可核实的公网 IPv4 和稳定的 TCP 端口，允许定期短连接探测。')}}</dd></div>
+            <div><dt>{{t('Network','网络')}}</dt><dd><strong>{{ t('Supports public IPv4 and some CGNAT networks.', '支持公网 IPv4 及部分 CGNAT 网络。') }}</strong>{{ t(' OpenWrt must control outgoing TCP source ports. ', 'OpenWrt 需支持控制出站 TCP 源端口。') }}<a class="subtle-link" :href="root+'guide/cgnat'">{{ t('CGNAT options', 'CGNAT 优化') }}</a></dd></div>
+            <div><dt>{{t('Service','业务')}}</dt><dd>{{t('A remote service with a verifiable public IPv4 address, a stable TCP port and permission for periodic probes.', '远端服务需具备可核实的公网 IPv4 与稳定 TCP 端口，并允许定期短连接探测。')}}</dd></div>
           </dl>
           <div class="actions">
             <a class="primary" :href="root+'guide/fit'">{{ t('Check fit','适用自检') }} <ArrowRight :size="17"/></a>

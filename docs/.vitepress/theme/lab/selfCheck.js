@@ -43,7 +43,7 @@ export function checkSteps(t, a = {}) {
     {
       title: t('路由器与系统', 'Router and system'),
       questions: [
-        question('firmware', t('系统', 'Firmware'), t('在 LuCI「状态 → 概览」查看固件版本。', 'Check the firmware name in LuCI under Status → Overview.'), {
+        question('firmware', t('系统', 'Firmware'), t('在 LuCI「状态 > 概览」查看固件版本。', 'Check the firmware name in LuCI under Status → Overview.'), {
           openwrt: 'OpenWrt', immortalwrt: 'ImmortalWrt', other: t('其他', 'Other')
         }),
         question('release', t('系统版本', 'Release'), t('稳定版看版本号前两段，快照版（SNAPSHOT）选「其他」。', 'Use the first two version numbers. For snapshot builds, choose Other.'), {
@@ -67,14 +67,14 @@ export function checkSteps(t, a = {}) {
     {
       title: t('网络连接方式', 'Internet connection'),
       questions: [
-        question('flow', t('你想优化的服务通过哪台设备联网？', 'Which device connects this service to the internet?'),
+        question('flow', t('待优化的服务通过哪台设备联网？', 'Which device connects this service to the internet?'),
           t('看这条连接实际经过的设备。只用这台路由器查询域名，选「走其他路由器」。', 'Follow the connection itself. If this router only handles DNS, choose another router.'), {
             forward: t('电脑或手机经这台路由器', 'Computer or phone via this router'),
             local: t('代理或 VPN 在路由器上运行', 'Proxy or VPN runs on this router'),
             bypass: t('走其他路由器', 'Via another router')
           }),
         !bypass && question('uplink', t('这台 OpenWrt 如何连接互联网？', 'How does this router get online?'),
-          t('查看「网络 → 接口」。PPPoE 是拨号，DHCP 是自动分配。光猫只做桥接时，按路由器的连接方式选。', 'Check Network → Interfaces. PPPoE means dial-up and DHCP means automatic assignment. For a bridged modem, choose the router’s own connection method.'), {
+          t('查看「网络 > 接口」。PPPoE 是拨号，DHCP 是自动分配。光猫只做桥接时，按路由器的连接方式选。', 'Check Network → Interfaces. PPPoE means dial-up and DHCP means automatic assignment. For a bridged modem, choose the router’s own connection method.'), {
             dial: t('直接拨号', 'Dials the ISP'),
             auto: t('运营商自动分配', 'Automatic IP from ISP'),
             static: t('运营商指定静态地址', 'Static IP from ISP'),
@@ -86,7 +86,7 @@ export function checkSteps(t, a = {}) {
             yes: t('可以分配', 'Yes'), bridge: t('只桥接或旁听', 'Bridge or tap only'), no: t('不能分配', 'No')
           }),
         !bypass && !noControl && question('wan', t('这台路由器是否拥有公网 IPv4 地址？', 'Does this router have a public IPv4 address?'),
-          t('在「网络 → 接口」查看实际线路的 WAN IPv4，与同一线路对外显示的地址比较。10.0.0.0/8、172.16.0.0/12、192.168.0.0/16 是私网，100.64.0.0/10 是共享地址。', 'In Network → Interfaces, compare the active WAN IPv4 with the public address seen on that same connection. Private ranges are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. The shared range is 100.64.0.0/10.'), {
+          t('在「网络 > 接口」查看当前线路的 WAN IPv4，并与对外公网地址比对。10.0.0.0/8、172.16.0.0/12、192.168.0.0/16 为私网地址，100.64.0.0/10 为共享地址。', 'In Network → Interfaces, compare the active WAN IPv4 with the public address seen on that same connection. Private ranges are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. The shared range is 100.64.0.0/10.'), {
             public: t('固定公网 IPv4', 'Static public IPv4'),
             dynamic: t('动态公网 IPv4', 'Dynamic public IPv4'),
             private: t('私网或共享地址', 'Private or shared IP'),
@@ -97,14 +97,14 @@ export function checkSteps(t, a = {}) {
             single: t('光猫或上级路由器', 'Modem or router'), cgnat: t('运营商', 'ISP'), multi: t('多层转换', 'Multiple layers')
           }),
         privateWan && question('mapping', t('不用锚定，间隔重连后公网地址和端口稳定吗？', 'Without an anchor, do the public IP and port stay the same after idle gaps?'),
-          t('经许可，在同一线路用相同源端口，间隔不同时间重连同一目标。请服务方比对首测、复测和实际业务。', 'With permission, reconnect to the same endpoint from the same WAN and source port after different idle times. Compare the first probe, retests and real traffic in the server logs.'), {
+          t('获准后，在同一线路用相同源端口间隔重连同一目标。请服务方比对首测、复测与实际业务记录。', 'With permission, reconnect to the same endpoint from the same WAN and source port after different idle times. Compare the first probe, retests and real traffic in the server logs.'), {
             stable: t('稳定，端口未改写', 'Stable, original port'),
             translated: t('稳定，端口固定改写', 'Stable, rewritten port'),
             unstable: t('地址或端口常变化', 'IP or port often changes'),
             untested: t('尚未核实', 'Not verified')
           }, true),
         privateWan && a.mapping === 'unstable' && question('anchor', t('保持锚定连接时，业务服务器确认复用了吗？', 'With an anchor open, did the service confirm reuse?'),
-          t('由业务服务器核对测速和实际连接的公网地址与端口。仅两处回显一致，无法证明业务复用或延迟改善。', 'Check the public IP and port of probes and real connections at the service. Matching replies from two echo endpoints prove neither reuse by the service nor lower latency.'), {
+          t('由业务服务器核对探测和实际连接的公网地址与端口。仅两处回显一致，无法证明业务复用或延迟改善。', 'Check the public IP and port of probes and real connections at the service. Matching replies from two echo endpoints prove neither reuse by the service nor lower latency.'), {
             verified: t('业务确认复用', 'Service confirmed reuse'),
             failed: t('业务确认仍变化', 'Service still sees changes'),
             echo: t('仅两处回显一致', 'Only echo endpoints match'),
@@ -113,7 +113,7 @@ export function checkSteps(t, a = {}) {
       ].filter(Boolean)
     },
     {
-      title: t('想优化的服务', 'Your service'),
+      title: t('待优化服务', 'Your service'),
       questions: [
         question('service', t('服务类型', 'Service type'),
           t('选择与远端服务器建立连接的应用。', 'Choose the application that connects to the remote server.'), {
@@ -131,8 +131,8 @@ export function checkSteps(t, a = {}) {
             variable: t('地址或端口不固定', 'IP or port varies'),
             unpinned: t('线路不固定', 'WAN varies')
           }),
-        !unsupportedTransport && question('permission', t('服务方允许定期测速吗？', 'Does the provider allow periodic latency tests?'),
-          t('测速会定期建立 TCP 连接，握手后立即关闭。观察模式也会测速。', 'Each test opens a TCP connection and closes it immediately after the handshake. Observe mode also runs tests.'), {
+        !unsupportedTransport && question('permission', t('服务方允许定期探测吗？', 'Does the provider allow periodic latency tests?'),
+          t('探测会定期建立 TCP 连接，握手后立即关闭。观察模式也会发起探测。', 'Each test opens a TCP connection and closes it immediately after the handshake. Observe mode also runs tests.'), {
             yes: t('允许', 'Allowed'), no: t('不允许', 'Denied')
           })
       ].filter(Boolean)
@@ -140,7 +140,7 @@ export function checkSteps(t, a = {}) {
     {
       title: t('预期优化效果', 'Potential gains'),
       questions: [
-        question('frequency', t('多久新建一次连接？', 'How often do new connections start?'),
+        question('frequency', t('新建连接的频率如何？', 'How often do new connections start?'),
           t('按外层 TCP 连接计数。一条隧道内的多次请求只算一次建连。', 'Count outer TCP connections. Many requests over the same tunnel count as one connection.'), {
             frequent: t('经常新建', 'Frequently'), occasional: t('偶尔新建', 'Occasionally'), reuse: t('长期复用一条连接', 'One long-lived connection')
           }),
@@ -203,7 +203,7 @@ export function assess(a, t) {
       system.notes.push(advice[a.memory])
     } else if (checkRAM) {
       const advice = {
-        small: t('总内存不超过 256 MiB，测速暂停后可能无法恢复。', 'At 256 MiB or less, tests may fail to resume after a pause.'),
+        small: t('总内存不超过 256 MiB，探测暂停后可能无法恢复。', 'At 256 MiB or less, tests may fail to resume after a pause.'),
         low: t('内存偏少，建议至少 512 MiB。', 'Memory is tight. Aim for at least 512 MiB.'),
         middle: t('轻负载下可用内存宜超过 256 MiB。', 'For light loads, check that more than 256 MiB remains available.')
       }
@@ -244,7 +244,7 @@ export function assess(a, t) {
       network.label = t('当前环境不适用', 'Not suitable in this setup')
     } else {
       if (unknown('permission'))
-        issue('review', service, t('观察模式也需测速许可。', 'Observe mode also needs permission.'))
+        issue('review', service, t('观察模式也需探测许可。', 'Observe mode also needs permission.'))
       if (unknown('flow', 'uplink') || (side && unknown('control')))
         issue('review', route, t('核对连接经过的设备和端口分配。', 'Check which router handles the connection and assigns ports.'))
       if (unknown('wan'))

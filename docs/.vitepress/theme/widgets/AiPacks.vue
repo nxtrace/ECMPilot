@@ -60,7 +60,7 @@ async function copy(what) {
         <a class="secondary" :href="href" download><Download :size="16"/>{{zh?'下载':'Download'}}</a>
       </div>
       <div role="status" v-if="done">
-        <template v-if="done==='error'">{{zh?'复制失败，请下载文本':'Copy failed. Download the file instead.'}}</template>
+        <template v-if="done==='error'">{{zh?'复制失败，请改用下载功能。':'Copy failed. Download the file instead.'}}</template>
         <template v-else><Check :size="16"/>{{done==='task' ? (zh?'已复制任务':'Task copied') : (zh?'已复制整包':'Pack copied')}}</template>
       </div>
     </div>

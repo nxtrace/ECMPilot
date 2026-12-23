@@ -18,7 +18,7 @@
 
 在**路由器**上使用 root 终端，保留独立管理连接和配置备份。先通过独立可信渠道核对发布者及[公钥指纹](download.md)。
 
-命令下载到 `/tmp` 下的私有目录，核对文件摘要、usign 签名及清单中的脚本记录。全部通过才打开菜单。先做安装前检查，缺少依赖时先核对清单。
+命令下载到 `/tmp` 下的私有目录，核对文件摘要、`usign` 签名及清单中的脚本记录。全部通过才打开菜单。先做安装前检查，缺少依赖时先核对清单。
 
 <!-- router-script -->[复制对应版本的官网校验命令](https://ecmpilot.nxtrace.org/zh/install)
 
@@ -29,11 +29,11 @@ sh ./install-router.sh preflight --json &&
 sh ./install-router.sh verify --non-interactive
 ```
 
-检查通过后，运行 `LC_ALL=zh_CN.UTF-8 sh ./install-router.sh` 重新打开菜单。选择「完整安装」或「仅核心」，核对变更后输入 `yes`。
+检查通过后，运行 `LC_ALL=zh_CN.UTF-8 sh ./install-router.sh` 重新打开菜单。选择 **完整安装** 或 **仅核心**，核对变更后输入 `yes`。
 
 `install` 安装核心与 LuCI，`core` 只装核心。`upgrade` 保留原安装范围。`uninstall` 停止服务并撤销插件规则，保留配置与历史。非交互变更需 `--yes`，先核对[回退步骤](start/upgrade.md)。使用 `--assets DIR` 时，提供下方离线安装的四个文件，版本须与脚本一致。
 
-检查会列出缺少的依赖，不会改动软件源。助手使用 `--json` 时自动进入非交互模式。退出码 0 表示本步成功，5 表示下载或验签失败，8 表示需要手动恢复。保留恢复文件，先核验原版本签名包再回退。
+检查会列出缺少的依赖，不会改动软件源。助手使用 `--json` 时自动进入非交互模式。退出码 `0` 表示本步成功，`5` 表示下载或验签失败，`8` 表示需要手动恢复。保留恢复文件，先核验原版本签名包再回退。
 
 <!-- /router-online -->
 
@@ -64,7 +64,7 @@ sh ./install-router.sh verify --non-interactive
 
 ### 在路由器下载并验签
 
-先通过可信渠道核对签名公钥。需要 `uclient-fetch` 或 `wget`、`sha256sum` 和 `usign`。命令按实际 `DISTRIB_ARCH` 获取当前版本的套件，只下载和核验文件。进入末尾输出的目录，继续「校验和安装套件」。保留 TLS 检查，无法直连发布源时改用离线传包。
+先通过可信渠道核对签名公钥。需要 `uclient-fetch` 或 `wget`、`sha256sum` 和 `usign`。命令按实际 `DISTRIB_ARCH` 获取当前版本的套件，只下载和核验文件。进入末尾输出的目录，继续 **校验和安装套件**。保留 TLS 检查，无法直连发布源时改用离线传包。
 
 <!-- router-download -->[复制下载命令](https://ecmpilot.nxtrace.org/zh/install#manual-install)
 
@@ -97,17 +97,17 @@ sha256sum ecmpilot.pub
 )
 ```
 
-只装核心时，最后一条改为 `sh install.sh core`。安装器校验套件内签名、架构和包格式。APK 公钥仅供本次命令使用，系统信任库保持原样。安装面板会重载 rpcd，登录过期时重新进入 LuCI。
+只装核心时，最后一条改为 `sh install.sh core`。安装器校验套件内签名、架构和包格式。APK 公钥仅供本次命令使用，系统信任库保持原样。安装面板会重载 `rpcd`，登录过期时重新进入 LuCI。
 
 ### 图形安装
 
-**24.10** 将 `<arch>` 换成软件包架构名，可在可信电脑上完成套件校验和解压。进入「系统 → 软件包 → 上传软件包」，先安装 `ecmp-optimizer_1.2.1-r1_<arch>.ipk`，再安装 `luci-app-ecmp-optimizer_1.2.1-r1_<arch>.ipk`，逐次核对依赖。重新登录后进入「服务 → ECMPilot」。
+**24.10** 将 `<arch>` 换成软件包架构名，可在可信电脑上完成套件校验和解压。进入 **系统 > 软件包 > 上传软件包**，先安装 `ecmp-optimizer_1.2.1-r1_<arch>.ipk`，再安装 `luci-app-ecmp-optimizer_1.2.1-r1_<arch>.ipk`，逐次核对依赖。重新登录后进入 **服务 > ECMPilot**。
 
 **25.12** 请使用上面的签名套件，再进入 LuCI 配置。默认信任库可能拒绝项目 APK 公钥，保留签名验证。
 
 ## 确认安装结果
 
-核对本机软件包记录。核心为 `ecmp-optimizer`，完整套件还应有同版本的 `luci-app-ecmp-optimizer`。面板入口为「服务 → ECMPilot」。新装默认停用，仅凭缺少运行状态无法判断安装失败。
+核对本机软件包记录。核心为 `ecmp-optimizer`，完整套件还应有同版本的 `luci-app-ecmp-optimizer`。面板入口为 **服务 > ECMPilot**。新装默认停用，仅凭缺少运行状态无法判断安装失败。
 
 ```sh
 if [ -f /lib/apk/db/installed ]; then
@@ -127,7 +127,7 @@ fi
 
 ## 首次优选
 
-进入「服务 → ECMPilot」，用[配置向导](start/first-target.md#guided-setup)核对远端端口、出口和现有 NAT 规则。先预览并开始观察，此时会主动探测和隔离源端口。单独确认优选后，[另建连接验证](start/verify.md)。
+进入 **服务 > ECMPilot**，用[配置向导](start/first-target.md#guided-setup)核对远端端口、出口和现有 NAT 规则。先预览并开始观察，此时会主动探测和隔离源端口。单独确认优选后，[另建连接验证](start/verify.md)。
 
 新版资源加载失败时，访问 `/cgi-bin/luci/admin/services/ecmp_optimizer?ecmp_ui=classic`。两版共用服务和配置。
 

@@ -16,4 +16,6 @@
 
 ## 存储位置与恢复
 
-持久历史保存在 `/etc/ecmp-optimizer/history`，临时记录保存在 `/var/run/ecmp-optimizer/history`。`/etc/ecmp-optimizer/versions` 另存最近 10 份管理配置。清空历史不可撤销，遇到缺失先[检查日志](../troubleshooting/logs.md)。分享记录前查看[安全与隐私](../development/security.md)。
+持久历史保存在 `/etc/ecmp-optimizer/history`，临时记录保存在 `/var/run/ecmp-optimizer/history`。`/etc/ecmp-optimizer/versions` 另存最近 10 份管理配置。遇到数据缺失请先[检查日志](../troubleshooting/logs.md)，分享记录前查看[安全与隐私](../development/security.md)。
+
+**警告：** 清空历史会永久删除所有本机历史记录且不可恢复。

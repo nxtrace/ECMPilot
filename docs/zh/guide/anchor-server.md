@@ -11,18 +11,18 @@ ECMPilot Anchor 用空闲 TCP 连接尝试保持上游端口映射。它运行�
 | 在哪里运行 | 安装内容 |
 | --- | --- |
 | OpenWrt / ImmortalWrt | [路由器套件](../install.md)。先选一个获准探测的 IPv4 TCP 目标，使用观察模式。 |
-| Linux 服务器 | [一键安装](#install-anchor)、[独立程序](#server-files)、[Docker Compose](#docker-compose) 三选一。 |
+| Linux 服务器 | [安装脚本](#install-anchor)、[独立程序](#server-files)、[Docker Compose](#docker-compose) 三选一。 |
 | 业务主机 | 保留原业务地址和端口。验证同 IP 复用时，可获准后在该机另开两处监听。 |
 
 同 IP 双端口只验证该 IP。验证跨 IP 复用，需在不同 IP 上部署独立监听服务。使用保留客户端源地址的直达路径，经过反向代理可能只能看到代理地址。
 
-[CGNAT / Anchor 助手资料](../development/ai.md#cgnat) · [TCP 映射自检](cgnat.md#tcp-check)
+[CGNAT / Anchor AI 资料包](../development/ai.md#cgnat) · [TCP 映射自检](cgnat.md#tcp-check)
 
 <a id="install-anchor"></a>
 
-## 一键安装
+## 脚本安装
 
-在获准使用的 Linux amd64 或 arm64 主机上操作。需要 systemd 247 或更新版、Bash、curl、OpenSSL、sha256sum、ss 和 flock。保留独立管理连接，先备份已有服务、配置和密钥。
+在获准使用的 Linux `amd64` 或 `arm64` 主机上操作。需要 systemd 247 或更新版、Bash、`curl`、OpenSSL、`sha256sum`、`ss` 和 `flock`。保留独立管理连接，先备份已有服务、配置和密钥。
 
 脚本默认创建两个认证监听实例，共用一份专用密钥。下表地址均为示例，须按实际网络替换。
 
@@ -35,11 +35,11 @@ ECMPilot Anchor 用空闲 TCP 连接尝试保持上游端口映射。它运行�
 
 云安全组与主机防火墙都只向获准的客户端出口放行这两个端口，保留原有规则和管理入口。脚本不会改动防火墙。云主机有地址转换时，分别映射两端口，路由器填写实际公网端点。
 
-先从独立可信渠道核对公钥指纹和脚本摘要。命令在私有临时目录下载，验签通过后才执行。优先使用普通用户，执行时会调用 sudo。仅有 root 的主机可用同一命令。后续管理需进入输出的脚本目录。
+先从独立可信渠道核对公钥指纹和脚本摘要。命令在私有临时目录下载，验签通过后才执行。优先使用普通用户，执行时会调用 `sudo`。仅有 root 的主机可用同一命令。后续管理需进入输出的脚本目录。
 
 <!-- anchor-install -->[复制官网校验命令](https://ecmpilot.nxtrace.org/zh/guide/anchor-server#install-anchor)
 
-菜单选择「安装 → both」，按上表填写。脚本核对内置 RSA 公钥指纹、清单签名及程序摘要，生成或复用 `/etc/ecmpilot-anchor/anchor.key`。两个实例均显示 `local_auth=ok` 表示本机认证通过，公网可达性需另查。脚本会为本机自检额外允许一个 /32 来源。
+菜单选择 **安装 > both**，按上表填写。脚本核对内置 RSA 公钥指纹、清单签名及程序摘要，生成或复用 `/etc/ecmpilot-anchor/anchor.key`。两个实例均显示 `local_auth=ok` 表示本机认证通过，公网可达性需另查。脚本会为本机自检额外允许一个 `/32` 来源。
 
 非交互安装可直接使用验过的脚本，无需再运行菜单。下文的管理命令在 root 环境省略 `sudo`。分机时主机一选 `--instance anchor`，主机二选 `--instance check`。先安全传递同一密钥，主机二安装时增加 `--key-file /root/anchor.key`。
 
@@ -53,9 +53,10 @@ sudo bash ./install-anchor.sh install --non-interactive --version 1.2.1 \
 ## OpenWrt 连接与自检
 
 1. 在 OpenWrt 以 root 创建 `/etc/ecmp-optimizer/anchor-keys`，目录权限 `0700`。经可信加密通道将同一密钥存为 `/etc/ecmp-optimizer/anchor-keys/site_a.key`，使用 root 所有的普通文件，权限 `0600`。LuCI 只填 `site_a`。密钥内容不得放入聊天、日志、UCI、命令参数或代码仓库。
-2. 「服务 → ECMPilot → 目标管理」中编辑一个获准目标，选「观察」，手动开启「上游 NAT 锚定」，选择「ECMPilot Anchor」。锚点和自检端点示例为 `203.0.113.30:34125`、`203.0.113.30:34126`，均须按实际修改。两端不能与任何启用业务重复，自检端点还需避开所有启用的锚点。
-3. 核对后应用。观察会真实探测，新业务仍走普通端口。等待锚点已连接，在目标详情手动发起 [TCP 自检](cgnat.md#tcp-check)。两处回显和业务均需走选定出口。
-4. 三次一致只说明这两个端点在该时段复用映射。任一次不同表示有变化。缺少应答、仅返回非公网地址或锚点丢失时结论未知。单独核对业务端记录，少量试用优选后比较实际握手 RTT、重传及回退。无法保持业务映射时关闭该目标锚定。
+2. 进入 **服务 > ECMPilot > 目标管理** 编辑一个获准目标，选择 **观察** 模式。
+3. 手动开启 **上游 NAT 锚定**，锚定模式选择 **ECMPilot Anchor**。锚定端点与自检端点示例为 `203.0.113.30:34125` 和 `203.0.113.30:34126`，须按实际替换。两端均不得与启用的业务端点重复，自检端点还需避开所有启用的锚点。
+4. 核对后应用。观察会真实探测，新业务仍走普通端口。等待锚点已连接，在目标详情手动发起 [TCP 自检](cgnat.md#tcp-check)。两处回显和业务均需走选定出口。
+5. 3 次一致只说明这两个端点在该时段复用映射。任一次不同表示有变化。缺少应答、仅返回非公网地址或锚点丢失时结论未知。单独核对业务端记录，少量试用优选后比较实际握手 RTT、重传及回退。无法保持业务映射时关闭该目标锚定。
 
 <a id="server-files"></a>
 
@@ -63,7 +64,7 @@ sudo bash ./install-anchor.sh install --non-interactive --version 1.2.1 \
 
 按**服务器**的 `uname -m` 选择 [Linux 锚定服务文件](../download.md#anchor)。x86_64 选 `amd64`，aarch64 选 `arm64`。压缩包包含静态程序、systemd 模板、两种 Compose 配置与许可证。已有进程管理器可选独立程序。路由器安装包与服务器文件分开保存。
 
-从同一版本下载所选文件、`ecmpilot.rsa.pub`、`SHA256SUMS` 和 `SHA256SUMS.rsa.sig`。先执行 `sha256sum ecmpilot.rsa.pub`，从独立可信渠道核对公钥摘要。使用 usign 时，改用 `SHA256SUMS.sig` 和 `ecmpilot.pub` 这一组。
+从同一版本下载所选文件、`ecmpilot.rsa.pub`、`SHA256SUMS` 和 `SHA256SUMS.rsa.sig`。先执行 `sha256sum ecmpilot.rsa.pub`，从独立可信渠道核对公钥摘要。使用 `usign` 时，改用 `SHA256SUMS.sig` 和 `ecmpilot.pub` 这一组。
 
 <!-- anchor-rsa -->
 
@@ -176,7 +177,7 @@ sudo bash ./install-anchor.sh status --instance both --non-interactive
 sudo bash ./install-anchor.sh logs --instance both --non-interactive
 ```
 
-在菜单选择「更新」，或显式执行已核验的新脚本。
+在菜单选择 **更新**，或显式执行已核验的新脚本。
 
 ```sh
 sudo bash ./install-anchor.sh update --instance both --non-interactive
@@ -184,7 +185,7 @@ sudo bash ./install-anchor.sh update --instance both --non-interactive
 
 失败时先核对旧服务，按需恢复配套的旧版程序与配置，重做本机和远端检查。Docker 恢复原项目配置与已核验的旧镜像。轮换密钥时两个监听实例和 OpenWrt 同步更新。脚本会拒绝用不同密钥覆盖旧文件。
 
-仅在卸载时选「卸载」并确认。下列非交互命令移除两个受管实例，保留密钥。
+仅在卸载时选择 **卸载** 并确认。下列非交互命令移除两个受管实例，保留密钥。
 
 ```sh
 sudo bash ./install-anchor.sh uninstall --instance both --non-interactive --yes

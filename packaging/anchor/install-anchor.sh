@@ -44,12 +44,12 @@ while (( $# )); do
     case $1 in
         -h|--help) usage; exit 0 ;;
         install|configure|update|status|logs|uninstall)
-            [[ -z $action ]] || fail 'Specify one action.'
+            [[ -z $action ]] || fail 'Specify one action.' '仅可指定一个操作。'
             action=$1 ;;
         --non-interactive) batch=1 ;;
         --yes) confirm=1 ;;
         --instance|--allow|--public-ip|--listen-ip|--port|--check-port|--key-file|--version|--assets)
-            [[ $# -gt 1 && -n $2 && $2 != -* ]] || fail "Missing value for $1"
+            [[ $# -gt 1 && -n $2 && $2 != -* ]] || fail "Missing value for $1" "参数 $1 缺少取值。"
             case $1 in
                 --instance) instance=$2 ;;
                 --allow) allow=$2 ;;
@@ -59,7 +59,7 @@ while (( $# )); do
                 --check-port) check_port=$2 ;;
                 --key-file) import_key=$2 ;;
                 --assets) assets=$2 ;;
-                --version) [[ ${2#v} == "$version" ]] || fail "Use the installer for v${2#v}." ;;
+                --version) [[ ${2#v} == "$version" ]] || fail "Use the installer for v${2#v}." "版本不匹配，请使用 v${2#v} 对应的安装脚本。" ;;
             esac
             shift ;;
         *) fail 'Unknown option. See --help.' '参数有误，请查看 --help。' ;;
@@ -71,25 +71,25 @@ done
 [[ $EUID == 0 && $OSTYPE == linux* ]] || fail 'Run on Linux as root.' '请在 Linux 上以 root 身份运行。'
 [[ -t 0 ]] || batch=1
 if [[ -z $action ]]; then
-    (( !batch )) || fail 'A non-interactive run needs an action.'
+    (( !batch )) || fail 'A non-interactive run needs an action.' '非交互模式下必须指定操作。'
     msg '1 Install   2 Update   3 Configure   4 Status   5 Logs   6 Uninstall   0 Exit' \
         '1 安装   2 更新   3 配置   4 状态   5 日志   6 卸载   0 退出'
     read -rp '> ' choice
     case $choice in
         1) action=install ;; 2) action=update ;; 3) action=configure ;;
         4) action=status ;; 5) action=logs ;; 6) action=uninstall ;; 0) exit 0 ;;
-        *) fail 'Invalid choice.' ;;
+        *) fail 'Invalid choice.' '选项有误，请重新运行并选择有效编号。' ;;
     esac
     read -rp "$(msg 'Instance [both/anchor/check]' '实例 [both/anchor/check]') (both) " choice
     instance=${choice:-both}
 fi
 case $instance in
     both) roles=(anchor check) ;; anchor|check) roles=("$instance") ;;
-    *) fail 'Unknown instance.' '实例名无效。' ;;
+    *) fail 'Unknown instance.' '实例名称有误，请填写 both、anchor 或 check。' ;;
 esac
 case $(uname -m) in
     x86_64|amd64) arch=amd64 ;; aarch64|arm64) arch=arm64 ;;
-    *) fail 'Expected Linux amd64 or arm64.' ;;
+    *) fail 'Expected Linux amd64 or arm64.' '仅支持 Linux amd64 或 arm64 架构。' ;;
 esac
 needs=(systemctl flock stat install cmp awk grep ss mktemp cp rm mkdir rmdir sleep)
 [[ $action != logs ]] || needs+=(journalctl)
@@ -103,7 +103,7 @@ done
 [[ -d /run/systemd/system && $(systemctl --version | awk 'NR==1{print $2}') -ge 247 ]] ||
     fail 'Requires systemd 247 or newer as PID 1.' '需要 systemd 247 或更高版本。'
 exec 9>/run/ecmpilot-anchor-install.lock
-flock -n 9 || fail 'Another instance is running.' '另一项管理操作正在进行。'
+flock -n 9 || fail 'Another instance is running.' '另一项管理操作正在进行，请稍后再试。'
 tmp=$(mktemp -d /run/ecmpilot-anchor.XXXXXXXX)
 transaction=0
 generated=0
@@ -158,7 +158,7 @@ regular() { [[ -f $1 && ! -L $1 && $(stat -c '%u:%h' -- "$1") == 0:1 ]]; }
 for dir in "$etc" "$lib" "$units"; do
     if [[ -e $dir || -L $dir ]]; then
         [[ -d $dir && ! -L $dir && $(stat -c %u "$dir") == 0 && $(stat -c %a "$dir") =~ ^[0-7][0145][0145]$ ]] ||
-            fail "Unsafe directory: $dir"
+            fail "Unsafe directory: $dir" "目录权限或类型异常：$dir，请检查后重试。"
     fi
 done
 if [[ -e $units/ecmpilot-anchor.service || -L $units/ecmpilot-anchor.service ||
@@ -172,13 +172,13 @@ for role in "${roles[@]}"; do
     active[$role]=0
     enabled[$role]=0
     fragment=$(systemctl show "$unit" -p FragmentPath --value)
-    [[ -z $(systemctl show "$unit" -p DropInPaths --value) ]] || fail "Existing overrides: $unit"
+    [[ -z $(systemctl show "$unit" -p DropInPaths --value) ]] || fail "Existing overrides: $unit" "检测到已有服务覆盖配置（$unit），请先核对后重试。"
     if [[ -e $file || -L $file || -e $binary || -L $binary || -e $envfile || -L $envfile || -n $fragment ]]; then
         regular "$file" && regular "$binary" && regular "$envfile" &&
             [[ $fragment == "$file" && $(stat -c %a "$binary") == 755 &&
                $(stat -c %a "$envfile") == 600 && $(stat -c %a "$file") == 644 ]] &&
             grep -Fxq '# Managed by ECMPilot Anchor v1' "$file" ||
-            fail "Conflicting or incomplete installation: $unit"
+            fail "Conflicting or incomplete installation: $unit" "检测到冲突或不完整的安装（$unit），请先检查原配置。"
         existing[$role]=1
         systemctl is-active --quiet "$unit" && active[$role]=1
         systemctl is-enabled --quiet "$unit" && enabled[$role]=1
@@ -274,17 +274,17 @@ for role in "${roles[@]}"; do
         default=${old_listen##*:}
         old_bind=${old_listen%:*}
     elif [[ $action != install ]]; then
-        fail "Not installed: $unit"
+        fail "Not installed: $unit" "服务尚未安装：$unit。"
     fi
     a=${allow:-$old_allow}
     ip=${bind:-$old_bind}
     pub=${public:-$old_public}
-    if (( !batch )) && [[ -z $p && $action != update ]]; then p=$(ask "$role TCP" "$role TCP" "$default"); fi
+    if (( !batch )) && [[ -z $p && $action != update ]]; then p=$(ask "$role TCP" "$role 监听 TCP 端口" "$default"); fi
     p=${p:-$default}
     sources "$a" || fail 'Provide client IPv4 addresses or canonical CIDRs with --allow.' '请指定有效的客户端出口地址或网段。'
-    ipv4 "$ip" || fail 'Invalid --listen-ip.'
-    ipv4 "$pub" && (( number > 0 )) || fail 'Specify a reachable server IPv4 with --public-ip.' '请用 --public-ip 指定服务器可达地址。'
-    [[ $p =~ ^[1-9][0-9]{0,4}$ ]] && (( p >= 1024 && p <= 65535 )) || fail 'Port range: 1024–65535.'
+    ipv4 "$ip" || fail 'Invalid --listen-ip.' '--listen-ip 地址格式不正确，请重新填写。'
+    ipv4 "$pub" && (( number > 0 )) || fail 'Specify a reachable server IPv4 with --public-ip.' '请通过 --public-ip 指定服务器可达的 IPv4 地址。'
+    [[ $p =~ ^[1-9][0-9]{0,4}$ ]] && (( p >= 1024 && p <= 65535 )) || fail 'Port range: 1024–65535.' '端口范围需在 1024 至 65535 之间。'
     [[ $p != "${ports[anchor]:-}" ]] || fail 'Use different TCP ports.' '两个 TCP 端口不能相同。'
     busy=$(ss -H -lntp "sport = :$p")
     if [[ -n $busy ]]; then
@@ -340,26 +340,26 @@ valid_key() {
         LC_ALL=C awk 'NR != 1 || length != 64 || /[^0-9A-Fa-f]/ {exit 1} END {if (!NR) exit 1}' "$1"
 }
 if [[ -n $import_key ]]; then
-    valid_key "$import_key" || fail 'Use a private file (0400/0600) with 64 hexadecimal digits.' '请使用 0400 或 0600 的 64 位十六进制密钥文件。'
+    valid_key "$import_key" || fail 'Use a private file (0400/0600) with 64 hexadecimal digits.' '密钥文件格式或权限有误。请使用权限为 0400 或 0600、包含 64 位十六进制字符的文件。'
 fi
 if [[ -e $key || -L $key ]]; then
-    regular "$key" && valid_key "$key" || fail 'Existing key is invalid. No change made.'
+    regular "$key" && valid_key "$key" || fail 'Existing key is invalid. No change made.' '现有密钥文件格式或权限有误，未作任何更改。'
     if [[ -n $import_key ]] && ! cmp -s -- "$key" "$import_key"; then
-        fail 'Existing key differs. Refusing replacement.' '已有密钥不同，已保留。'
+        fail 'Existing key differs. Refusing replacement.' '现有密钥与导入文件不一致，为避免覆盖，已保留现有密钥。'
     fi
 else
-    [[ $action == install && ! -f $etc/anchor.env && ! -f $etc/check.env ]] || fail 'Missing shared key.'
+    [[ $action == install && ! -f $etc/anchor.env && ! -f $etc/check.env ]] || fail 'Missing shared key.' '未找到共享密钥文件，请先核对或重新安装。'
     if [[ -n $import_key ]]; then
         install -m 0600 -- "$import_key" "$tmp/key"
     else
         openssl rand -hex 32 >"$tmp/key"
     fi
-    valid_key "$tmp/key" || fail 'Invalid key.'
+    valid_key "$tmp/key" || fail 'Invalid key.' '密钥格式不正确，请检查后重试。'
 fi
 
 fetch() {
     if [[ -n $assets ]]; then
-        [[ -f $assets/$1 && ! -L $assets/$1 ]] || fail "Missing release file: $1"
+        [[ -f $assets/$1 && ! -L $assets/$1 ]] || fail "Missing release file: $1" "缺少发行文件：$1。"
         cp -- "$assets/$1" "$tmp/$1"
     else
         curl -q --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
@@ -369,15 +369,15 @@ fetch() {
 if [[ $action != configure ]]; then
     asset=ecmpilot-anchor-v$version-linux-$arch
     fetch ecmpilot.rsa.pub
-    printf '%s  %s\n' "$rsa_sha" "$tmp/ecmpilot.rsa.pub" | sha256sum -c --status - || fail 'Untrusted release key.'
+    printf '%s  %s\n' "$rsa_sha" "$tmp/ecmpilot.rsa.pub" | sha256sum -c --status - || fail 'Untrusted release key.' '发行公钥校验失败，请确认脚本来源。'
     fetch SHA256SUMS
     fetch SHA256SUMS.rsa.sig
     openssl dgst -sha256 -verify "$tmp/ecmpilot.rsa.pub" -signature "$tmp/SHA256SUMS.rsa.sig" "$tmp/SHA256SUMS" >/dev/null ||
-        fail 'Invalid release signature.' '发行签名无效。'
+        fail 'Invalid release signature.' '发行包签名校验失败，请重新下载后重试。'
     hash=$(awk -v name="$asset" '$2==name && NF==2 {print $1}' "$tmp/SHA256SUMS")
-    [[ $hash =~ ^[0-9a-f]{64}$ ]] || fail 'Missing or duplicate binary digest.'
+    [[ $hash =~ ^[0-9a-f]{64}$ ]] || fail 'Missing or duplicate binary digest.' '校验文件中缺少或重复包含程序摘要。'
     fetch "$asset"
-    printf '%s  %s\n' "$hash" "$tmp/$asset" | sha256sum -c --status - || fail 'Invalid binary digest.'
+    printf '%s  %s\n' "$hash" "$tmp/$asset" | sha256sum -c --status - || fail 'Invalid binary digest.' '程序文件完整性校验失败，请重新下载后重试。'
 fi
 for role in "${roles[@]}"; do
     paths "$role"
@@ -397,7 +397,7 @@ for role in "${roles[@]}"; do
     paths "$role"
     if [[ $action != configure ]]; then
         install -m 0755 "$tmp/$asset" "$binary"
-        [[ $("$binary" -version) == "ECMPilot Anchor $version" ]] || fail 'Unexpected binary version.'
+        [[ $("$binary" -version) == "ECMPilot Anchor $version" ]] || fail 'Unexpected binary version.' '程序版本与当前脚本不一致，已中止安装。'
     fi
     install -m 0600 "$tmp/$role.env" "$envfile"
     install -m 0644 "$tmp/$unit" "$file"
@@ -418,7 +418,7 @@ for role in "${roles[@]}"; do
         fi
         sleep 0.3
     done
-    (( ok )) && systemctl is-enabled --quiet "$unit" || fail "Local authentication failed: $unit"
+    (( ok )) && systemctl is-enabled --quiet "$unit" || fail "Local authentication failed: $unit" "本地服务认证未通过（$unit），已恢复原有状态。"
 done
 transaction=0
 for role in "${roles[@]}"; do
@@ -428,8 +428,8 @@ done
 msg 'Allow only the listed client networks in both firewalls. Public reachability is untested.' \
     '仅向指定出口放行上述 TCP 端口。主机防火墙、云安全组和公网可达性需另行确认。'
 msg "Securely transfer $key to OpenWrt as /etc/ecmp-optimizer/anchor-keys/site_a.key (0600)." \
-    "安全传送 $key 到 OpenWrt 的 /etc/ecmp-optimizer/anchor-keys/site_a.key（0600）。"
+    "请将 $key 安全传输至 OpenWrt 的 /etc/ecmp-optimizer/anchor-keys/site_a.key，并将权限设为 0600。"
 msg 'LuCI: select one target, observe, use echo + site_a, enter both endpoints, then run TCP self-check.' \
-    'LuCI 选择单个目标，设为观察，填写锚点、自检端点、回显与 site_a，再做 TCP 自检。'
+    '在 LuCI 中选择单个目标并设为“观察”模式，启用上游 NAT 锚定，模式选择 ECMPilot Anchor，依次填写锚定端点、自检端点和密钥文件名 site_a。应用后再执行映射自检。'
 msg 'A same-IP check covers that IP only. Test different IPs before cross-IP reuse.' \
-    '同 IP 自检只覆盖该 IP。跨 IP 复用需用不同 IP 自检。'
+    '使用同一 IP 自检仅能验证该地址的映射。如需验证跨 IP 复用，请使用不同 IP 分别自检。'

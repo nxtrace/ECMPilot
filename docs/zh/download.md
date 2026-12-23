@@ -28,7 +28,7 @@ ECMPilot Anchor 仅安装在获准使用的 Linux 主机上。使用默认的两
 
 ## 仅更新 v1.0.0 面板 · x86_64
 
-**1.0.0-r2** 为新版与经典版面板加入中英文帮助。更新前，核心与面板都须为 `1.0.0-r1`。安装器只更新面板，重载 rpcd 时可能需要重新登录。先保存草稿并保留独立管理连接。[更新与回退](start/upgrade.md)
+**1.0.0-r2** 为新版与经典版面板加入中英文帮助。更新前，核心与面板都须为 `1.0.0-r1`。安装器只更新面板，重载 `rpcd` 时可能需要重新登录。先保存草稿并保留独立管理连接。[更新与回退](start/upgrade.md)
 
 <!-- panel -->
 
@@ -51,4 +51,4 @@ ECMPilot Anchor 仅安装在获准使用的 Linux 主机上。使用默认的两
 
 - [双语离线手册](https://ecmpilot.nxtrace.org/ECMPilot-handbook.zip) · [SHA-256](https://ecmpilot.nxtrace.org/ECMPilot-handbook.zip.sha256)。解压后打开 `index.html`。
 - [默认停用的配置示例](configuration.md) · [数据结构](reference/versions.md)
-- [AI 专题资料](development/ai.md) · [实测数据](results.md) · [源码与更新记录](development/changes.md)
+- [AI 资料包](development/ai.md) · [实测数据](results.md) · [源码与更新记录](development/changes.md)

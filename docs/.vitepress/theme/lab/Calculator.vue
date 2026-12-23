@@ -43,7 +43,7 @@ const inputs = computed<Field[]>(() => {
       options: [{ value: 8, label: '8' }, { value: 16, label: '16' }] },
     { key: 'rechecks', label: t('每个目标的复测次数', 'Retests per target'), min: 0, max: form.controls },
     { key: 'bytes', label: t('单次收发合计', 'Bytes in + out per probe'), min: 1, max: 1000000, unit: 'B' },
-    { key: 'spacing', label: t('全局启动间隔 (ms)', 'Start interval (ms)'), min: 252, max: 505,
+    { key: 'spacing', label: t('全局启动间隔（ms）', 'Start interval (ms)'), min: 252, max: 505,
       options: [{ value: 252, label: t('常规 252', 'Normal 252') },
         { value: 505, label: t('降速 505', 'Slow 505') }] },
   ]
@@ -58,7 +58,7 @@ const inputs = computed<Field[]>(() => {
     { key: 'control', label: t('同期随机 RTT', 'Random RTT'), min: 0.001, max: 60000, fractional: true, unit: 'ms' },
     { key: 'preferred', label: t('同期优选 RTT', 'Preferred RTT'), min: 0.001, max: 60000, fractional: true, unit: 'ms' },
     { key: 'issued', label: t('优选分配次数', 'Preferred assignments'), min: 0, max: 1000000000 },
-    { key: 'empty', label: t('缺货回退', 'Empty pool'), min: 0, max: 1000000000 },
+    { key: 'empty', label: t('库存不足回退', 'Empty pool'), min: 0, max: 1000000000 },
     { key: 'inactive', label: t('未激活回退', 'Inactive'), min: 0, max: 1000000000 },
   ]
 })

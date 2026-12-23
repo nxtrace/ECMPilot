@@ -10,7 +10,7 @@
 
 [English](README.md) · [官网与手册](https://ecmpilot.nxtrace.org/zh/) · [配置](docs/zh/configuration.md) · [实测结果](docs/zh/results.md)
 
-同一个服务，换一个 TCP 源端口，握手延迟可能相差数毫秒。一条长连接可能把这个差异延续几个小时。在按五元组分配路径的等价多路径（ECMP）网络中，ECMPilot 会在当前出口线路上测量源端口，为代理、隧道和跨地域服务的新连接预留较快的端口。已有连接保留原 NAT 映射。
+同一个服务，换一个 TCP 源端口，握手延迟可能相差数毫秒。一条长连接可能把这个差异延续几个小时。在按五元组分配路径的等价多路径（ECMP）网络中，ECMPilot 会在当前出口线路上测量源端口。随后，为代理、隧道和跨地域服务的新连接预留延迟更低的端口。已有连接保留原 NAT 映射。
 
 ## 安装前检查
 
@@ -21,17 +21,17 @@
 | 网络 | **支持公网 IPv4 及部分 CGNAT 网络。** OpenWrt 能控制本机发起或转发的 IPv4 TCP 连接的出站源端口。 |
 | 业务 | 远端公网 IPv4 或可核实公网解析的域名，TCP 端口稳定，允许定期短连接 |
 
-本地 WAN 无需独立公网 IPv4。单条线路、动态地址均可，无需 PPPoE 或服务器管理权限。使用共享公网、光猫路由或多层 NAT 时，先[核对上游端口映射](docs/zh/start/preflight.md)。用相同源端口重连后，远端看到的公网地址和端口仍然一致，就先用普通优选。
+本地 WAN 无需独立公网 IPv4。单条线路、动态地址均可，无需 PPPoE 或服务器管理权限。使用共享公网、光猫路由或多层 NAT 时，先[核对上游端口映射](docs/zh/start/preflight.md)。若使用相同源端口重连后，远端看到的公网地址和端口保持一致，请先使用普通优选。
 
 **[适用自检](https://ecmpilot.nxtrace.org/zh/guide/fit)** · **[CGNAT 优化](docs/zh/guide/cgnat.md)** · [安装前检查](docs/zh/start/preflight.md) · [已测版本](docs/zh/compatibility.md) · [下载与验签](https://ecmpilot.nxtrace.org/zh/download)
 
 同一 TCP 源端口重连后公网映射常变时，可试 v1.1.0 起提供的**实验性锚定**。默认关闭，逐目标启用。业务始终直连，先在观察模式核对映射。v1.0.1 及更早版本不支持。
 
-在有权限的 Linux 服务器部署 [ECMPilot Anchor](docs/zh/guide/anchor-server.md)。可用[一键安装](https://ecmpilot.nxtrace.org/zh/guide/anchor-server#install-anchor)、[独立下载](https://ecmpilot.nxtrace.org/zh/download#anchor)或 [Docker Compose](docs/zh/guide/anchor-server.md#docker-compose)。默认使用 TCP 34125 和 34126，共用专用密钥。仅允许客户端实际公网出口。[检查映射](docs/zh/guide/cgnat.md#tcp-check) · [Agent 专题](https://ecmpilot.nxtrace.org/zh/ai/cgnat.txt)
+在有权限的 Linux 服务器部署 [ECMPilot Anchor](docs/zh/guide/anchor-server.md)。可用[安装脚本](https://ecmpilot.nxtrace.org/zh/guide/anchor-server#install-anchor)、[独立下载](https://ecmpilot.nxtrace.org/zh/download#anchor)或 [Docker Compose](docs/zh/guide/anchor-server.md#docker-compose)。默认使用 TCP `34125` 和 `34126` 端口，共用专用密钥。仅允许客户端实际公网出口。[检查映射](docs/zh/guide/cgnat.md#tcp-check) · [CGNAT AI 资料包](https://ecmpilot.nxtrace.org/zh/ai/cgnat.txt)
 
 ## 适用场景
 
-一条北京至法兰克福的隧道曾在 129 与 140 毫秒附近出现两档 RTT。最初的实验直接复用获胜的连接。路由器插件复用经过筛选的源端口，在下次连接时生效。两类结果见[研究起点](docs/zh/guide/origin.md)。
+一条北京至法兰克福的隧道曾在 129 ms 与 140 ms 附近出现两档 RTT。最初的实验直接复用获胜的连接。路由器插件复用经过筛选的源端口，在下次连接时生效。两类结果见[研究起点](docs/zh/guide/origin.md)。
 
 - **先观察**。比较随机对照与同端口复测的延迟。观察模式下，匹配的新连接仍使用普通区间的 NAT。
 - **逐个启用**。优选模式分配近期验证的端口。库存不足时立即回退普通端口，业务无需等待补货。
@@ -58,7 +58,7 @@
 | `ECMPilot-v1.2.1-<arch>.tar.gz` | APK、IPK、签名校验文件和安装脚本 |
 
 - **安装 v1.2.1** · [一键安装](https://ecmpilot.nxtrace.org/zh/install#quick-install) · [AI 辅助](https://ecmpilot.nxtrace.org/zh/install#ai-install) · [手动与离线](https://ecmpilot.nxtrace.org/zh/install#manual-install)。核心与可选 LuCI 均为 `1.2.1-r1`，新装默认关闭。
-- **首次配置**进入「服务 → ECMPilot」，用[配置向导](https://ecmpilot.nxtrace.org/zh/start/first-target#guided-setup)核对出口并启用观察。单独确认优选后，新建 TCP 连接验证分配。
+- **首次配置**进入 **服务 > ECMPilot**，用[配置向导](https://ecmpilot.nxtrace.org/zh/start/first-target#guided-setup)核对出口并启用观察。单独确认优选后，新建 TCP 连接验证分配。
 - **仅更新 v1.0.0 面板 · x86_64**可用 [LuCI 1.0.0-r2](https://github.com/nxtrace/ECMPilot/releases/tag/luci-v1.0.0-r2) 增加双语帮助。要求已安装的核心和面板均为 `1.0.0-r1`。请使用[面板更新专用公钥与回退步骤](docs/zh/start/upgrade.md)。
 
 ## 参考

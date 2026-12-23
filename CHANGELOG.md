@@ -17,7 +17,7 @@
 - Add [first setup in LuCI](docs/start/first-target.md#guided-setup). Confirm observation and live selection separately, recheck the WAN on apply and compare probe results with fresh traffic.
 
 - 新增[路由器安装脚本](docs/zh/install.md)，支持预检、验签、整套或仅核心安装、升级与卸载。新装默认关闭。
-- 中英文官网和 AI 资料同步提供一键、辅助与离线安装入口。核对已签名的发行文件后再提供命令。
+- 中英文官网和 AI 资料包同步提供脚本、辅助与离线安装入口。核对已签名的发行文件后再提供命令。
 - 新增 [LuCI 配置向导](docs/zh/start/first-target.md#guided-setup)，分开确认观察和优选。提交时复核出口，分别显示探测与业务收益。
 
 ## [1.1.0](docs/releases/v1.1.0.md)
@@ -28,7 +28,7 @@
 - Improve [compatibility check](docs/guide/fit.md) contrast, export the [field results](docs/results.md) and include third-party notices when building LuCI from linked dependencies.
 
 - 新增实验性 [TCP 锚定](docs/zh/guide/cgnat.md)，默认关闭。LuCI 按目标提供连接状态、共享上限和 TCP 映射自检。
-- [Linux 服务器](docs/zh/guide/anchor-server.md)可选签名安装脚本、容器镜像或独立静态程序，支持 amd64 和 arm64。路由器套件单独提供。同步新增中英文 CGNAT 助手资料。
+- [Linux 服务器](docs/zh/guide/anchor-server.md)可选签名安装脚本、容器镜像或独立静态程序，支持 amd64 和 arm64。路由器套件单独提供。同步新增中英文 CGNAT AI 资料包。
 - 兼容版本在同次系统启动内计划升级时，可交接合格的未用库存，保留原有效期。从 v1.0.1 升级和启用锚定的目标都需重新预热。
 - 修正[适用自检](docs/zh/guide/fit.md)主按钮对比度，提供[生产实测结果](docs/zh/results.md)，补齐使用软链接构建 LuCI 时的第三方许可声明。
 
@@ -38,14 +38,17 @@
 - Start frequently used targets first. Allow up to 8 probes per second during warm-up, then 4 during maintenance. Display both limits in LuCI. [Algorithm](docs/development/algorithm.md)
 - Select memory thresholds by visible RAM. Package four experimental ARM64 variants alongside x86_64. [Test coverage](docs/compatibility.md)
 
-合格替补优先补齐队首空位，端口集中到期时可提前复测。常用目标先启动。预热每秒最多 8 次，常规维护 4 次，面板分开展示。按可见总内存调整保护阈值。在 x86_64 之外新增四种实验性 ARM64 套件。[算法](docs/zh/development/algorithm.md) · [验证范围](docs/zh/compatibility.md)
+- 合格替补优先补齐队首空位，端口集中到期时可提前复测。
+- 常用目标先启动。预热每秒最多 8 次，常规维护 4 次，面板分开展示。
+- 按可见总内存调整保护阈值。在 x86_64 之外新增四种实验性 ARM64 套件。[算法](docs/zh/development/algorithm.md) · [验证范围](docs/zh/compatibility.md)
 
 ## [LuCI 1.0.0-r2](https://github.com/nxtrace/ECMPilot/releases/tag/luci-v1.0.0-r2) and handbook
 
 - Add a [bilingual handbook](https://ecmpilot.nxtrace.org/en/), local planning tools, data downloads, an offline edition and independent documentation builds.
 - Add English and Chinese guidance to both dashboards. The standalone x86_64 update requires both original packages at 1.0.0-r1. [Check your router](docs/start/preflight.md) and [verify the update](docs/download.md#panel-update). The original kit and its signatures are unchanged.
 
-新增[双语手册](https://ecmpilot.nxtrace.org/zh/)、本地计算器、数据及离线下载。两版面板提供双语帮助，独立更新要求核心和面板均已安装 1.0.0-r1。原套件与签名保留。[安装前检查](docs/zh/start/preflight.md) · [校验面板更新](docs/zh/download.md#panel-update)
+- 新增[双语手册](https://ecmpilot.nxtrace.org/zh/)、本地计算器、数据及离线下载。
+- 两版面板提供双语帮助，独立更新要求核心和面板均已安装 `1.0.0-r1`。原套件与签名保留。[安装前检查](docs/zh/start/preflight.md) · [校验面板更新](docs/zh/download.md#panel-update)
 
 ## [1.0.0](docs/releases/v1.0.0.md)
 

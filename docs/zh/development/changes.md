@@ -9,7 +9,7 @@
 ## v1.2.0 · 安装与首次配置
 
 - [路由器安装](../install.md)支持验签后预检、仅核心或整套安装、原位升级和保留配置卸载。
-- [下载中心](../download.md)提供一键、AI 辅助和手动安装入口。[AI 安装资料](https://ecmpilot.nxtrace.org/zh/ai/install.txt)包含验签、回退与首条连接验证。
+- [下载中心](../download.md)提供安装脚本、AI 辅助和手动安装三种入口。[AI 安装资料包](https://ecmpilot.nxtrace.org/zh/ai/install.txt)包含验签、回退与首条连接验证。
 - [配置向导](../start/first-target.md#guided-setup)分两次确认观察和优选。提交前复核出口，分别显示探测与业务收益。
 
 ## v1.1.0 · 实验性锚定
@@ -26,7 +26,7 @@
 
 ## LuCI 1.0.0-r2 · x86_64
 
-已安装核心与面板 `1.0.0-r1` 的设备可单独更新 LuCI。新版与经典版均增加中英文帮助、首次配置和参数说明。核心、选路和目标配置保持不变。更新时 rpcd 会重载，请先保存草稿并保留独立管理连接。
+已安装核心与面板 `1.0.0-r1` 的设备可单独更新 LuCI。新版与经典版均增加中英文帮助、首次配置和参数说明。核心、选路和目标配置保持不变。更新时 `rpcd` 会重载，请先保存草稿并保留独立管理连接。
 
 [下载与签名](../download.md#panel-update) · [更新与回退](../start/upgrade.md) · [正式发布](https://github.com/nxtrace/ECMPilot/releases/tag/luci-v1.0.0-r2) · [对应源码](https://github.com/nxtrace/ECMPilot/releases/download/luci-v1.0.0-r2/ECMPilot-LuCI-v1.0.0-r2-source.tar.gz)
 

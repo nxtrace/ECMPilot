@@ -17,7 +17,7 @@
 | OpenWrt 24.10 | 24.10.8 | 6.6.144 | IPK |
 | ImmortalWrt 24.10 | 24.10.7 | 6.6.159 | IPK |
 
-需要 Linux 6.6 及以上、fw4、nftables NAT 和 Conntrack。其他补丁版本请核对内核模块和软件源。安装器会检查架构和版本系列，仍需自行核对固件和网络组件。
+需要 Linux 6.6 及以上、fw4、nftables NAT 和 Conntrack。其他补丁版本请核对内核模块和软件源。安装器会自动校验架构和版本系列；固件版本与网络组件请在安装前另行核对。
 
 全新安装或整套升级使用 [v1.2.1 套件](download.md)，两包均为 `1.2.1-r1`。[独立面板更新](download.md#panel-update)仅适用于旧版 `1.0.0-r1` 双包。
 
@@ -36,7 +36,7 @@
 | 256 MiB | (192, 256] | 64 MiB | 32 MiB | 轻量使用，先开单目标、库存 32。 |
 | 384 MiB | (256, 384] | 96 MiB | 48 MiB | 适合少量目标，后台负载宜低。 |
 | 512 MiB | (384, 512] | 128 MiB | 64 MiB | 推荐的日常起点。 |
-| 768 MiB | (512, 768] | 192 MiB | 96 MiB | 中间分档规则，未单独跑虚拟机。 |
+| 768 MiB | (512, 768] | 192 MiB | 96 MiB | 中间分档规则，未单独进行虚拟机验证。 |
 | ≥ 1 GiB | > 768 | 256 MiB | 128 MiB | 多服务共存时余量更充裕。 |
 
 256、384、512、1024 MiB 四档在 OpenWrt 25.12.7 x86_64 虚拟机中验证。还需为 LuCI、历史数据和其他服务留出内存。表中阈值指系统可用内存，插件常驻内存另设 24 和 32 MiB 两道保护。标称低于 256 MiB 的设备未验证。可见总量缺失或不超过 192 MiB 时，保留 256/128 MiB 的保守阈值。[负载保护](design.md#负载保护)
@@ -48,7 +48,7 @@
 
 ## 独立 Linux 服务端
 
-[ECMPilot Anchor](guide/anchor-server.md)提供 Linux `amd64` 和 `arm64`。安装脚本使用 systemd，另可用 Docker Compose 或独立程序。服务器架构与路由器的 `DISTRIB_ARCH` 分开选择。[服务端下载](download.md#anchor)
+[ECMPilot Anchor](guide/anchor-server.md) 提供 Linux `amd64` 和 `arm64`。安装脚本使用 systemd，另可用 Docker Compose 或独立程序。服务器架构与路由器的 `DISTRIB_ARCH` 分开选择。[服务端下载](download.md#anchor)
 
 ## 其他平台
 

@@ -22,7 +22,7 @@
 
 ## 确认业务实际走哪条线路
 
-在「网络 → 接口」找到已有逻辑接口。名称为 `wan` 时，在 OpenWrt 执行以下只读命令。
+在 **网络 > 接口** 中找到已有逻辑接口。名称为 `wan` 时，在 OpenWrt 执行以下只读命令。
 
 ```sh
 ubus call network.interface.wan status

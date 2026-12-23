@@ -6,7 +6,7 @@
 
 [文档纠错](https://github.com/nxtrace/ECMPilot/issues/new?template=docs.md) · [翻译](https://github.com/nxtrace/ECMPilot/issues/new?template=translation.md) · [安装](https://github.com/nxtrace/ECMPilot/issues/new?template=install.md) · [兼容性](https://github.com/nxtrace/ECMPilot/issues/new?template=compatibility.md) · [功能建议](https://github.com/nxtrace/ECMPilot/issues/new?template=feature.md) · [实验数据](https://github.com/nxtrace/ECMPilot/issues/new?template=experiment.md)
 
-漏洞走[私密报告](security.md)。提交数据时附时长、匹配连接、失败、回退、配对样本量和负向结果。参考[实验范围](../evaluation/experiment.md)。
+安全漏洞请通过[私密报告](security.md)提交。提交数据时附时长、匹配连接、失败、回退、配对样本量和负向结果。参考[实验范围](../evaluation/experiment.md)。
 
 ## 单语修改
 

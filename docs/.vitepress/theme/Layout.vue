@@ -26,8 +26,8 @@ async function copyPage() {
     const res = await fetch(rawURL.value, { referrerPolicy:'no-referrer' })
     if (!res.ok || res.headers.get('content-type')?.includes('html')) throw Error()
     await copyText(await res.text())
-    notify(text('Markdown copied','已复制原文'))
-  } catch { notify(text('Open the source to copy','请打开原文复制')) }
+    notify(text('Markdown copied','已复制全文'))
+  } catch { notify(text('Open the source to copy','复制失败，请打开源码页手动复制')) }
 }
 function trackSection() {
   observer?.disconnect()
@@ -82,7 +82,7 @@ onUnmounted(() => { observer?.disconnect(); clearTimeout(timer) })
         <button @click="copyPage"><Copy :size="15"/>{{ text('Copy page','复制全文') }}</button>
         <a :href="rawURL" download><Download :size="15"/>Markdown</a>
         <a :href="repository + '/blob/main/' + file" target="_blank" rel="noopener noreferrer"><FileText :size="15"/>{{ text('Source','源码') }}</a>
-        <a :href="root+'development/ai'"><BookOpen :size="15"/>{{ text('AI packs','AI 资料') }}</a>
+        <a :href="root+'development/ai'"><BookOpen :size="15"/>{{ text('AI packs','AI 资料包') }}</a>
       </div>
       <Content class="prose"/>
       <div class="page-feedback">

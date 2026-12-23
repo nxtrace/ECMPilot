@@ -1,12 +1,14 @@
 # 升级与包回退
 
-升级到 [v1.2.1](../install.md) 请按[原位升级](#full-upgrade)同时更新两个包，已包含双语帮助。以下面板单独更新仅适用于原版 x86_64 套件。仅需恢复配置时，可在「设置」中载入保存的版本。
+升级到 [v1.2.1](../install.md) 请按[原位升级](#full-upgrade)同时更新两个包，已包含双语帮助。以下面板单独更新仅适用于原版 x86_64 套件。仅需恢复配置时，可在 **全局设置 > 维护管理 > 历史配置** 中载入保存的版本。
 
 <a id="panel-update"></a>
 
 ## 只更新 LuCI
 
-`luci-v1.0.0-r2` 适用于已安装 `ecmp-optimizer 1.0.0-r1` 和 `luci-app-ecmp-optimizer 1.0.0-r1` 的 x86_64 设备。更新和回退只替换面板，核心、服务配置和 NAT 规则保持不变。**安装会重载 rpcd，可能需要重新登录。** 先保存草稿并保留独立管理连接。
+`luci-v1.0.0-r2` 适用于已安装 `ecmp-optimizer 1.0.0-r1` 和 `luci-app-ecmp-optimizer 1.0.0-r1` 的 x86_64 设备。更新和回退只替换面板，核心、服务配置和 NAT 规则保持不变。
+
+**注意：** 安装会重载 `rpcd`，可能需要重新登录。执行前请保存草稿并保留独立管理连接。
 
 ### 下载并验签
 
@@ -46,7 +48,7 @@ cd ECMPilot-LuCI-v1.0.0-r2-x86_64 && sh install-panel.sh verify
 sh install-panel.sh update
 ```
 
-重新打开「服务 → ECMPilot」，核对目标列表及「帮助」入口。保留已验签的套件，便于回退。
+重新打开 **服务 > ECMPilot**，核对目标列表及 **帮助** 入口。保留已验签的套件，便于回退。
 
 ### 只回退面板
 
@@ -65,7 +67,7 @@ sh install-panel.sh rollback
 以下步骤适用于同时更换核心和面板。默认重启会重建库存。从 v1.0.1 升级需重新预热。仅兼容的新旧核心可提前准备[库存交接](../reference/cli.md#pool-handoff)，锚定目标除外。已有连接保留原 NAT 映射，预热期间新连接可能使用普通端口。建议在业务低峰操作。
 
 1. 备份已安装的软件包、校验值、公钥及 `/etc/config/ecmp_optimizer`。保存 `/etc/ecmp-optimizer` 和已有的 `/etc/luci-ecmp-optimizer/sites.json`。配置版本在 `versions`，运行历史在 `history`。记录当前运行及开机启动状态。
-2. 处理未提交的 UCI 变更。按[安装页](../install.md)验签。使用路由器脚本时选择「升级」，沿用已装组件。手动升级时执行 `sh install.sh install` 升级两包。仅使用核心时执行 `sh install.sh core`。对照 `-opkg` 或 `.apk-new` 模板保留原配置，无需重复添加目标。
+2. 处理未提交的 UCI 变更。按[安装页](../install.md)验签。使用路由器脚本时选择 **升级**，沿用已装组件。手动升级时执行 `sh install.sh install` 升级两包；仅使用核心时执行 `sh install.sh core`。对照 `-opkg` 或 `.apk-new` 模板保留原配置，无需重复添加目标。
 3. 核对端口、出口、排除项和 DNS 策略。查看 `/etc/init.d/ecmp-optimizer status`。服务运行时检查 `ubus call ecmp-optimizer status`。面板检查 `ubus call luci.ecmp_optimizer snapshot` 中的 `compatible`，再核对历史记录。同一标签页的草稿需重新核对配置版本。
 
 ## 退回旧包
@@ -75,7 +77,7 @@ sh install-panel.sh rollback
 - 24.10 使用 `opkg --force-downgrade install ./old-core.ipk ./old-panel.ipk`。
 - 25.12 新建空临时目录，仅放入已核实的旧 APK 公钥，保留原公钥文件名。把目录路径赋给 `keys`。执行 `apk --no-network --repositories-file /dev/null --keys-dir "$keys" verify ./old-core.apk ./old-panel.apk`。把 `verify` 换成 `add --simulate` 核对变更范围，仅涉及预期包时再换成 `add` 执行回退。
 
-旧版可能缺少安装脚本。对照备份恢复原配置。原来开机启用时执行 `/etc/init.d/ecmp-optimizer enable`，原来运行时执行 `/etc/init.d/ecmp-optimizer start`。旧面板未注册、需要重载共享 rpcd 时，先保留独立管理连接。
+旧版可能缺少安装脚本。对照备份恢复原配置。原来开机启用时执行 `/etc/init.d/ecmp-optimizer enable`，原来运行时执行 `/etc/init.d/ecmp-optimizer start`。旧面板未注册、需要重载共享 `rpcd` 时，先保留独立管理连接。
 
 ## 确认恢复
 

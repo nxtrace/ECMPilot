@@ -8,7 +8,7 @@
 
 <a id="cgnat"></a>
 
-复制「锚定部署」任务给助手，或在离线环境直接附上 [cgnat.txt](https://ecmpilot.nxtrace.org/zh/ai/cgnat.txt)。提供路由器版本、服务器架构和脱敏后的映射结果，先要求只读方案。
+复制 **锚定部署** 任务提示词给 AI 助手，或在离线环境直接附上 [cgnat.txt](https://ecmpilot.nxtrace.org/zh/ai/cgnat.txt)。提供路由器版本、服务器架构和脱敏后的映射结果，先要求只读方案。
 
 > 请先判断普通优选是否足够。分别列出 Linux 服务端和 OpenWrt 的操作，标明每项的授权、检查与恢复条件。未知项先问我，不索取密钥，不执行命令。
 

@@ -93,9 +93,9 @@ function reset() {
     <div class="ec-footer">
       <button v-if="index > 0" type="button" class="ec-back" @click="go(index - 1)">{{ t('上一步', 'Back') }}</button>
       <template v-if="current">
-        <span class="ec-note" role="status">{{ remaining ? t('还差 ' + remaining + ' 项', remaining + ' left') : t('本步已完成', 'Step complete') }}</span>
+        <span class="ec-note" role="status">{{ remaining ? t('剩余 ' + remaining + ' 项未选', remaining + ' left') : t('本步已完成', 'Step complete') }}</span>
         <button type="button" class="ec-next" :disabled="remaining > 0" @click="go(index + 1)">
-          {{ index + 1 === steps.length ? t('看结果', 'Results') : t('下一步', 'Next') }}
+          {{ index + 1 === steps.length ? t('查看结果', 'Results') : t('下一步', 'Next') }}
         </button>
       </template>
       <a v-else-if="result" class="ec-link" :href="t('/zh/', '/en/') + result.next[0]">

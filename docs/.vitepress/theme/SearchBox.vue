@@ -89,7 +89,7 @@ onUnmounted(() => document.documentElement.classList.remove('searching'))
           <span v-if="failed">{{ t('Search index unavailable. Reload and try again.','索引加载失败，请刷新重试。') }}</span>
           <span v-else-if="!db">{{ t('Loading local index…','正在加载本地索引…') }}</span>
           <span v-else-if="!input.trim()">{{ stored.length ? t('Recent searches','最近搜索') : t('Suggested searches','常用搜索') }}</span>
-          <span v-else>{{ matches.length ? t('Best matches','匹配段落') : t('No match. Try a shorter term.','没有匹配内容，试试更短的词。') }}</span>
+          <span v-else>{{ matches.length ? t('Best matches','匹配段落') : t('No match. Try a shorter term.','未找到匹配内容，请尝试更简短的关键词。') }}</span>
           <button v-if="!input.trim() && stored.length" @click="clear">{{ t('Clear','清除') }}</button>
         </div>
         <div v-if="!input.trim()" class="recent">

@@ -1,6 +1,6 @@
 # 命令与接口
 
-按 v1.2.1 和面板 API 1 说明。快照包含端点和配置元数据，命令输出仅在本地查看。 `probe_warmup` 和 `probe_limit` 分别表示预热状态与当前上限。在 `system` 中，将 `AvailableKiB` 与 `MemoryWarnKiB`、`MemoryStopKiB` 对照。按 `MemTotalKiB` 选档。
+按 v1.2.1 和面板 API 1 说明。快照包含端点和配置元数据，命令输出仅在本地查看。`probe_warmup` 和 `probe_limit` 分别表示预热状态与当前上限。在 `system` 中，将 `AvailableKiB` 与 `MemoryWarnKiB`、`MemoryStopKiB` 对照。按 `MemTotalKiB` 选档。
 
 ## 读取当前状态
 
@@ -59,7 +59,7 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"target\",\"limit\":8
 
 - `snapshot` 返回兼容性、配置和当前状态。`history` 的 `kind` 需指定为 `resource`、`target`、`daily`、`event` 或 `handshakes`。仅目标历史接受 `bins: true`。
 - `distribution` 和 `decay` 汇总目标数据。`ports` 和 `timeline` 要求有效 `target`。仅时间线接受指定 `port`，范围 61000–65535。
-- 视情况按 `target` 和 `wan` 名称筛选。资源数据按全局统计。`from` 含起点，`to` 不含终点，均为 Unix 秒。默认取路由器当前时间加 1 秒前的 86400 秒。跨度最多 91 天，结束时间最多超前 86400 秒。
+- 可按需传入 `target` 或 `wan` 名称进行筛选（资源数据仅按全局统计，忽略该筛选）。`from` 含起点，`to` 不含终点，均为 Unix 秒。默认取路由器当前时间加 1 秒前的 86400 秒。跨度最多 91 天，结束时间最多超前 86400 秒。
 - `step` 为 0–86400 秒，资源和目标最低分别为 60 和 900。其他视图忽略。`offset` 为 0–2000000。`limit` 默认 128，最多 512。
 
 目标历史中，`Typical` 保存同期中位数配对结果。`Optimized.Slow` 仅在分布完整时提供。缺失字段不能按零计算。
@@ -79,7 +79,7 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"handshakes\",\"targe
 | `resolve` | `domain`。发起 DNS 查询。 |
 | `preview` | `revision` 和 `config`。返回规范化配置、差异与凭证。 |
 | `apply` | 同一 `revision`、规范化的 `config`、有效期 600 秒的 `token` 和 `confirm: true`。变更后重新预览。 |
-| `command` | 当前运行的 `revision`、`confirm: true` 和 `action`。`restart`、`clear` 作用于全局，`clear` 会清除历史。`relearn` 要求 `target`。`recheck` 要求 `target`，可选 `port` 为 61000–65535。 |
+| `command` | 当前运行的 `revision`、`confirm: true` 和 `action`。`restart`、`clear` 作用于全局，`clear` 会永久清除所有本机历史记录且不可恢复。`relearn` 要求 `target`。`recheck` 要求 `target`，可选 `port` 为 61000–65535。 |
 
 凭证不可分享。发生冲突后先处理未提交的 UCI 变更，核对[版本兼容性](versions.md)，勿重放写入请求。
 

@@ -165,7 +165,7 @@ const plot = computed(() => {
       rows: dayTrend.map(r => ({
         x:r.hour - 0.5, label:(r.hour - 1) + '–' + r.hour + ' h',
         values: byCause ? [r.empty,r.inactive] : [metric === 'hit' ? hit(r) : metric === 'gain' ? r.gain_pct : r[metric]],
-        detail: metric === 'gain' ? count(r.preferred_valid) + t(' 笔配对业务', ' matched handshakes')
+        detail: metric === 'gain' ? count(r.preferred_valid) + t(' 次配对业务', ' matched handshakes')
           : count(r.issued) + ' / ' + count(attempts(r)) + t(' 优选 / 新建', ' preferred / new')
       }))
     }
@@ -283,7 +283,7 @@ const table = computed(() => {
     const stock = view.value === 'stock'
     return {
       headers: [t('目标', 'ID'), t('出口', 'Uplink'), ...(stock
-        ? [t('可用', 'Ready'), t('目标值', 'Goal'), t('优选分配', 'Assigned'), t('缺货', 'Miss'), t('未启用', 'Inactive')]
+        ? [t('可用', 'Ready'), t('目标值', 'Goal'), t('优选分配', 'Assigned'), t('缺货', 'Miss'), t('未激活', 'Inactive')]
         : [t('对照 ms', 'Control ms'), t('优选 ms', 'Preferred ms'), t('改善', 'Gain') + valueName.value,
            t('有效优选', 'Valid preferred'), t('有效对照', 'Valid controls')])],
       body: ranked.value.map(r => [r.target, r.group, ...(stock
@@ -482,7 +482,7 @@ const table = computed(() => {
         </div>
       </div>
       <div v-if="ranked.length > limit" class="expand">
-        <small v-if="view === 'gain' && !expanded">{{ t('前', 'Top ') }}{{ limit - 1 }}{{ t(' 名及末位', ' and last') }}</small>
+        <small v-if="view === 'gain' && !expanded">{{ t('前 ', 'Top ') }}{{ limit - 1 }}{{ t(' 名及末位', ' and last') }}</small>
         <button type="button" :aria-expanded="expanded" @click="expanded = !expanded">{{ expanded ? t('收起', 'Show less') : t('查看全部', 'Show all') }}</button>
       </div>
     </template>

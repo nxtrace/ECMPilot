@@ -6,7 +6,9 @@ This optional update adds English and Simplified Chinese help, first-use links a
 
 Only LuCI changes. The installer reloads rpcd and may sign you out. Preserve an independent management connection and save any draft. The core, NAT rules and service settings are unchanged. Help opens the handbook only after a click. Basic recovery text works offline.
 
-本次仅更新两版 LuCI 的中英文帮助、首次配置和参数入口。要求已安装 x86_64 原版双包 1.0.0-r1。全新安装请先使用[原版套件](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.0)。面板安装会重载 rpcd，可能需要重新登录。先保存草稿并保留独立管理连接。核心、NAT 规则和服务配置保持不变。点击后才打开手册，基本恢复说明可离线阅读。
+本次仅更新两版 LuCI 的中英文帮助、首次配置和参数入口，要求已安装 x86_64 原版双包 `1.0.0-r1`。全新安装请先使用[原版套件](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.0)。
+
+**注意：** 面板安装会重载 `rpcd`，可能需要重新登录。执行前请保存草稿，并保留独立管理连接。核心、NAT 规则和服务配置保持不变。点击后才打开手册，基本恢复说明可离线阅读。
 
 ## Verify and update · 校验与更新
 
@@ -37,4 +39,4 @@ Download the LuCI kit, `SHA256SUMS`, `SHA256SUMS.sig` and `ecmpilot.pub` from th
 
 Reopen LuCI and check **Services → ECMPilot**. To restore the original panel, run `sh install-panel.sh rollback` inside the verified extracted directory. The kit bundles the original signed panel files and the original APK public key for rollback. Keep the [original corresponding source](https://github.com/nxtrace/ECMPilot/releases/download/v1.0.0/ECMPilot-v1.0.0-source.tar.gz) with any redistribution of those files.
 
-重新打开「服务 → ECMPilot」。需要恢复时，在已验证的解压目录内执行 `sh install-panel.sh rollback`。套件包含原版面板和原 APK 公钥。再分发时请保留两版对应源码。
+重新打开 **服务 > ECMPilot**。需要恢复时，在已验证的解压目录内执行 `sh install-panel.sh rollback`。套件包含原版面板和原 APK 公钥。再分发时请保留两版对应源码。

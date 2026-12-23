@@ -74,7 +74,7 @@ async function copy(entry) {
         <ShieldCheck :size="15"/>{{file.name}}
       </a>
     </div>
-    <p v-if="copied==='error'" role="alert">{{zh?'请选择摘要手动复制':'Select the checksum to copy it.'}}</p>
+    <p v-if="copied==='error'" role="alert">{{zh?'复制失败，请手动选中并复制摘要。':'Select the checksum to copy it.'}}</p>
     <details>
       <summary>{{zh?'全部文件':'All assets'}} · {{assets.length}}</summary>
       <div v-for="file in assets" class="asset" :key="file.name">

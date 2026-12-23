@@ -21,7 +21,7 @@
 
 在工作站用 Python 3.9 及以上版本运行[分析工具](../../../tools/research/experiment.py)，无需额外依赖。
 
-采集文件可能包含所有目标的地址和端口。两端都使用专用目录，并在重定向前设置 `umask 077`，确保目录权限为 0700、文件为 0600。
+采集文件可能包含所有目标的地址和端口。两端都使用专用目录，并在重定向前设置 `umask 077`，确保目录权限为 `0700`、文件为 `0600`。
 
 ## 快速检查
 
@@ -47,7 +47,7 @@ sh /tmp/collect.sh quick > /tmp/ep-eval/after.json
 python3 tools/research/experiment.py quick gateway before.json after.json
 ```
 
-查看 `allocation.preferred` 是否有增量，以及 `observed.optimized.Connected` 是否记录到响应。缺货计入 `empty`，观察或旁路计入 `inactive`。`null` 表示缺少分母。工具会拒绝未刷新的快照、配置变更和计数重置。实时 RTT 属于滚动窗口，快速检查不计算延迟收益。
+查看 `allocation.preferred` 是否有增量，以及 `observed.optimized.Connected` 是否记录到响应。缺货计入 `empty`，观察或未激活回退计入 `inactive`。`null` 表示缺少分母。工具会拒绝未刷新的快照、配置变更和计数重置。实时 RTT 属于滚动窗口，快速检查不计算延迟收益。
 
 两次快照之间可能还有其他客户端建连。优先选择业务较少的目标，或在服务端核对时间。计数均未变化时，见[未命中排查](../troubleshooting/hits.md)。
 
