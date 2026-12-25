@@ -135,9 +135,10 @@ def summarize(out, report):
         require(state["state"] == "running" and snap["revision"] == state["config_hash"], "Core API mismatch")
         settings = snap["config"]
         if tag == "old":
-            # The old API omits anchor fields. This fixture sets none in UCI.
+            # The old API omits the optional anchor and performance settings.
             # Expect the exact opt-in defaults, preserving every other value.
-            settings["main"] = {"anchor_limit": 256, "anchor_wan_limit": 128, **settings["main"]}
+            settings["main"] = {"anchor_limit": 256, "anchor_wan_limit": 128,
+                                "high_performance": False, **settings["main"]}
             defaults = {"anchor_enabled": False, "anchor_mode": "idle", "anchor": "",
                         "anchor_key": "", "anchor_check": ""}
             settings["targets"] = [{**defaults, **t} for t in settings["targets"]]
