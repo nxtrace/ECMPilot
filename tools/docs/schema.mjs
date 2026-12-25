@@ -35,7 +35,7 @@ const stock = values => ({type:'integer',enum:values})
 const enabled = {type:'boolean'}
 const exclusions = string('^(?: *[0-9]{1,5}(?:-[0-9]{1,5})? *(?:, *[0-9]{1,5}(?:-[0-9]{1,5})? *)*)?$')
 const main = fields('settings', {
-  enabled, stock:stock(stocks), exclude_preferred_ports:exclusions, dns_interval:stock(intervals),
+  enabled, high_performance:enabled, stock:stock(stocks), exclude_preferred_ports:exclusions, dns_interval:stock(intervals),
   anchor_limit:number(8,1024), anchor_wan_limit:number(8,512)
 })
 const segment = '(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])'
@@ -55,7 +55,7 @@ const target = fields('target', {
 })
 // Existing exports predate the opt-in fields. In their absence the
 // optimizer cannot open any anchor connections.
-for (const item of [main,target]) item.required = item.required.filter(k => !k.startsWith('anchor'))
+for (const item of [main,target]) item.required = item.required.filter(k => !k.startsWith('anchor') && k !== 'high_performance')
 target.dependentSchemas = {
   anchor_enabled:{
     if:{properties:{enabled:{const:true},anchor_enabled:{const:true}}},
