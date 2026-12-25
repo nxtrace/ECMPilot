@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"encoding/binary"
 	"net"
 	"slices"
 	"strings"
@@ -246,6 +247,29 @@ func TestProbeDialDeadlineAndRefusal(t *testing.T) {
 		if s.Timeout != 1 || s.Failed != 1 || s.Connected != 0 || len(s.RTT) != 0 {
 			t.Fatalf("unexpected probe results: %+v", s)
 		}
+	}
+}
+
+func TestFastOpenSYNACK(t *testing.T) {
+	// IPv4 and TCP options, with only the first 14 TCP bytes captured.
+	var ip [24]byte
+	var tcp [14]byte
+	tcp[12] = 11 << 4
+	binary.BigEndian.PutUint16(ip[2:], 24+44+1352)
+	now := time.Unix(1_000_000, 0)
+	d := newDaemon(config{floor: 32}, link{}, now.Unix())
+	for i, accepted := range []uint32{1352, 0} {
+		syn := segment{port: lowPort + i, seq: 0xfffffff0, data: synDataLen(ip[:], tcp[:]), at: now}
+		d.packet(syn)
+		// The observer stores ACK - 1. Ignore a partial ACK, even across wraparound.
+		d.packet(segment{port: syn.port, seq: syn.seq + 1, ack: true, at: now.Add(time.Millisecond)})
+		d.packet(segment{port: syn.port, seq: syn.seq + accepted, ack: true, at: now.Add(2 * time.Millisecond)})
+	}
+	if err := d.finish(now.Add(6 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	if s := d.totals[business]; s.Connected != 2 || s.Timeout != 0 || !slices.Equal(s.RTT, []float64{2, 2}) {
+		t.Fatalf("misclassified Fast Open responses: %+v", s)
 	}
 }
 

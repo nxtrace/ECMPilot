@@ -126,7 +126,12 @@ func (d *daemon) packet(s segment) {
 		}
 		d.mark(s.port, s.at.Unix()+cooldown)
 		a.syn = s
-	} else if a != nil && !a.syn.at.IsZero() && s.seq == a.syn.seq {
+	} else if a != nil && !a.syn.at.IsZero() {
+		// ACK - 1 normally equals the SYN sequence. A Fast Open SYN-ACK
+		// can also acknowledge all the data in the SYN (RFC 7413).
+		if s.seq != a.syn.seq && (s.reset || s.seq != a.syn.seq+uint32(a.syn.data)) {
+			return
+		}
 		if a.ms > 0 || a.done && a.err != nil {
 			return
 		}
