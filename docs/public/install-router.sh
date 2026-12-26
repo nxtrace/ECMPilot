@@ -8,8 +8,8 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 unset CDPATH
 lang=${LC_ALL:-${LANG:-}}
 export LC_ALL=C
-version='1.4.0'
-key_sha='625c1ce12d4be71e5b59bbbbba5af6855f2115a273e63f487c00539f7f0671b6'
+version='1.5.0'
+key_sha='e18adb7c3069a77032a32a1c9435b1135a6270f8faee8350926c8130bc9f0111'
 revision=$version-r1
 repo=https://github.com/nxtrace/ECMPilot/releases/download/v$version
 init=/etc/init.d/ecmp-optimizer
@@ -31,7 +31,7 @@ say() {
 
 usage() {
     cat <<EOF
-ECMPilot $version · OpenWrt / ImmortalWrt 25.12 or 24.10
+ECMPilot $version · OpenWrt / ImmortalWrt 25.12, 24.10 or SNAPSHOT
 sh install-router.sh [preflight|verify|install|core|upgrade|status|uninstall]
   preflight, status    local read-only checks, no download
   verify               verify the matching kit without installing
@@ -109,14 +109,22 @@ platform() {
         x86_64|aarch64_generic|aarch64_cortex-a53|aarch64_cortex-a72|aarch64_cortex-a76) ;;
         *) fail 3 architecture 'No matching package architecture.' '当前设备架构不受支持，未找到匹配的安装包。';;
     esac
-    printf '%s\n' "$firmware" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' ||
-        fail 3 firmware 'Use stable firmware.' '请使用稳定版固件。'
     case "$firmware" in
-        25.12.*) manager=apk db=/lib/apk/db/installed ;;
-        24.10.*) manager=opkg db=/usr/lib/opkg/status ;;
-        *) fail 3 firmware 'Unsupported firmware.' '当前固件版本不受支持，请使用 24.10 或 25.12 稳定版。';;
+        SNAPSHOT|24.10-SNAPSHOT|25.12-SNAPSHOT)
+            manager=
+            if command -v apk >/dev/null && [ -s /lib/apk/db/installed ]; then manager=apk; fi
+            if command -v opkg >/dev/null && [ -s /usr/lib/opkg/status ]; then
+                [ -z "$manager" ] || fail 3 manager 'Ambiguous package manager.' '检测到多个软件包管理器。'
+                manager=opkg
+            fi ;;
+        *)
+            printf '%s\n' "$firmware" | grep -Eq '^(24\.10|25\.12)\.[0-9]+$' ||
+                fail 3 firmware 'Unsupported firmware.' '当前固件版本不受支持。'
+            case "$firmware" in 25.12.*) manager=apk;; 24.10.*) manager=opkg;; esac ;;
     esac
-    command -v "$manager" >/dev/null && [ -s "$db" ] || fail 3 manager 'Package manager unavailable.' '软件包管理器不可用。'
+    case "$manager" in apk) db=/lib/apk/db/installed;; opkg) db=/usr/lib/opkg/status;; esac
+    [ -n "$manager" ] && command -v "$manager" >/dev/null && [ -s "$db" ] ||
+        fail 3 manager 'Package manager unavailable.' '软件包管理器不可用。'
     inspect
     case "$action" in upgrade|uninstall|status) [ -n "$panel" ] || scope=core;; esac
     ram=$(awk '/^MemTotal:/ {print $2+0;exit}' /proc/meminfo)
