@@ -371,7 +371,7 @@ class Panel {
 		this.wasStale = this.stale;
 		this.root.classList.toggle('dark', this.prefs.dark);
 		this.root.classList.toggle('compact', this.prefs.compact);
-		patch(this.title, h('h1', null, 'ECMPilot'),
+		patch(this.title, h('h1', null, 'ECMPilot', !this.stale && s.running_version && h('small', 'meta', ' ' + s.running_version)),
 			h('div', 'tools', h('span', this.stale ? 'warn meta' : 'meta',
 				this.stale ? tr('数据已过期', 'Stale snapshot') : stamp(status.updated || s.now, true)),
 			widgets.guideButton(widgets.pageGuide(this.page, this.page === 3 ? this.monitor : this.settings), tr('帮助', 'Help')),

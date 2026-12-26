@@ -395,9 +395,10 @@ body:has(#ecmp-panel dialog[open]) { overflow: hidden; }
 @media (max-width: 700px) {
 	#ecmp-panel .ep-title { padding: 5px 12px; gap: 4px; }
 	#ecmp-panel .ep-title h1 { font-size: 15px; letter-spacing: 0; }
+	#ecmp-panel .ep-title h1 small { display: block; }
 	#ecmp-panel .ep-title .tools { gap: 0; }
 	#ecmp-panel .ep-title select { padding-inline: 4px; }
-	#ecmp-panel .ep-title .meta:not(.warn) { display: none; }
+	#ecmp-panel .ep-title .tools .meta:not(.warn) { display: none; }
 	#ecmp-panel .field select, #ecmp-panel .search input { font-size: 16px; }
 	#ecmp-panel .legend { margin-bottom: 3px; }
 	#ecmp-panel .legend button { white-space: normal; }

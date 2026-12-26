@@ -141,6 +141,8 @@ def payload(stage, name, version, arch):
         project /= "rpc"
         ldflags += f" -X main.expectedVersion={version}"
     else:
+        updater = stage / "usr/libexec/ecmpilot-update"
+        updater.write_text(updater.read_text().replace("@VERSION@", version))
         target = stage / "usr/sbin/ecmp-optimizer"
         ldflags += f" -X main.packageVersion={version}"
     target.parent.mkdir(exist_ok=True, parents=True)
@@ -150,7 +152,7 @@ def payload(stage, name, version, arch):
     for path in [stage, *stage.rglob("*")]:
         if path.is_symlink():
             raise SystemExit(f"Unexpected symlink: {path}")
-        executable = path.is_dir() or path in [target, stage / "etc/init.d/ecmp-optimizer"]
+        executable = path.is_dir() or path == target or path.parent == stage / "etc/init.d"
         path.chmod(0o755 if executable else 0o644)
         os.utime(path, (EPOCH, EPOCH))
 

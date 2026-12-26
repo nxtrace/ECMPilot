@@ -95,7 +95,7 @@ func run(args []string, input io.Reader) any {
 
 // The package manager and the running core must agree on the protocol.
 // Release builds inject the exact package revision into this binary.
-var expectedVersion = "1.4.0-r1"
+var expectedVersion = "1.5.0-r1"
 
 func installed() string {
 	for _, path := range []string{"/lib/apk/db/installed", "/usr/lib/opkg/status"} {
@@ -223,11 +223,23 @@ func (s live) command(data json.RawMessage) any {
 	if err != nil || q.Revision == "" || q.Revision != panel["revision"] || panel["pending"] == true {
 		return fail("conflict", "配置已变更，请刷新后重试")
 	}
+	if s.State == "running" && s.ConfigHash != q.Revision {
+		return fail("conflict", "当前运行配置已变更，请刷新后重试")
+	}
+	if q.Action == "updates_on" || q.Action == "updates_off" {
+		if s.Version != expectedVersion || q.Target != "" || q.Port != 0 {
+			return fail("invalid", "当前操作不可用")
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		cmd := exec.CommandContext(ctx, "/etc/init.d/ecmpilot-update", strings.TrimPrefix(q.Action, "updates_"))
+		if cmd.Run() != nil {
+			return fail("updates", "自动更新设置失败")
+		}
+		return object{"ok": true}
+	}
 	if s.State != "running" {
 		return fail("offline", "核心服务未运行，请先启用服务")
-	}
-	if s.ConfigHash != q.Revision {
-		return fail("conflict", "当前运行配置已变更，请刷新后重试")
 	}
 	switch q.Action {
 	case "restart":
