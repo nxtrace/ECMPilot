@@ -1,234 +1,234 @@
 {
-  "tag": "v1.2.1",
-  "url": "https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.1",
+  "tag": "v1.3.0",
+  "url": "https://github.com/nxtrace/ECMPilot/releases/tag/v1.3.0",
   "assets": [
     {
-      "name": "ECMPilot-Anchor-v1.2.1-linux-amd64.tar.gz",
-      "size": 1553222,
-      "sha256": "9b422c968c80ebc31636086e7c9bcb143962691dd3360d63379e0df79ef02671",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ECMPilot-Anchor-v1.2.1-linux-amd64.tar.gz"
+      "name": "ECMPilot-Anchor-v1.3.0-linux-amd64.tar.gz",
+      "size": 1553227,
+      "sha256": "bff0a85281ca896da5509902fa2a66a58f2f82a48e6ae1c90babe06ec2099316",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ECMPilot-Anchor-v1.3.0-linux-amd64.tar.gz"
     },
     {
-      "name": "ECMPilot-Anchor-v1.2.1-linux-arm64.tar.gz",
-      "size": 1404066,
-      "sha256": "63216f20c6f0e40b2ddcdc5327cc9548dfbc6b6035921a0aba8b3a8efcc8a17a",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ECMPilot-Anchor-v1.2.1-linux-arm64.tar.gz"
+      "name": "ECMPilot-Anchor-v1.3.0-linux-arm64.tar.gz",
+      "size": 1404069,
+      "sha256": "40064d10a6d37c5437b75510804b37553166e2222e84d930b3fe841247911ba5",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ECMPilot-Anchor-v1.3.0-linux-arm64.tar.gz"
     },
     {
-      "name": "ECMPilot-v1.2.1-aarch64_cortex-a53.tar.gz",
-      "size": 7783063,
-      "sha256": "73155bdde1fd515135e240a5e4e6eb1e0e750533da0a4f97acdd59365a3385ef",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ECMPilot-v1.2.1-aarch64_cortex-a53.tar.gz"
+      "name": "ECMPilot-v1.3.0-aarch64_cortex-a53.tar.gz",
+      "size": 7791339,
+      "sha256": "ea149d7daebae442dbe1de43946db947c3b4943d6b29b4c7de2a25a1be4f9ec5",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ECMPilot-v1.3.0-aarch64_cortex-a53.tar.gz"
     },
     {
-      "name": "ECMPilot-v1.2.1-aarch64_cortex-a72.tar.gz",
-      "size": 7783084,
-      "sha256": "a1c22c20068b4fb24aaf9324d6188ad1ee883dab025204de622309ccbbe56043",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ECMPilot-v1.2.1-aarch64_cortex-a72.tar.gz"
+      "name": "ECMPilot-v1.3.0-aarch64_cortex-a72.tar.gz",
+      "size": 7791275,
+      "sha256": "49f7ca1ac2a06f5014c01fdcb82f5016ef29ef25f028de892b1f0c4b98230feb",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ECMPilot-v1.3.0-aarch64_cortex-a72.tar.gz"
     },
     {
-      "name": "ECMPilot-v1.2.1-aarch64_cortex-a76.tar.gz",
-      "size": 7783079,
-      "sha256": "83405c49da77af65127a32dfef35afe99fcec2bbd095e38e277280a763763938",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ECMPilot-v1.2.1-aarch64_cortex-a76.tar.gz"
+      "name": "ECMPilot-v1.3.0-aarch64_cortex-a76.tar.gz",
+      "size": 7791277,
+      "sha256": "05021d8bd287592fcb14a34b4f162b52e407d2749ce271378fb4129e3bae5c4a",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ECMPilot-v1.3.0-aarch64_cortex-a76.tar.gz"
     },
     {
-      "name": "ECMPilot-v1.2.1-aarch64_generic.tar.gz",
-      "size": 7783063,
-      "sha256": "f85318994b3c974fc0bd4aac798d8989aae00b6e612a8ca9524e2ed2505c34c2",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ECMPilot-v1.2.1-aarch64_generic.tar.gz"
+      "name": "ECMPilot-v1.3.0-aarch64_generic.tar.gz",
+      "size": 7791340,
+      "sha256": "36baef56fa44936243702d3ede8ad1f930e3c010b8fcb7bd37456135d37e810c",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ECMPilot-v1.3.0-aarch64_generic.tar.gz"
     },
     {
-      "name": "ECMPilot-v1.2.1-source.tar.gz",
-      "size": 24840250,
-      "sha256": "0c76ef932e85bcb6e42aba00b1c811d85ccaa23e1280c2ab880b3e97d3221575",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ECMPilot-v1.2.1-source.tar.gz"
+      "name": "ECMPilot-v1.3.0-source.tar.gz",
+      "size": 25343840,
+      "sha256": "6d394fc5686a6e9cf2f5bbc1822e773a62722362910f97db4fb6e294a27cde61",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ECMPilot-v1.3.0-source.tar.gz"
     },
     {
-      "name": "ECMPilot-v1.2.1-x86_64.tar.gz",
-      "size": 8556050,
-      "sha256": "c9276cdb7fb6fbfec97fb80721b04d515f5033e3186463c7b4f4f100a3935cdf",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ECMPilot-v1.2.1-x86_64.tar.gz"
+      "name": "ECMPilot-v1.3.0-x86_64.tar.gz",
+      "size": 8564448,
+      "sha256": "3c04406a5baf601d67e4297dd718c2137cea74d9c858cfa03856af5c952519b5",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ECMPilot-v1.3.0-x86_64.tar.gz"
     },
     {
       "name": "RELEASE.md",
-      "size": 6123,
-      "sha256": "0886ebac3b09519f1aa564a01c24d94024a8d0beff80ea290a4b93d623f1fa7a",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/RELEASE.md"
+      "size": 6918,
+      "sha256": "86e48b3fdb271daf761c7a0e2a29f28c58a8c4f4b2c2a5a8ab0b5962b6b4a256",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/RELEASE.md"
     },
     {
       "name": "SHA256SUMS",
       "size": 3736,
-      "sha256": "2f5eaca806a86eb033f103c28579ee92c55ccac18324defb12937196c435f511",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/SHA256SUMS"
+      "sha256": "8edd87c7263b7740f139f28332a98c6c28736c330e4bf2cce724a621d7adcf26",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/SHA256SUMS"
     },
     {
       "name": "SHA256SUMS.rsa.sig",
       "size": 384,
-      "sha256": "ef6fad82bd7d2ef0c5390dfd670eb36143b039bccc86cfd3b0b567fabcd292a4",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/SHA256SUMS.rsa.sig"
+      "sha256": "0063c25413e6a475d2553cfac57e00cca3225d1dc464220d33c7f00370a0f209",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/SHA256SUMS.rsa.sig"
     },
     {
       "name": "SHA256SUMS.sig",
       "size": 142,
-      "sha256": "9bfeeb795d8fde314884a1599f33e457c172bca40995f1b9499860b9fadd3b6d",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/SHA256SUMS.sig"
+      "sha256": "d80b90f5958a55119f00fe2b8e635190a1bb7bae93176bab14620352adabee43",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/SHA256SUMS.sig"
     },
     {
-      "name": "ecmp-optimizer-1.2.1-r1-aarch64_cortex-a53.apk",
-      "size": 1893026,
-      "sha256": "b1f171e9fa20d35ddab414c321cd38f3fffacff4899c5f7808bdca570a16be2a",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmp-optimizer-1.2.1-r1-aarch64_cortex-a53.apk"
+      "name": "ecmp-optimizer-1.3.0-r1-aarch64_cortex-a53.apk",
+      "size": 1893849,
+      "sha256": "681036ed7cf443d10f1c7c98cdae326c4a81f28cad6d32cbda69ad2d49b5badc",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmp-optimizer-1.3.0-r1-aarch64_cortex-a53.apk"
     },
     {
-      "name": "ecmp-optimizer-1.2.1-r1-aarch64_cortex-a72.apk",
-      "size": 1893020,
-      "sha256": "b6a33ea8616d4016460cadb7b59d13f0602341ca03d27f76e37c85bd32340649",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmp-optimizer-1.2.1-r1-aarch64_cortex-a72.apk"
+      "name": "ecmp-optimizer-1.3.0-r1-aarch64_cortex-a72.apk",
+      "size": 1893852,
+      "sha256": "900b823c730935f69c78fc0ddc377cd860391fe2179759e3782a5a4ef4772b2e",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmp-optimizer-1.3.0-r1-aarch64_cortex-a72.apk"
     },
     {
-      "name": "ecmp-optimizer-1.2.1-r1-aarch64_cortex-a76.apk",
-      "size": 1893025,
-      "sha256": "6a7627f23ce6d5d54d610da891571a525dd45dacb9896be202c29bfd02b0f314",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmp-optimizer-1.2.1-r1-aarch64_cortex-a76.apk"
+      "name": "ecmp-optimizer-1.3.0-r1-aarch64_cortex-a76.apk",
+      "size": 1893845,
+      "sha256": "14e3a732cb8060fa123e4841dfc07f47b715e5cd05e3bed60cfdaf4d5aae3904",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmp-optimizer-1.3.0-r1-aarch64_cortex-a76.apk"
     },
     {
-      "name": "ecmp-optimizer-1.2.1-r1-aarch64_generic.apk",
-      "size": 1893031,
-      "sha256": "bb5338d19c9ade00ec5e8562be01334955b9e7dde172c38a4a7113780d9bc90f",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmp-optimizer-1.2.1-r1-aarch64_generic.apk"
+      "name": "ecmp-optimizer-1.3.0-r1-aarch64_generic.apk",
+      "size": 1893848,
+      "sha256": "6ea6e97b2affa76f43a8bcc266d0b63279ba52a18aedc9e7a82180fc38f1d89e",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmp-optimizer-1.3.0-r1-aarch64_generic.apk"
     },
     {
-      "name": "ecmp-optimizer-1.2.1-r1-x86_64.apk",
-      "size": 2096871,
-      "sha256": "003229ee18d7a98fd7882933e532d8a24e833d5d3b242d669821aba138d49b4a",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmp-optimizer-1.2.1-r1-x86_64.apk"
+      "name": "ecmp-optimizer-1.3.0-r1-x86_64.apk",
+      "size": 2098692,
+      "sha256": "d85dd75877aa7c2910f8dbab4a4bf563c47cb8a3d3fa919cf9ade0864d340c34",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmp-optimizer-1.3.0-r1-x86_64.apk"
     },
     {
-      "name": "ecmp-optimizer_1.2.1-r1_aarch64_cortex-a53.ipk",
-      "size": 1891004,
-      "sha256": "f3c4ade69bf14ccaac78a502b54441c2df4f0e4275422c679a04be49302c13d9",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmp-optimizer_1.2.1-r1_aarch64_cortex-a53.ipk"
+      "name": "ecmp-optimizer_1.3.0-r1_aarch64_cortex-a53.ipk",
+      "size": 1891986,
+      "sha256": "bae527c85007df54113d11e8e6b6b9bdf35c6ff42e44445576aec97cda10b8ed",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmp-optimizer_1.3.0-r1_aarch64_cortex-a53.ipk"
     },
     {
-      "name": "ecmp-optimizer_1.2.1-r1_aarch64_cortex-a72.ipk",
-      "size": 1891003,
-      "sha256": "ab71e8edc771e58d4d08ec7935ccd9d1e476c6a4bac3447c29256f7ae72d28a3",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmp-optimizer_1.2.1-r1_aarch64_cortex-a72.ipk"
+      "name": "ecmp-optimizer_1.3.0-r1_aarch64_cortex-a72.ipk",
+      "size": 1891986,
+      "sha256": "7373614f151c9ba4c7e6e3a7c1a9fc213155119f45fd85c1b6baf1ec7a3a0c95",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmp-optimizer_1.3.0-r1_aarch64_cortex-a72.ipk"
     },
     {
-      "name": "ecmp-optimizer_1.2.1-r1_aarch64_cortex-a76.ipk",
-      "size": 1891003,
-      "sha256": "814f51b08758890e3d7a76ec1008afadcd4fac66fbbf33416e2589251c94d67e",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmp-optimizer_1.2.1-r1_aarch64_cortex-a76.ipk"
+      "name": "ecmp-optimizer_1.3.0-r1_aarch64_cortex-a76.ipk",
+      "size": 1891986,
+      "sha256": "0da4e81b00cf790232d48521c8067a91023dfcf86ad0631c7c242af0a3512e76",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmp-optimizer_1.3.0-r1_aarch64_cortex-a76.ipk"
     },
     {
-      "name": "ecmp-optimizer_1.2.1-r1_aarch64_generic.ipk",
-      "size": 1891006,
-      "sha256": "9b8a98f241710c78a7e85a0772e3eb3147bf30f972947eef6ed3d96a6f6f0ab4",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmp-optimizer_1.2.1-r1_aarch64_generic.ipk"
+      "name": "ecmp-optimizer_1.3.0-r1_aarch64_generic.ipk",
+      "size": 1891979,
+      "sha256": "afc83eaa59583cb9a8a2a1e35af648161de3c724f817e157ce17ee6d029ddf4c",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmp-optimizer_1.3.0-r1_aarch64_generic.ipk"
     },
     {
-      "name": "ecmp-optimizer_1.2.1-r1_x86_64.ipk",
-      "size": 2094440,
-      "sha256": "73e5554bdfe111f537bc443ee9604ad12fda991f1b5702e92b2d9057fa3e3119",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmp-optimizer_1.2.1-r1_x86_64.ipk"
+      "name": "ecmp-optimizer_1.3.0-r1_x86_64.ipk",
+      "size": 2095560,
+      "sha256": "7288c37d9d906c8db92949c54bf18cf89dbd01bedc3d3c5cd257f555fe56377b",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmp-optimizer_1.3.0-r1_x86_64.ipk"
     },
     {
-      "name": "ecmpilot-anchor-v1.2.1-linux-amd64",
+      "name": "ecmpilot-anchor-v1.3.0-linux-amd64",
       "size": 3592352,
-      "sha256": "b8ab89a99dd07c8ec982c9bc6a4000cbbc14484176a6557ea56296d708d1b337",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmpilot-anchor-v1.2.1-linux-amd64"
+      "sha256": "a0c2fd08854a248429230763ce47fda25977fa6a3f0e2fd8896f8134ce0160c1",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmpilot-anchor-v1.3.0-linux-amd64"
     },
     {
-      "name": "ecmpilot-anchor-v1.2.1-linux-arm64",
+      "name": "ecmpilot-anchor-v1.3.0-linux-arm64",
       "size": 3408032,
-      "sha256": "08bd0e4fd7b39085c3bb09792bcee8499feaf23cf5e4b88c99b3512d14ca5499",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmpilot-anchor-v1.2.1-linux-arm64"
+      "sha256": "c62e8cbb5ead68f2b34daabf84b1804099c41b3baa19de8411971e50c90e0605",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmpilot-anchor-v1.3.0-linux-arm64"
     },
     {
       "name": "ecmpilot.pub",
       "size": 98,
-      "sha256": "0f4ad38b2f57db7e29e0b93e274f41a2ffe4b4dfb59c40c09f51dd1b1d077159",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmpilot.pub"
+      "sha256": "b24c53bd1a4d279653ccd4dc6ad680aa3e58f8dbba598c79b83e30f83a1fb68a",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmpilot.pub"
     },
     {
       "name": "ecmpilot.rsa.pub",
       "size": 625,
-      "sha256": "dc47e72a49a26c505bb18e081045292cdf213154ba7711e2aedb328a6920d412",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/ecmpilot.rsa.pub"
+      "sha256": "97b240d1e8cee496e686b934455cb21a24973c18f03cf0b4bd571c5359e589c6",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/ecmpilot.rsa.pub"
     },
     {
       "name": "install-anchor.sh",
-      "size": 17789,
-      "sha256": "c06d4caf3697a14a67e3542a98f611659b53e3e4520d4142bb108c74ec6d87e4",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/install-anchor.sh"
+      "size": 19305,
+      "sha256": "c5d436d3e45621fe3317e791376976e9716d4fdde2ed6f9779f9aca23c90b3a7",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/install-anchor.sh"
     },
     {
       "name": "install-router.sh",
-      "size": 25370,
-      "sha256": "cfea44255f6353167fb35841d95a2e677ff1089248ec2f4ccb28e70fce402926",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/install-router.sh"
+      "size": 25995,
+      "sha256": "7e946d2fe8cc4d21a7395bd15a9da7d3e6f005b3f7f365e829cfe4c994016d8d",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/install-router.sh"
     },
     {
-      "name": "luci-app-ecmp-optimizer-1.2.1-r1-aarch64_cortex-a53.apk",
-      "size": 2000887,
-      "sha256": "530a81f67545f452e03ff93323f485dda8461a5a7e5bb9582e0c8102c8527ce3",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/luci-app-ecmp-optimizer-1.2.1-r1-aarch64_cortex-a53.apk"
+      "name": "luci-app-ecmp-optimizer-1.3.0-r1-aarch64_cortex-a53.apk",
+      "size": 2004209,
+      "sha256": "1d75982674887f1041601b9109cabed1203ab9cdbfdbabc2bdd8741416a00443",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/luci-app-ecmp-optimizer-1.3.0-r1-aarch64_cortex-a53.apk"
     },
     {
-      "name": "luci-app-ecmp-optimizer-1.2.1-r1-aarch64_cortex-a72.apk",
-      "size": 2000882,
-      "sha256": "6911195409afcadc671642a00f59b3f9092f852d6fbb0ed65f2e0ae96a198894",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/luci-app-ecmp-optimizer-1.2.1-r1-aarch64_cortex-a72.apk"
+      "name": "luci-app-ecmp-optimizer-1.3.0-r1-aarch64_cortex-a72.apk",
+      "size": 2004214,
+      "sha256": "dbf927345fb57a39e1f25c36cbccbb7a007ba41bf2944f04c9bf5ab3fed685ee",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/luci-app-ecmp-optimizer-1.3.0-r1-aarch64_cortex-a72.apk"
     },
     {
-      "name": "luci-app-ecmp-optimizer-1.2.1-r1-aarch64_cortex-a76.apk",
-      "size": 2000887,
-      "sha256": "f141af3e321cf67160ad94d53e5f47a2b2a9e97e1d76f366174372ba36e7ce6d",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/luci-app-ecmp-optimizer-1.2.1-r1-aarch64_cortex-a76.apk"
+      "name": "luci-app-ecmp-optimizer-1.3.0-r1-aarch64_cortex-a76.apk",
+      "size": 2004215,
+      "sha256": "6c1085c9a39de6bf54a0255f91bdcf2cadb08fb2c18aa1e1458243c85c4346ac",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/luci-app-ecmp-optimizer-1.3.0-r1-aarch64_cortex-a76.apk"
     },
     {
-      "name": "luci-app-ecmp-optimizer-1.2.1-r1-aarch64_generic.apk",
-      "size": 2000881,
-      "sha256": "b8179209bc9b398fa03764e2d0840fa94118768a527a362e90180caf2853f74c",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/luci-app-ecmp-optimizer-1.2.1-r1-aarch64_generic.apk"
+      "name": "luci-app-ecmp-optimizer-1.3.0-r1-aarch64_generic.apk",
+      "size": 2004203,
+      "sha256": "a4c9a3bfdedf163895bf76171e79a5a3b6492185ce10abe95de8519d10ba6d9a",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/luci-app-ecmp-optimizer-1.3.0-r1-aarch64_generic.apk"
     },
     {
-      "name": "luci-app-ecmp-optimizer-1.2.1-r1-x86_64.apk",
-      "size": 2183032,
-      "sha256": "4293fd5cf76df804343a254eec8fa6e1260081db7e688f71a4272b03491ee085",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/luci-app-ecmp-optimizer-1.2.1-r1-x86_64.apk"
+      "name": "luci-app-ecmp-optimizer-1.3.0-r1-x86_64.apk",
+      "size": 2186103,
+      "sha256": "515cfcd9a92be3c4ecae601a10a5e2c8896776f002d378a0fdf67608001f1af4",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/luci-app-ecmp-optimizer-1.3.0-r1-x86_64.apk"
     },
     {
-      "name": "luci-app-ecmp-optimizer_1.2.1-r1_aarch64_cortex-a53.ipk",
-      "size": 1998030,
-      "sha256": "47b62f56fd5566ddd5f476879c9c4bed227b7e31850f61521e17c74ec4769ead",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/luci-app-ecmp-optimizer_1.2.1-r1_aarch64_cortex-a53.ipk"
+      "name": "luci-app-ecmp-optimizer_1.3.0-r1_aarch64_cortex-a53.ipk",
+      "size": 2000903,
+      "sha256": "dc8e655b4e0ce10ba3066102451d2ba2cbc2ce639af8fcd5c8eee06b84d72d3f",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/luci-app-ecmp-optimizer_1.3.0-r1_aarch64_cortex-a53.ipk"
     },
     {
-      "name": "luci-app-ecmp-optimizer_1.2.1-r1_aarch64_cortex-a72.ipk",
-      "size": 1998031,
-      "sha256": "45c4627d2628389dc2b862c4fcd0e7b3cc862d63ba5b2d61939955321f4ad123",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/luci-app-ecmp-optimizer_1.2.1-r1_aarch64_cortex-a72.ipk"
+      "name": "luci-app-ecmp-optimizer_1.3.0-r1_aarch64_cortex-a72.ipk",
+      "size": 2000898,
+      "sha256": "a1f3e65609cdf62afc6262dde45a1fb02c6222d22eb315df67fdfd956ca021fd",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/luci-app-ecmp-optimizer_1.3.0-r1_aarch64_cortex-a72.ipk"
     },
     {
-      "name": "luci-app-ecmp-optimizer_1.2.1-r1_aarch64_cortex-a76.ipk",
-      "size": 1998031,
-      "sha256": "0f92fed02afc4c1b7cdf8c8cbb219d634cd9c1bd58c2cee8459a167b5c5c3f8b",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/luci-app-ecmp-optimizer_1.2.1-r1_aarch64_cortex-a76.ipk"
+      "name": "luci-app-ecmp-optimizer_1.3.0-r1_aarch64_cortex-a76.ipk",
+      "size": 2000906,
+      "sha256": "706e57170b247aad13b8c74bd8918d09ec8040d10c80b4c9165e394fde6416b6",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/luci-app-ecmp-optimizer_1.3.0-r1_aarch64_cortex-a76.ipk"
     },
     {
-      "name": "luci-app-ecmp-optimizer_1.2.1-r1_aarch64_generic.ipk",
-      "size": 1998029,
-      "sha256": "fe08e4b6a9f2ecd860475bf7d239fd0958f74c2a6b607dec735280a7a3ab85a2",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/luci-app-ecmp-optimizer_1.2.1-r1_aarch64_generic.ipk"
+      "name": "luci-app-ecmp-optimizer_1.3.0-r1_aarch64_generic.ipk",
+      "size": 2000892,
+      "sha256": "5a196273748165243814344492f82ce09be3441fb31b5b77b464177951a142ad",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/luci-app-ecmp-optimizer_1.3.0-r1_aarch64_generic.ipk"
     },
     {
-      "name": "luci-app-ecmp-optimizer_1.2.1-r1_x86_64.ipk",
-      "size": 2180907,
-      "sha256": "f8611f428525e969b416b37b2ab4efd034210d2ab88a4fc3d76bb4d8240eda59",
-      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.2.1/luci-app-ecmp-optimizer_1.2.1-r1_x86_64.ipk"
+      "name": "luci-app-ecmp-optimizer_1.3.0-r1_x86_64.ipk",
+      "size": 2183545,
+      "sha256": "0fb286f8ba17eacc474e3895e5ff6e41ba774bf0394c692e521e6f1cab4b480c",
+      "url": "https://github.com/nxtrace/ECMPilot/releases/download/v1.3.0/luci-app-ecmp-optimizer_1.3.0-r1_x86_64.ipk"
     }
   ]
 }

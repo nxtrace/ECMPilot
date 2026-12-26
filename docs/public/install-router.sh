@@ -8,8 +8,8 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 unset CDPATH
 lang=${LC_ALL:-${LANG:-}}
 export LC_ALL=C
-version='1.2.1'
-key_sha='0f4ad38b2f57db7e29e0b93e274f41a2ffe4b4dfb59c40c09f51dd1b1d077159'
+version='1.3.0'
+key_sha='b24c53bd1a4d279653ccd4dc6ad680aa3e58f8dbba598c79b83e30f83a1fb68a'
 revision=$version-r1
 repo=https://github.com/nxtrace/ECMPilot/releases/download/v$version
 init=/etc/init.d/ecmp-optimizer
@@ -104,17 +104,17 @@ platform() {
     system=$(field DISTRIB_ID)
     firmware=$(field DISTRIB_RELEASE)
     arch=$(field DISTRIB_ARCH)
-    case "$system" in OpenWrt|ImmortalWrt) ;; *) fail 3 firmware 'Unsupported distribution.' '不支持此系统。';; esac
+    case "$system" in OpenWrt|ImmortalWrt) ;; *) fail 3 firmware 'Unsupported distribution.' '当前系统不受支持，仅支持 OpenWrt 或 ImmortalWrt。';; esac
     case "$arch" in
         x86_64|aarch64_generic|aarch64_cortex-a53|aarch64_cortex-a72|aarch64_cortex-a76) ;;
-        *) fail 3 architecture 'No matching package architecture.' '没有匹配的架构。';;
+        *) fail 3 architecture 'No matching package architecture.' '当前设备架构不受支持，未找到匹配的安装包。';;
     esac
     printf '%s\n' "$firmware" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' ||
         fail 3 firmware 'Use stable firmware.' '请使用稳定版固件。'
     case "$firmware" in
         25.12.*) manager=apk db=/lib/apk/db/installed ;;
         24.10.*) manager=opkg db=/usr/lib/opkg/status ;;
-        *) fail 3 firmware 'Unsupported firmware.' '固件版本不受支持。';;
+        *) fail 3 firmware 'Unsupported firmware.' '当前固件版本不受支持，请使用 24.10 或 25.12 稳定版。';;
     esac
     command -v "$manager" >/dev/null && [ -s "$db" ] || fail 3 manager 'Package manager unavailable.' '软件包管理器不可用。'
     inspect
@@ -134,7 +134,7 @@ platform() {
     fi
     say "$system $firmware · $arch · $manager · LuCI $luci" "$system $firmware · $arch · $manager · LuCI $luci"
     say "Core ${core:--} · Panel ${panel:--} · enabled $enabled · running $running · boot hook $boot_hook · pending $pending" \
-        "核心 ${core:--} · 面板 ${panel:--} · 开关 $enabled · 运行 $running · 启动钩子 $boot_hook · 待提交 $pending"
+        "核心 ${core:-未安装} · 面板 ${panel:-未安装} · 开关 $enabled · 运行 $running · 开机自启 $boot_hook · 待提交 $pending"
     say "KiB free · RAM $available/$ram · / $root_kib · /tmp $tmp_kib" "可用空间 KiB · 内存 $available/$ram · / $root_kib · /tmp $tmp_kib"
 }
 
@@ -149,7 +149,7 @@ ready() {
         fi
     fi
     [ "$tmp_kib" -ge 32768 ] && [ "$available" -ge 65536 ] ||
-        fail 4 memory 'Need 32 MiB free in /tmp and 64 MiB available RAM.' '需 32 MiB 临时空间和 64 MiB 可用内存。'
+        fail 4 memory 'Need 32 MiB free in /tmp and 64 MiB available RAM.' '可用空间不足，至少需要 32 MiB 临时空间和 64 MiB 可用内存。'
     [ "$action" != verify ] || return 0
     [ -z "$missing" ] || fail 4 dependencies 'Dependencies missing.' '依赖不完整。'
     uname -r | awk -F. '($1+0)>6 || ($1==6 && $2+0>=6) {ok=1} END{exit !ok}' ||
@@ -197,7 +197,7 @@ state() {
 }
 
 guard() {
-    [ "$pending" = false ] || fail 4 pending 'Resolve pending UCI changes before continuing.' '请先处理未提交的 UCI 更改。'
+    [ "$pending" = false ] || fail 4 pending 'Resolve pending UCI changes before continuing.' '检测到未提交的 UCI 配置更改，请先提交或撤销后再继续。'
     for path in "$config" "$sites" "$init" /usr/sbin/ecmp-optimizer /usr/libexec/rpcd/luci.ecmp_optimizer; do
         if [ -L "$path" ] || { [ -e "$path" ] && [ ! -f "$path" ]; }; then
             fail 4 conflict 'Unexpected file type. Inspect the existing installation.' '文件类型异常，请检查原安装。'
@@ -205,7 +205,7 @@ guard() {
     done
     if [ -z "$core" ]; then
         if [ -n "$panel" ] || [ -e "$init" ] || [ -e /usr/sbin/ecmp-optimizer ] || [ "$running" = true ] || [ "$boot_hook" = true ]; then
-            fail 4 conflict 'Unmanaged core or incomplete install.' '发现手动安装或不完整的核心。'
+            fail 4 conflict 'Unmanaged core or incomplete install.' '检测到手动安装或不完整的核心组件，请先清理后再试。'
         fi
         if [ -f "$config" ]; then
             case "$(uci -q get ecmp_optimizer.main.enabled)" in
@@ -217,9 +217,9 @@ guard() {
         fail 4 conflict 'Missing core files. Repair the original package first.' '核心文件缺失，请先修复原安装。'
     fi
     if [ -z "$panel" ] && [ -e /usr/libexec/rpcd/luci.ecmp_optimizer ]; then
-        fail 4 conflict 'Unmanaged LuCI backend.' '发现手动安装的 LuCI 后端。'
+        fail 4 conflict 'Unmanaged LuCI backend.' '检测到手动安装的 LuCI 面板组件，请先清理后再试。'
     elif [ -n "$panel" ] && [ ! -x /usr/libexec/rpcd/luci.ecmp_optimizer ]; then
-        fail 4 conflict 'Repair the missing LuCI backend first.' '请先修复缺失的 LuCI 后端。'
+        fail 4 conflict 'Repair the missing LuCI backend first.' 'LuCI 面板组件不完整，请先修复原安装。'
     fi
     case "$action" in
         upgrade)
@@ -231,11 +231,11 @@ guard() {
                     if (a !~ /^[0-9]+\.[0-9]+\.[0-9]+-r[0-9]+$/) exit 1
                     split(a,x,/\.|-r/); split(b,y,/\.|-r/)
                     for(i=1;i<=4;i++) if (x[i]+0!=y[i]+0) exit (x[i]+0>y[i]+0)
-                }' || fail 4 version 'Unsupported version or downgrade.' '不支持此版本或降级。'
+                }' || fail 4 version 'Unsupported version or downgrade.' '当前版本不受支持，且不支持降级安装。'
             done ;;
         install|core)
             if { [ -n "$core" ] && [ "$core" != "$revision" ]; } || { [ -n "$panel" ] && [ "$panel" != "$revision" ]; }; then
-                fail 4 version 'Use upgrade to change the installed release.' '请用 upgrade 更新现有版本。'
+                fail 4 version 'Use upgrade to change the installed release.' '已安装其他版本，请使用 upgrade 命令进行升级。'
             fi ;;
     esac
 }
@@ -256,10 +256,10 @@ confirm() {
     fi
     if [ "$yes" = 0 ]; then
         if [ "$batch" = 0 ]; then
-            say "Confirm $action ($scope) by typing yes:" "输入 yes 确认 $action ($scope)"
+            say "Confirm $action ($scope) by typing yes:" "输入 yes 以确认执行 $action（范围：$scope）："
             if read -r answer && [ "$answer" = yes ]; then return 0; fi
         fi
-        fail 6 confirmation 'No changes made. Confirmation required.' '未作更改。操作需确认。'
+        fail 6 confirmation 'No changes made. Confirmation required.' '操作已取消，未作任何更改。'
     fi
 }
 
@@ -361,7 +361,7 @@ finish() {
         else
             result=recovery_required rc=8
             say 'Check service state. Restore verified matching packages and settings before starting.' \
-                '请检查服务状态。启动前请恢复验签通过的原配套软件包和配置。' >&2
+                '请检查服务状态。重新启动前，请先恢复已通过验签的原配套软件包及配置。' >&2
         fi
     elif [ -n "$backup" ]; then
         rm -rf "$backup"
@@ -438,7 +438,7 @@ apply_kit() {
 }
 
 change() {
-    mkdir "$lock" 2>/dev/null || fail 4 busy 'Another install is active. Check the installer lock.' '已有安装任务，请检查安装锁。'
+    mkdir "$lock" 2>/dev/null || fail 4 busy 'Another install is active. Check the installer lock.' '检测到另一项安装任务正在运行，请等待其完成或确认进程已退出。'
     locked=1
     # Stock firmware provides flock. Minimal images still use the directory
     # lock and the same before/after state and UCI checks.
@@ -446,16 +446,16 @@ change() {
         run_dir=/var/run/ecmp-optimizer
         file=$run_dir/management.lock
         [ ! -L "$run_dir" ] && [ ! -L "$file" ] && { [ ! -e "$file" ] || [ -f "$file" ]; } &&
-            mkdir -p "$run_dir" || fail 4 conflict 'Unsafe management directory.' '运行目录异常。'
+            mkdir -p "$run_dir" || fail 4 conflict 'Unsafe management directory.' '运行目录状态异常，请检查权限与路径后重试。'
         exec 9>> "$file"
-        flock -n 9 || fail 4 busy 'A configuration change is in progress.' '正在应用其他配置。'
+        flock -n 9 || fail 4 busy 'A configuration change is in progress.' '其他配置正在应用中，请稍后再试。'
     fi
     inspect
     guard
     if [ "$core" != "$before_core" ] || [ "$panel" != "$before_panel" ] ||
         [ "$running" != "$before_running" ] || [ "$boot_hook" != "$before_boot" ] ||
         [ "$(state)" != "$before_files" ]; then
-        fail 4 changed 'Installation changed. Check status again.' '现场已变化，请重新检查状态。'
+        fail 4 changed 'Installation changed. Check status again.' '系统状态已发生变化，请重新执行 status 检查。'
     fi
     if [ "$action" = uninstall ]; then
         command -v nft >/dev/null || fail 4 tools 'Need nft to verify withdrawal.' '请先安装 nft 以核对规则撤除。'
@@ -515,12 +515,12 @@ if [ -z "$action" ]; then
     case "$choice" in
         1) action=preflight;; 2) action=install;; 3) action=core;; 4) action=upgrade;;
         5) action=status;; 6) action=uninstall;; 7) action=verify;; 0) result=cancelled; exit 0;;
-        *) fail 2 usage 'Invalid selection.' '选项无效。';;
+        *) fail 2 usage 'Invalid selection.' '输入选项有误，请重新运行并选择有效编号。';;
     esac
 fi
 case "$action" in
     core) scope=core ;;
-    upgrade|uninstall|status) [ "$scope" = full ] || fail 2 usage 'Cannot override installed scope.' '此操作按现有组件执行。' ;;
+    upgrade|uninstall|status) [ "$scope" = full ] || fail 2 usage 'Cannot override installed scope.' '升级、卸载和状态查询将按已安装组件自动执行，无需指定 --core-only。' ;;
 esac
 platform
 if [ "$action" = status ]; then result=status; exit 0; fi
