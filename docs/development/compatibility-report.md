@@ -2,6 +2,14 @@
 
 [System requirements](../compatibility.md) · [Pre-installation checklist](../start/preflight.md) · [v1.1.0 router and server checks](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 retry](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 builds and verification jobs](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.5.0 · Running version, automatic updates and SNAPSHOT
+
+[Router checks · 路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/51978715617) · [OpenWrt 25.12 · Cortex-A72](https://github.com/nxtrace/ECMPilot/actions/runs/51980065406) · [OpenWrt 24.10 · Cortex-A53](https://github.com/nxtrace/ECMPilot/actions/runs/51981229017)
+
+All 28 router checks passed across four stable firmware versions, including upgrade and rollback on x86_64. Two ARM64 guests timed out and passed on individual reruns of the same commit. Two additional OpenWrt x86_64 guests installed the signed packages on SNAPSHOT (apk) and 24.10-SNAPSHOT (opkg). ARM64 tests used QEMU. Physical boards and hardware offload remain unverified.
+
+The two snapshot revisions were r39764-b1a5dd519a and r29327-7591ac6284. Both LuCI views hid the running version on stale or offline status. In a separate OpenWrt 25.12.5 guest with the new scheduler preinstalled, a simulated download service delivered the scheduled upgrade from 1.4.0-r1 to the candidate. Disabling updates and rolling back preserved the configuration and system trust store. ImmortalWrt snapshots and 25.12-SNAPSHOT remain untested.
+
 ## v1.4.0 · Open connections and slot recovery
 
 [All 28 router checks](https://github.com/nxtrace/ECMPilot/actions/runs/51915445554) passed. Four x86_64 images retained settings across upgrades and rollbacks on OpenWrt 24.10.8 and 25.12.7 and ImmortalWrt 24.10.7 and 25.12.2. All 288 connections in the upgrade bursts succeeded. Of these, 122 used preferred ports and 166 used ordinary ports after exhausting the lookup limit.

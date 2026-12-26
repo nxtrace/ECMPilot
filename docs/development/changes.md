@@ -1,5 +1,11 @@
 # Release history
 
+## v1.5.0 · Running version, automatic updates and SNAPSHOT
+
+- Both LuCI headers show the version reported by the running core. The version disappears when status expires. Maintenance lists the installed package separately.
+- Enable automatic updates in Settings → Maintenance to install newer stable releases during the 04:00 hour. Updates are off by default. The router checks the release key and installer against the official site, verifies signatures and preserves the installed component set.
+- Online and offline installers now accept SNAPSHOT builds experimentally. They select apk or opkg by checking the command and its package database.
+
 ## v1.4.0 · Open connections and slot recovery
 
 - Open a target’s **Status** or **Port pool** to match each established connection’s original address and port to its WAN port. Both LuCI interfaces separate preferred and ordinary ports. Search either port or follow a preferred port to its history.

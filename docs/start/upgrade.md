@@ -1,6 +1,25 @@
 # Upgrade or roll back a package pair
 
-For [v1.4.0](../install.md), follow [In-place upgrade](#full-upgrade) to replace both packages. Bilingual help is included. The standalone LuCI update below applies only to the original x86_64 pair. A saved configuration can be restored separately in **Settings**.
+For [v1.5.0](../install.md), follow [In-place upgrade](#full-upgrade) to replace both packages. Bilingual help is included. The standalone LuCI update below applies only to the original x86_64 pair. A saved configuration can be restored separately in **Settings**.
+
+The header shows the running version while the core is online and its status is fresh. **Installed core** in Maintenance comes from the package database.
+
+<a id="auto-update"></a>
+
+## Automatic updates
+
+Updates are off by default. Confirm **Settings → Maintenance → Enable auto-update** to check once during the 04:00 hour in router local time. Only installed ECMPilot router components are upgraded. The installer preserves service and boot settings. Firmware and the separate Anchor host are outside its scope.
+
+Enabling updates trusts the stable tag, public key digest and installer digest in the [official release metadata](https://ecmpilot.nxtrace.org/releases.json). The router needs a correct clock, trusted CAs, `uclient-fetch` and `jsonfilter`. It verifies the GitHub downloads and signed manifest before running the new installer. Keep manual upgrades for independent review of each key.
+
+Updates may restart the service and sign you out of LuCI. Keep a configuration backup and the previous signed kit. Pending settings, insufficient space or failed verification defer installation. A manual recovery requirement disables automatic updates. Turn off updates before rolling back.
+
+| Command | Action |
+| --- | --- |
+| `/etc/init.d/ecmpilot-update on` | Enable |
+| `/etc/init.d/ecmpilot-update off` | Disable future checks and let an active installation finish |
+| `/etc/init.d/ecmpilot-update enabled` | Exit code 0 means enabled |
+| `logread -e ecmpilot-update` | Show updates and failures |
 
 <a id="panel-update"></a>
 
@@ -72,8 +91,8 @@ Use this procedure when replacing both the core and the dashboard. Restarts rebu
 
 Verify the previous packages and confirm that their versions match. Stop the core with `/etc/init.d/ecmp-optimizer stop`. Wait until `pidof ecmp-optimizer` produces no output. Leave the plugin table in place and skip `withdraw`. Substitute the actual filenames below.
 
-- On 24.10, run `opkg --force-downgrade install ./old-core.ipk ./old-panel.ipk`.
-- On 25.12, put only the verified previous APK public key in a new temporary directory under its original filename. Set `keys` to the directory path. Run `apk --no-network --repositories-file /dev/null --keys-dir "$keys" verify ./old-core.apk ./old-panel.apk`. Replace `verify` with `add --simulate` to review the plan. Proceed with `add` only if it affects the intended packages.
+- On 24.10 or SNAPSHOT with opkg, run `opkg --force-downgrade install ./old-core.ipk ./old-panel.ipk`.
+- On 25.12 or SNAPSHOT with apk, put only the verified previous APK public key in a new temporary directory under its original filename. Set `keys` to the directory path. Run `apk --no-network --repositories-file /dev/null --keys-dir "$keys" verify ./old-core.apk ./old-panel.apk`. Replace `verify` with `add --simulate` to review the plan. Proceed with `add` only if it affects the intended packages.
 
 Early releases may lack installation hooks. Restore the original settings from your backup as needed. Run `/etc/init.d/ecmp-optimizer enable` if previously enabled at boot and `/etc/init.d/ecmp-optimizer start` if previously running. Keep an independent management session if registering the old dashboard requires reloading the shared rpcd.
 

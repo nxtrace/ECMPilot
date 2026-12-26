@@ -2,6 +2,14 @@
 
 [系统要求](../compatibility.md) · [安装前检查](../start/preflight.md) · [v1.1.0 路由器与服务端验证](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 复测](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 发布与验证任务](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.5.0 · 运行版本、自动更新与快照版安装
+
+[Router checks · 路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/51978715617) · [OpenWrt 25.12 · Cortex-A72](https://github.com/nxtrace/ECMPilot/actions/runs/51980065406) · [OpenWrt 24.10 · Cortex-A53](https://github.com/nxtrace/ECMPilot/actions/runs/51981229017)
+
+四套稳定版固件共 28 项通过，覆盖 x86_64 升级与回退。其中两项 ARM64 虚拟机超时，使用同一提交单独复测通过。另在 OpenWrt x86_64 的 SNAPSHOT（apk）和 24.10-SNAPSHOT（opkg）虚拟机上完成签名包安装。ARM64 仅经 QEMU 验证，未验证实板和硬件卸载。
+
+两套快照分别为 r39764-b1a5dd519a 和 r29327-7591ac6284。两版 LuCI 均在服务离线或状态过期时隐藏运行版本。独立的 OpenWrt 25.12.5 虚拟机预装新版调度脚本，通过模拟下载源从 1.4.0-r1 定时升级至候选包，再关闭自动更新并回退，配置和系统信任库保持不变。未验证 ImmortalWrt 快照及 25.12-SNAPSHOT。
+
 ## v1.4.0 · 在用连接与空位补充
 
 [路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/51915445554)共 28 项通过。OpenWrt 24.10.8、25.12.7 和 ImmortalWrt 24.10.7、25.12.2 四套 x86_64 固件在升级和回退时均保留原配置。升级后突发的 288 次连接全部成功，其中 122 次使用优选端口，166 次达到查找上限后使用普通端口。

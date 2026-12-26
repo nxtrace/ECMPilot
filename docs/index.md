@@ -4,7 +4,7 @@ ECMPilot tests source ports on the current WAN for proxy, tunnel and cross-regio
 
 | Requirement | Check |
 | --- | --- |
-| System | OpenWrt or ImmortalWrt 24.10 or 25.12 |
+| System | OpenWrt or ImmortalWrt 24.10, 25.12 or experimental SNAPSHOT |
 | Architecture | x86_64 · ARM64 experimental |
 | Network | **Public IPv4 and some CGNAT networks are supported.** OpenWrt must control the outgoing source port of locally initiated or forwarded IPv4 TCP connections. |
 | Service | A stable TCP port, a remote public IPv4 address or a hostname that resolves to one, and permission for periodic short connections. |

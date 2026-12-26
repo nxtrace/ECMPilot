@@ -8,7 +8,8 @@ Match the installed core and LuCI versions to the feature you plan to use.
 
 | Use | Core | LuCI | Panel API |
 | --- | --- | --- | --- |
-| [Full kit v1.4.0](../download.md) · open connections and slot recovery | `1.4.0-r1` | `1.4.0-r1`, bilingual | 1 |
+| [Full kit v1.5.0](../download.md) · running version, automatic updates and SNAPSHOT | `1.5.0-r1` | `1.5.0-r1`, bilingual | 1 |
+| [Full kit v1.4.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.4.0) · open connections and slot recovery | `1.4.0-r1` | `1.4.0-r1`, bilingual | 1 |
 | [Full kit v1.3.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.3.0) · high performance | `1.3.0-r1` | `1.3.0-r1`, bilingual | 1 |
 | [Full kit v1.2.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.1) · median gain and handshake anomalies | `1.2.1-r1` | `1.2.1-r1`, bilingual | 1 |
 | [Full kit v1.2.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.0) · router installer and guided setup | `1.2.0-r1` | `1.2.0-r1`, bilingual | 1 |

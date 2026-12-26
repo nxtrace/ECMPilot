@@ -4,7 +4,7 @@ ECMPilot 在当前出口线路上测量 TCP 源端口，为代理、隧道和跨
 
 | 条件 | 要求 |
 | --- | --- |
-| 系统 | OpenWrt 或 ImmortalWrt 24.10、25.12 |
+| 系统 | OpenWrt 或 ImmortalWrt 24.10、25.12 或实验性 SNAPSHOT |
 | 架构 | x86_64 · ARM64 实验支持 |
 | 网络 | **支持公网 IPv4 及部分 CGNAT 网络。** OpenWrt 能控制本机发起或转发的 IPv4 TCP 连接的出站源端口。 |
 | 业务 | 远端服务有公网 IPv4，或域名能解析到该地址。TCP 端口稳定，允许定期短连接探测。 |

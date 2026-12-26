@@ -14,15 +14,18 @@ const versions = {
 }
 const architectures = [...kits.keys()]
 const verified = computed(() => versions[firmware.value]?.[family.value])
-const available = computed(() => !!verified.value && kits.has(arch.value))
-const experimental = computed(() => armKits.includes(arch.value))
+const snapshot = computed(() => family.value === 'SNAPSHOT' && firmware.value !== 'other')
+const available = computed(() => (snapshot.value || !!verified.value) && kits.has(arch.value))
+const experimental = computed(() => snapshot.value || armKits.includes(arch.value))
 const download = computed(() => (props.zh ? '/zh/download' : '/en/download') +
-  (experimental.value ? '#arch=' + arch.value : ''))
+  (armKits.includes(arch.value) ? '#arch=' + arch.value : ''))
 const result = computed(() => {
-  if (!verified.value)
+  if (!verified.value && !snapshot.value)
     return [t('Unsupported','不支持'), t('Choose a supported stable release of OpenWrt or ImmortalWrt.', '请选择支持的 OpenWrt 或 ImmortalWrt 稳定版。')]
   if (!available.value)
     return [t('No matching kit','暂无匹配套件'), t('Check DISTRIB_ARCH before installing.', '安装前核对 DISTRIB_ARCH。')]
+  if (snapshot.value)
+    return [t('Experimental SNAPSHOT', '快照版实验支持'), t('Check apk or opkg and matching kernel feeds.', '核对包管理器及内核版本。')]
   const release = firmware.value + ' ' + verified.value + ' · ' + (family.value === '25.12' ? 'APK' : 'IPK')
   if (experimental.value)
     return [t('Experimental ARM64','ARM64 实验性支持'), release + t(' · VM tests only. Physical boards are unverified.', ' · 仅虚拟机验证，实板未验证。')]

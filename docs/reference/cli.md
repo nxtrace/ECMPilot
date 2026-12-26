@@ -1,6 +1,6 @@
 # Commands and RPC
 
-These commands describe v1.4.0 and panel API 1. Keep command output local. Snapshots include endpoints and configuration metadata. The status fields `probe_warmup` and `probe_limit` show warm-up and the current cap. In `system`, compare `AvailableKiB` with `MemoryWarnKiB` and `MemoryStopKiB`. The tier uses `MemTotalKiB`. `system.HighPerformance` identifies the active mode. When `probe_warmup` is `false` and the service is operating without throttling, `probe_limit` is 8 with this mode enabled and 4 otherwise.
+These commands describe v1.5.0 and panel API 1. Keep command output local. Snapshots include endpoints and configuration metadata. The status fields `probe_warmup` and `probe_limit` show warm-up and the current cap. In `system`, compare `AvailableKiB` with `MemoryWarnKiB` and `MemoryStopKiB`. The tier uses `MemTotalKiB`. `system.HighPerformance` identifies the active mode. When `probe_warmup` is `false` and the service is operating without throttling, `probe_limit` is 8 with this mode enabled and 4 otherwise.
 
 ## Read current status
 
@@ -16,7 +16,9 @@ The final command requires the panel. The core `status` method takes no argument
 
 Core `history` accepts `kind` (default `target`, also `resource`, `daily`, `event`), optional `target` name, exclusive `before` in Unix seconds, `offset` starting at 0 and `limit` default 32, range 1–128. Use `next` as the next offset with the same filters.
 
-Since v1.2.1, the `package_version` field in core status identifies the running binary. After updating both packages, check for `1.4.0-r1` and `compatible: true` in the panel snapshot. The panel blocks writes while an older core still runs.
+Since v1.2.1, the `package_version` field in core status identifies the running binary. After updating both packages, check for `1.5.0-r1` and `compatible: true` in the panel snapshot. The panel blocks writes while an older core still runs.
+
+The panel snapshot exposes the installed version as `core` and the running version as `running_version` only while fresh. `auto_update` shows whether [automatic updates](../start/upgrade.md#auto-update) are enabled.
 
 ## Service controls
 
@@ -81,10 +83,10 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"handshakes\",\"targe
 | `resolve` | `domain`. Issue a DNS lookup. |
 | `preview` | `revision` and `config`. Return normalized values, changes and a proof. |
 | `apply` | Same `revision`, normalized `config`, `token` valid for 600 seconds and `confirm: true`. Re-preview after changes. |
-| `command` | Current running `revision`, `confirm: true` and `action`. `restart` and `clear` are global. `clear` erases history. `relearn` requires `target`. `recheck` requires `target` and can specify `port` 61000–65535. |
+| `command` | Current configuration `revision`, `confirm: true` and `action`. `updates_on` and `updates_off` enable and disable automatic updates, even with the core stopped. `restart` and `clear` are global. `clear` erases history. `relearn` requires `target`. `recheck` requires `target` and can specify `port` 61000–65535. |
 
 Do not share proofs or replay writes after a conflict. Reconcile pending UCI edits and verify [version compatibility](versions.md).
 
-The v1.4.0 setup wizard passes the same `setup_ipv4` to `preview` and `apply`. Both require the selected WAN to be up with the same device and IPv4 address. Regular edits omit this field so an offline target can still be disabled.
+The v1.5.0 setup wizard passes the same `setup_ipv4` to `preview` and `apply`. Both require the selected WAN to be up with the same device and IPv4 address. Regular edits omit this field so an offline target can still be disabled.
 
 Version v1.1.0 adds manual `anchor_check` with `revision`, `confirm: true` and `target`. Omit `port`. Configure both echo endpoints and enable anchoring on this target first. After acceptance read `anchor.check`. See the [TCP check](../guide/cgnat.md#tcp-check).

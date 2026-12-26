@@ -41,7 +41,7 @@ function download(files, quick, zh) {
     `  field() { awk -F"['\\"]" -v key="$1=" '$1==key {print $2; exit}' /etc/openwrt_release; }`,
     '  DISTRIB_ARCH=$(field DISTRIB_ARCH)',
     '  case "$(field DISTRIB_ID)" in OpenWrt|ImmortalWrt) ;; *) exit 1 ;; esac',
-    `  field DISTRIB_RELEASE | grep -Eq '^(24\\.10|25\\.12)\\.[0-9]+$' || exit 1`,
+    `  field DISTRIB_RELEASE | grep -Eq '^((24\\.10|25\\.12)(\\.[0-9]+|-SNAPSHOT)|SNAPSHOT)$' || exit 1`,
     '  case "$DISTRIB_ARCH" in',
     '    ' + arches.join('|') + ') ;;',
     '    *) echo "Unsupported architecture" >&2; exit 1 ;;',

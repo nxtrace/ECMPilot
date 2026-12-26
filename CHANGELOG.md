@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.0](docs/releases/v1.5.0.md)
+
+- Both LuCI headers show the version reported by the running core. The version disappears when status expires. Maintenance lists the installed package separately.
+- Enable automatic updates in Settings → Maintenance to install newer stable releases during the 04:00 hour. Updates are off by default. The router checks the release key and installer against the official site, verifies signatures and preserves the installed component set.
+- Online and offline installers now accept SNAPSHOT builds experimentally. They select apk or opkg by checking the command and its package database.
+
+- 新版与经典版 LuCI 顶部显示核心实际运行版本。状态过期后隐藏，维护管理单列已安装版本。
+- 在「全局设置 > 维护管理」开启自动更新后，路由器每天凌晨 4 点时段检查并安装新版。默认关闭。只更新已装组件，按官网正式版清单核对公钥和安装脚本，再验证签名。
+- 在线和离线安装脚本新增 SNAPSHOT 实验性支持。按包管理命令和数据库选择 apk 或 opkg。
+
 ## [1.4.0](docs/releases/v1.4.0.md)
 
 - Open a target’s **Status** or **Port pool** to match each established connection’s original address and port to its WAN port. Both LuCI interfaces separate preferred and ordinary ports. Search either port or follow a preferred port to its history.

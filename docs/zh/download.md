@@ -1,6 +1,6 @@
 # 下载 ECMPilot
 
-适用于 OpenWrt 和 ImmortalWrt 24.10、25.12。**x86_64** 正式支持，**ARM64** 实验性支持，仅经 QEMU 验证。按 `/etc/openwrt_release` 中的 `DISTRIB_ARCH` 选择套件。
+适用于 OpenWrt 和 ImmortalWrt 24.10、25.12 或实验性 SNAPSHOT。**x86_64** 正式支持，**ARM64** 实验性支持，仅经 QEMU 验证。按 `/etc/openwrt_release` 中的 `DISTRIB_ARCH` 选择套件。
 
 路由器需能控制新建 IPv4 TCP 连接的源端口。多层 NAT 下先核对映射，选择允许探测的固定 TCP 服务。[内存建议](compatibility.md#memory-tiers) · 256 MiB 轻量使用，384 MiB 少量目标，推荐 512 MiB，1 GiB 余量更充足。
 
@@ -39,6 +39,7 @@ ECMPilot Anchor 仅安装在获准使用的 Linux 主机上。使用默认的两
 | 发布与校验 | 公钥 SHA-256 |
 | --- | --- |
 <!-- release-key -->
+| [完整套件 v1.4.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.4.0) | `625c1ce12d4be71e5b59bbbbba5af6855f2115a273e63f487c00539f7f0671b6` |
 | [完整套件 v1.3.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.3.0) | `b24c53bd1a4d279653ccd4dc6ad680aa3e58f8dbba598c79b83e30f83a1fb68a` |
 | [完整套件 v1.2.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.1) | `0f4ad38b2f57db7e29e0b93e274f41a2ffe4b4dfb59c40c09f51dd1b1d077159` |
 | [完整套件 v1.2.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.0) | `8b3b8bc834f507a9972a4ec310e6577e73afd85d2ce654f38b7e874cf2c9b9e6` |

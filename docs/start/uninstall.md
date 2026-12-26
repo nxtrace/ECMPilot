@@ -6,7 +6,7 @@ Leave the service and other targets in place. Turn the target off, review the di
 
 ## Back up and stop
 
-Back up the configuration, history and signed packages. Keep an independent management connection and record current and boot-time service states. For a [version rollback](upgrade.md), leave the plugin table in place.
+Turn off automatic updates and let any installation finish. Back up the configuration, history and signed packages. Keep an independent management connection and record current and boot-time service states. For a [version rollback](upgrade.md), leave the plugin table in place.
 
 ## Restore ordinary NAT and uninstall
 
@@ -36,8 +36,8 @@ Stopping alone retains the ordinary-port isolation for matching destinations. Wi
 
 | System | Panel | Core |
 | --- | --- | --- |
-| 25.12 | `apk del luci-app-ecmp-optimizer` | `apk del ecmp-optimizer` |
-| 24.10 | `opkg remove luci-app-ecmp-optimizer` | `opkg remove ecmp-optimizer` |
+| 25.12 / SNAPSHOT (apk) | `apk del luci-app-ecmp-optimizer` | `apk del ecmp-optimizer` |
+| 24.10 / SNAPSHOT (opkg) | `opkg remove luci-app-ecmp-optimizer` | `opkg remove ecmp-optimizer` |
 
 Use `nft list table ip ecmp_optimizer` to confirm the table is gone, then check ordinary connections. Modified configuration and history can remain after removal. No Conntrack flush, WAN redial or router reboot is needed.
 

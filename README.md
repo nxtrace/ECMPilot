@@ -16,7 +16,7 @@ A TCP tunnel can spend hours on a slow path. Where equal-cost multipath routing 
 
 | Requirement | What to check |
 | --- | --- |
-| System | OpenWrt or ImmortalWrt 24.10 or 25.12 with Linux 6.6+, fw4, nftables NAT and Conntrack |
+| System | OpenWrt or ImmortalWrt 24.10, 25.12 or experimental SNAPSHOT with Linux 6.6+, fw4, nftables NAT and Conntrack |
 | Architecture | x86_64 and four experimental ARM64 variants (QEMU only). 256 MiB for light use, 384 MiB for a few targets, 512 MiB recommended, 1 GiB for more headroom. |
 | Network | **Public IPv4 and some CGNAT networks are supported.** OpenWrt must be able to assign the outgoing source port for new IPv4 TCP connections it opens or forwards. |
 | Service | Use a public IPv4 address or a hostname whose public IPv4 you can verify, a stable TCP port and permission for periodic short connections. |
@@ -55,9 +55,10 @@ The field observation was short and used random TCP probes as a reference. Resul
 | --- | --- |
 | `ecmp-optimizer` | Standalone Go service, UCI, procd and ubus |
 | `luci-app-ecmp-optimizer` | Optional LuCI package with the Vue / Naive UI dashboard and classic fallback |
-| `ECMPilot-v1.4.0-<arch>.tar.gz` | Both APK and IPK packages, signed checksums and an installer |
+| `ECMPilot-v1.5.0-<arch>.tar.gz` | Both APK and IPK packages, signed checksums and an installer |
 
-- **Install v1.4.0** · [One-click](https://ecmpilot.nxtrace.org/en/install#quick-install) · [AI assistance](https://ecmpilot.nxtrace.org/en/install#ai-install) · [Manual and offline](https://ecmpilot.nxtrace.org/en/install#manual-install). The core and optional LuCI are `1.4.0-r1`. New installations start disabled.
+- **Auto-update** is off by default. The header shows the running version. Enable stable updates in [Settings → Maintenance](docs/start/upgrade.md#auto-update).
+- **Install v1.5.0** · [One-click](https://ecmpilot.nxtrace.org/en/install#quick-install) · [AI assistance](https://ecmpilot.nxtrace.org/en/install#ai-install) · [Manual and offline](https://ecmpilot.nxtrace.org/en/install#manual-install). The core and optional LuCI are `1.5.0-r1`. New installations start disabled.
 - **First setup.** Open **Services → ECMPilot** and [check the WAN](https://ecmpilot.nxtrace.org/en/start/first-target#guided-setup). Confirm observation and selection separately. Open a fresh TCP connection to verify assignment.
 - **v1.0.0 LuCI only · x86_64.** The [1.0.0-r2 update](https://github.com/nxtrace/ECMPilot/releases/tag/luci-v1.0.0-r2) adds bilingual help. Both packages must already be at `1.0.0-r1`. Use the [update's own key and rollback instructions](docs/start/upgrade.md).
 

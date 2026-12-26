@@ -19,7 +19,7 @@ For OpenWrt and ImmortalWrt, match both `DISTRIB_RELEASE` and `DISTRIB_ARCH` in 
 
 Use Linux 6.6 or later with fw4, nftables NAT and Conntrack. Check kernel modules and package feeds on other patch releases. The installer checks architecture and release family. Verify the firmware and network stack separately.
 
-Use the [v1.4.0 kit](download.md) for a new installation or a full upgrade. Both packages are `1.4.0-r1`. The [standalone LuCI update](download.md#panel-update) only applies to the original `1.0.0-r1` pair.
+Use the [v1.5.0 kit](download.md) for a new installation or a full upgrade. Both packages are `1.5.0-r1`. The [standalone LuCI update](download.md#panel-update) only applies to the original `1.0.0-r1` pair.
 
 ## Experimental ARM64
 
@@ -50,9 +50,13 @@ The 256, 384, 512 and 1024 MiB checks used virtual x86_64 routers running OpenWr
 
 [ECMPilot Anchor](guide/anchor-server.md) targets Linux `amd64` and `arm64`. Choose the systemd installer, Docker Compose or the standalone program. Select the server architecture independently of the router’s `DISTRIB_ARCH`. [Server downloads](download.md#anchor)
 
+## Experimental SNAPSHOT support
+
+The installers accept `SNAPSHOT`, `24.10-SNAPSHOT` and `25.12-SNAPSHOT` with the same architecture and kernel requirements. They check for apk or opkg and a populated package database. Installation stops when both or neither qualify. Snapshot feeds change frequently. Check the kernel version before installing modules.
+
 ## Other platforms
 
-SNAPSHOT, prereleases and other architectures or release families are outside support. Avoid cross-architecture installs. Selection applies to IPv4 TCP only. IPv6 and UDP traffic is outside its scope.
+Other prereleases, architectures and release families are outside support. Avoid cross-architecture installs. Selection applies to IPv4 TCP only. IPv6 and UDP traffic is outside its scope.
 
 ## Frequently asked questions
 

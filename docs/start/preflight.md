@@ -63,7 +63,7 @@ ubus call network.interface.wan status
 
 | Item | What to look for |
 | --- | --- |
-| Firmware and architecture | Match `DISTRIB_ARCH` to the kit. OpenWrt 25.12.7 and 24.10.8, ImmortalWrt 25.12.2 and 24.10.7. [x86_64 and experimental ARM64](../compatibility.md) |
+| Firmware and architecture | Match `DISTRIB_ARCH` to the kit. OpenWrt 25.12.7 and 24.10.8, ImmortalWrt 25.12.2 and 24.10.7. SNAPSHOT installs are experimental. [x86_64 and experimental ARM64](../compatibility.md) |
 | Network stack | Linux 6.6 or later, fw4, nftables NAT and Conntrack. Use kernel modules built for your firmware. The dashboard also needs LuCI. |
 | Memory | 256 MiB for light use, 384 MiB for a few targets, 512 MiB recommended and 1 GiB for more headroom. Check `MemTotal` and `MemAvailable` against the [memory tiers](../compatibility.md#memory-tiers). |
 | Installation | Both packages use about 10 MiB with dependencies in place. Allow extra space for dependencies, upgrades and unpacking in `/tmp`. |

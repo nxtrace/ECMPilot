@@ -19,7 +19,7 @@ export const memoryTiers = fullRelease.tag !== 'v1.0.0' && kits.has('x86_64')
 function blockers(a, t) {
   const notes = []
   if (a.firmware === 'other' || a.release === 'other')
-    notes.push(t('支持 OpenWrt 和 ImmortalWrt 24.10、25.12 稳定版。', 'Use stable OpenWrt or ImmortalWrt 24.10 or 25.12.'))
+    notes.push(t('支持 OpenWrt 和 ImmortalWrt 24.10、25.12 及实验性 SNAPSHOT。', 'Use OpenWrt or ImmortalWrt 24.10, 25.12 or experimental SNAPSHOT.'))
   if (a.arch === 'arm64' && !armKits.length)
     notes.push(t('ARM64 套件尚未发布。', 'No ARM64 kit has been released.'))
   else if (a.arch === 'other' || (a.arch === 'arm64' && a.packageArch && a.packageArch !== 'unknown' && !armKits.includes(a.packageArch)) ||
@@ -46,8 +46,8 @@ export function checkSteps(t, a = {}) {
         question('firmware', t('系统', 'Firmware'), t('在 LuCI「状态 > 概览」查看固件版本。', 'Check the firmware name in LuCI under Status → Overview.'), {
           openwrt: 'OpenWrt', immortalwrt: 'ImmortalWrt', other: t('其他', 'Other')
         }),
-        question('release', t('系统版本', 'Release'), t('稳定版看版本号前两段，快照版（SNAPSHOT）选「其他」。', 'Use the first two version numbers. For snapshot builds, choose Other.'), {
-          '24.10': '24.10', '25.12': '25.12', other: t('其他', 'Other')
+        question('release', t('系统版本', 'Release'), t('稳定版按版本号前两段选择。', 'Use the first two numbers for stable releases.'), {
+          '24.10': '24.10', '25.12': '25.12', snapshot: 'SNAPSHOT', other: t('其他', 'Other')
         }),
         question('arch', t('处理器架构', 'Processor architecture'), t('查看 /etc/openwrt_release 的 DISTRIB_ARCH。aarch64 属于 ARM64。', 'Read DISTRIB_ARCH in /etc/openwrt_release. An aarch64 build is ARM64.'), {
           x86_64: 'x86_64', arm64: 'ARM64', other: t('其他', 'Other')
@@ -192,6 +192,11 @@ export function assess(a, t) {
     else if (arm) {
       if (!unsure) system.label = t('实验性支持', 'Experimental')
       system.notes.push(t('仅虚拟机验证，实板兼容性待确认。', 'Tested in VMs only. Board compatibility is unverified.'))
+    }
+    if (a.release === 'snapshot') {
+      system.state = 'review'
+      if (!unsure) system.label = t('实验性支持', 'Experimental')
+      system.notes.push(t('核对包管理器及内核版本。', 'Check the package manager and kernel version.'))
     }
     if (memoryTiers && !unknown('memory')) {
       const advice = {

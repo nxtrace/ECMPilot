@@ -63,7 +63,7 @@ ubus call network.interface.wan status
 
 | 项目 | 检查结果 |
 | --- | --- |
-| 固件与架构 | 按 `DISTRIB_ARCH` 选择安装包。OpenWrt 25.12.7、24.10.8 和 ImmortalWrt 25.12.2、24.10.7。[x86_64 和 ARM64 实验套件](../compatibility.md) |
+| 固件与架构 | 按 `DISTRIB_ARCH` 选择安装包。OpenWrt 25.12.7、24.10.8 和 ImmortalWrt 25.12.2、24.10.7。SNAPSHOT 安装为实验性支持。[x86_64 和 ARM64 实验套件](../compatibility.md) |
 | 网络组件 | Linux 6.6 及以上，fw4、nftables NAT 和 Conntrack。内核模块需匹配固件。面板另需 LuCI。 |
 | 内存 | 256 MiB 适合轻量使用，384 MiB 适合少量目标，推荐 512 MiB，1 GiB 余量充裕。按[内存分档](../compatibility.md#memory-tiers)核对 `MemTotal` 和 `MemAvailable`。 |
 | 安装空间 | 依赖已齐时两包约占 10 MiB。另留依赖、升级和 `/tmp` 解压空间。 |

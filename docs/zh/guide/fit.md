@@ -10,7 +10,7 @@
 
 在 LuCI **状态 > 概览** 查看系统、版本和内存。处理器架构以 `/etc/openwrt_release` 中的 `DISTRIB_ARCH` 为准。
 
-- 支持 OpenWrt 和 ImmortalWrt 的 24.10、25.12 稳定版，正式架构为 `x86_64`。仅为列出的四种 ARM64 软件包架构提供实验套件，快照版不在范围内。
+- 支持 OpenWrt 和 ImmortalWrt 的 24.10、25.12 稳定版，正式架构为 `x86_64`。仅为列出的四种 ARM64 软件包架构提供实验套件。SNAPSHOT 安装为实验性支持。
 - 256 MiB 适合轻量使用，384 MiB 适合少量目标，推荐 512 MiB，1 GiB 余量充裕。按[内存分档](../compatibility.md#memory-tiers)核对日常可用内存。
 
 ## 第二步，确认联网方式

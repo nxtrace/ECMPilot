@@ -1,6 +1,25 @@
 # 升级与包回退
 
-升级到 [v1.4.0](../install.md) 请按[原位升级](#full-upgrade)同时更新两个包，已包含双语帮助。以下面板单独更新仅适用于原版 x86_64 套件。仅需恢复配置时，可在 **全局设置 > 维护管理 > 历史配置** 中载入保存的版本。
+升级到 [v1.5.0](../install.md) 请按[原位升级](#full-upgrade)同时更新两个包，已包含双语帮助。以下面板单独更新仅适用于原版 x86_64 套件。仅需恢复配置时，可在 **全局设置 > 维护管理 > 历史配置** 中载入保存的版本。
+
+面板顶部显示运行版本。状态已过期或核心离线时隐藏版本号。维护管理中的「已装核心」来自软件包数据库。
+
+<a id="auto-update"></a>
+
+## 自动更新
+
+默认关闭。进入 **全局设置 > 维护管理 > 自动更新** 确认开启。路由器每天按本地时间在 04:00 至 04:59 检查一次。只升级当前已安装的 ECMPilot 组件，保留服务开关和自启状态。不会升级系统固件或独立锚点。
+
+开启后，路由器信任 [ECMPilot 官网发布清单](https://ecmpilot.nxtrace.org/releases.json) 中的正式版号、当版公钥和安装脚本摘要。需要正确的系统时间、可信 CA、`uclient-fetch` 和 `jsonfilter`。从 GitHub 下载后，先核对摘要和签名，再运行该版安装脚本。需要逐版自行核对指纹时，请保留手动升级。
+
+更新可能引起服务重启和 LuCI 重新登录。请留存配置和旧版签名包。待提交配置、空间不足或校验失败时跳过本次安装。需要人工恢复时停止自动更新。回退前先关闭自动更新。
+
+| 命令 | 操作 |
+| --- | --- |
+| `/etc/init.d/ecmpilot-update on` | 开启 |
+| `/etc/init.d/ecmpilot-update off` | 关闭，已开始的安装继续完成 |
+| `/etc/init.d/ecmpilot-update enabled` | 返回码为 0 表示已开启 |
+| `logread -e ecmpilot-update` | 查看更新与失败记录 |
 
 <a id="panel-update"></a>
 
@@ -74,8 +93,8 @@ sh install-panel.sh rollback
 
 先验签旧包，确认核心与面板配套。执行 `/etc/init.d/ecmp-optimizer stop` 并等到 `pidof ecmp-optimizer` 无输出。保留专表，不执行 `withdraw`。将下面的文件名替换为旧包的实际名称。
 
-- 24.10 使用 `opkg --force-downgrade install ./old-core.ipk ./old-panel.ipk`。
-- 25.12 新建空临时目录，仅放入已核实的旧 APK 公钥，保留原公钥文件名。把目录路径赋给 `keys`。执行 `apk --no-network --repositories-file /dev/null --keys-dir "$keys" verify ./old-core.apk ./old-panel.apk`。把 `verify` 换成 `add --simulate` 核对变更范围，仅涉及预期包时再换成 `add` 执行回退。
+- 24.10 或使用 opkg 的 SNAPSHOT 执行 `opkg --force-downgrade install ./old-core.ipk ./old-panel.ipk`。
+- 25.12 或使用 apk 的 SNAPSHOT 新建空临时目录，仅放入已核实的旧 APK 公钥，保留原公钥文件名。把目录路径赋给 `keys`。执行 `apk --no-network --repositories-file /dev/null --keys-dir "$keys" verify ./old-core.apk ./old-panel.apk`。把 `verify` 换成 `add --simulate` 核对变更范围，仅涉及预期包时再换成 `add` 执行回退。
 
 旧版可能缺少安装脚本。对照备份恢复原配置。原来开机启用时执行 `/etc/init.d/ecmp-optimizer enable`，原来运行时执行 `/etc/init.d/ecmp-optimizer start`。旧面板未注册、需要重载共享 `rpcd` 时，先保留独立管理连接。
 

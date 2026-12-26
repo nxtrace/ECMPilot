@@ -19,7 +19,7 @@
 
 需要 Linux 6.6 及以上、fw4、nftables NAT 和 Conntrack。其他补丁版本请核对内核模块和软件源。安装器会自动校验架构和版本系列；固件版本与网络组件请在安装前另行核对。
 
-全新安装或整套升级使用 [v1.4.0 套件](download.md)，两包均为 `1.4.0-r1`。[独立面板更新](download.md#panel-update)仅适用于旧版 `1.0.0-r1` 双包。
+全新安装或整套升级使用 [v1.5.0 套件](download.md)，两包均为 `1.5.0-r1`。[独立面板更新](download.md#panel-update)仅适用于旧版 `1.0.0-r1` 双包。
 
 ## ARM64 实验支持
 
@@ -50,9 +50,13 @@
 
 [ECMPilot Anchor](guide/anchor-server.md) 提供 Linux `amd64` 和 `arm64`。安装脚本使用 systemd，另可用 Docker Compose 或独立程序。服务器架构与路由器的 `DISTRIB_ARCH` 分开选择。[服务端下载](download.md#anchor)
 
+## SNAPSHOT 实验性支持
+
+安装脚本接受 `SNAPSHOT`、`24.10-SNAPSHOT` 和 `25.12-SNAPSHOT`。架构和内核要求与稳定版相同。脚本根据已安装的命令和软件包数据库识别 apk 或 opkg。两者同时有效或均不可用时停止安装。快照软件源会滚动更新，安装内核模块前须核对固件与软件源版本。
+
 ## 其他平台
 
-SNAPSHOT、预发布版及其他架构或版本系列不在支持范围内。请勿跨架构安装。当前仅处理 IPv4 TCP，IPv6 和 UDP 不参与优选。
+其余预发布版、架构和版本系列不在支持范围内。请勿跨架构安装。当前仅处理 IPv4 TCP，IPv6 和 UDP 不参与优选。
 
 ## 常见问题
 

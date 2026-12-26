@@ -16,7 +16,7 @@
 
 | 条件 | 要求 |
 | --- | --- |
-| 系统 | OpenWrt 或 ImmortalWrt 24.10、25.12 系列，Linux 6.6+、fw4、nftables NAT 和 Conntrack |
+| 系统 | OpenWrt 或 ImmortalWrt 24.10、25.12 或实验性 SNAPSHOT，Linux 6.6+、fw4、nftables NAT 和 Conntrack |
 | 架构 | x86_64 正式支持，四种 ARM64 架构实验性支持，仅经 QEMU 验证。256 MiB 轻量使用，384 MiB 少量目标，推荐 512 MiB，1 GiB 余量更充足。 |
 | 网络 | **支持公网 IPv4 及部分 CGNAT 网络。** OpenWrt 能控制本机发起或转发的 IPv4 TCP 连接的出站源端口。 |
 | 业务 | 远端公网 IPv4 或可核实公网解析的域名，TCP 端口稳定，允许定期短连接 |
@@ -55,9 +55,10 @@
 | --- | --- |
 | `ecmp-optimizer` | 独立 Go 服务、UCI、procd 和 ubus |
 | `luci-app-ecmp-optimizer` | 可选 LuCI 包，含 Vue / Naive UI 新版与经典版 |
-| `ECMPilot-v1.4.0-<arch>.tar.gz` | APK、IPK、签名校验文件和安装脚本 |
+| `ECMPilot-v1.5.0-<arch>.tar.gz` | APK、IPK、签名校验文件和安装脚本 |
 
-- **安装 v1.4.0** · [一键安装](https://ecmpilot.nxtrace.org/zh/install#quick-install) · [AI 辅助](https://ecmpilot.nxtrace.org/zh/install#ai-install) · [手动与离线](https://ecmpilot.nxtrace.org/zh/install#manual-install)。核心与可选 LuCI 均为 `1.4.0-r1`，新装默认关闭。
+- **安装 v1.5.0** · [一键安装](https://ecmpilot.nxtrace.org/zh/install#quick-install) · [AI 辅助](https://ecmpilot.nxtrace.org/zh/install#ai-install) · [手动与离线](https://ecmpilot.nxtrace.org/zh/install#manual-install)。核心与可选 LuCI 均为 `1.5.0-r1`，新装默认关闭。
+- **自动更新**默认关闭。面板顶部显示运行版本，在[全局设置 > 维护管理](docs/zh/start/upgrade.md#auto-update)中开启正式版更新。
 - **首次配置**进入 **服务 > ECMPilot**，用[配置向导](https://ecmpilot.nxtrace.org/zh/start/first-target#guided-setup)核对出口并启用观察。单独确认优选后，新建 TCP 连接验证分配。
 - **仅更新 v1.0.0 面板 · x86_64**可用 [LuCI 1.0.0-r2](https://github.com/nxtrace/ECMPilot/releases/tag/luci-v1.0.0-r2) 增加双语帮助。要求已安装的核心和面板均为 `1.0.0-r1`。请使用[面板更新专用公钥与回退步骤](docs/zh/start/upgrade.md)。
 

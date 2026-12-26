@@ -1,6 +1,6 @@
 # Download ECMPilot
 
-Choose the signed kit for OpenWrt or ImmortalWrt 24.10 or 25.12. **x86_64** is supported. **ARM64** kits are experimental and tested in QEMU only. Check `DISTRIB_ARCH` in `/etc/openwrt_release`.
+Choose the signed kit for OpenWrt or ImmortalWrt 24.10, 25.12 or experimental SNAPSHOT. **x86_64** is supported. **ARM64** kits are experimental and tested in QEMU only. Check `DISTRIB_ARCH` in `/etc/openwrt_release`.
 
 The router must control the source port of new IPv4 TCP connections. Verify the mapping behind another NAT. Use a stable TCP service that allows probes. [Memory guide](compatibility.md#memory-tiers) · 256 MiB for light use, 384 MiB for a few targets, 512 MiB recommended, 1 GiB for more headroom.
 
@@ -39,6 +39,7 @@ Keep each release in its own directory. Download the archive, `SHA256SUMS`, `SHA
 | Release and verification files | Public key SHA-256 |
 | --- | --- |
 <!-- release-key -->
+| [Full kit v1.4.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.4.0) | `625c1ce12d4be71e5b59bbbbba5af6855f2115a273e63f487c00539f7f0671b6` |
 | [Full kit v1.3.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.3.0) | `b24c53bd1a4d279653ccd4dc6ad680aa3e58f8dbba598c79b83e30f83a1fb68a` |
 | [Full kit v1.2.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.1) | `0f4ad38b2f57db7e29e0b93e274f41a2ffe4b4dfb59c40c09f51dd1b1d077159` |
 | [Full kit v1.2.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.0) | `8b3b8bc834f507a9972a4ec310e6577e73afd85d2ce654f38b7e874cf2c9b9e6` |
