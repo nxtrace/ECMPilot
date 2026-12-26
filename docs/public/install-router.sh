@@ -8,8 +8,8 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 unset CDPATH
 lang=${LC_ALL:-${LANG:-}}
 export LC_ALL=C
-version='1.5.0'
-key_sha='e18adb7c3069a77032a32a1c9435b1135a6270f8faee8350926c8130bc9f0111'
+version='1.5.1'
+key_sha='6a62a62327a8384f1c4c680f7c4e2eba7721e297a12da1be413db44fdccea47b'
 revision=$version-r1
 repo=https://github.com/nxtrace/ECMPilot/releases/download/v$version
 init=/etc/init.d/ecmp-optimizer
