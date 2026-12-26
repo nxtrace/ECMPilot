@@ -252,5 +252,6 @@ check_delay() {
 for extra in 0 0 10 30 70 150 290 290; do check_delay "$extra"; done
 echo '0 300' > retry
 check_delay 0
+grep -q 'service disabled' /var/run/ecmp-optimizer/last_error
 uci revert ecmp_optimizer.main.enabled
 echo "CI_PASS $port $available $connected $conflicts $(wc -l <original.log) $(wc -l <preferred.log)"
