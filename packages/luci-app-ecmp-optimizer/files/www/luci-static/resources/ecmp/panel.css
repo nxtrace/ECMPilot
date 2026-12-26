@@ -138,6 +138,10 @@
 #ecmp-panel .empty { color: var(--mut); padding: 37px 14px; text-align: center; }
 #ecmp-panel .scroll { overflow: auto; max-width: 100%; scrollbar-width: thin; }
 #ecmp-panel .tablebox { overflow: hidden; }
+#ecmp-panel .flows .scroll { max-height: 340px; }
+#ecmp-panel .flows small { display: block; }
+#ecmp-panel .flows td { white-space: normal; overflow-wrap: anywhere; }
+#ecmp-panel .flows td:nth-child(2) { min-width: 68px; }
 #ecmp-panel .tablebox>.head { padding: 13px 16px; }
 #ecmp-panel .tablebox>.head .tools { gap: 7px; }
 #ecmp-panel table { border-collapse: collapse; width: 100%; white-space: nowrap; font-size: 13px; text-align: right; }

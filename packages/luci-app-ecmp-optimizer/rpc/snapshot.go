@@ -180,7 +180,8 @@ func (s live) snapshot() object {
 	data["day_start"] = day
 	data["compatible"] = compatible
 	data["status"] = s.Raw
-	data["features"] = object{"manage": compatible, "dns": compatible, "ports": ext, "available": true, "distribution": ext, "decay": ext, "commands": compatible && s.State == "running"}
+	data["features"] = object{"manage": compatible, "dns": compatible, "ports": ext, "available": true, "distribution": ext, "decay": ext,
+		"commands": compatible && s.State == "running", "connections": s.State == "running" && s.Version == expectedVersion && s.PackageVersion == s.Version}
 	if ext {
 		if s.State != "running" {
 			s.System.HighPerformance = management.ConfiguredHighPerformance(data)

@@ -31,7 +31,7 @@ const (
 	maxInput   = 256 << 10
 )
 
-var readable = []string{"snapshot", "history", "ports", "timeline", "distribution", "decay"}
+var readable = []string{"snapshot", "history", "ports", "connections", "timeline", "distribution", "decay"}
 var writable = []string{"versions", "restore", "resolve", "preview", "apply", "command"}
 var nameRE = regexp.MustCompile("^[a-zA-Z0-9_]{1,32}$")
 
@@ -79,6 +79,8 @@ func run(args []string, input io.Reader) any {
 		return state.snapshot()
 	}
 	switch method {
+	case "connections":
+		return state.connections(data)
 	case "history", "ports", "timeline", "distribution", "decay":
 		return state.query(method, data)
 	}
@@ -93,7 +95,7 @@ func run(args []string, input io.Reader) any {
 
 // The package manager and the running core must agree on the protocol.
 // Release builds inject the exact package revision into this binary.
-var expectedVersion = "1.3.0-r1"
+var expectedVersion = "1.4.0-r1"
 
 func installed() string {
 	for _, path := range []string{"/lib/apk/db/installed", "/usr/lib/opkg/status"} {

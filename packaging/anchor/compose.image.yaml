@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Linux host networking. The shared key must be readable by UID 65532 only.
 x-anchor: &anchor
-  image: ghcr.io/nxtrace/ecmpilot-anchor:v1.3.0
+  image: ghcr.io/nxtrace/ecmpilot-anchor:v1.4.0
   network_mode: host
   user: "65532:65532"
   read_only: true
