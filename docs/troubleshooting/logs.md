@@ -24,7 +24,7 @@ During the first 10 seconds procd may show `running: false`. During the extra wa
 
 Check `/var/run/ecmp-optimizer/last_error` for the most recent core error and `last_start_error` in the same directory for earlier startup failures such as lock contention. Each root-only file holds one timestamped message up to 2 KiB. They survive a service restart, disappear on reboot and can contain private details. Compare timestamps and share only the error category.
 
-Versions 1.2.1 through 1.5.0 use `respawn 3600 10 3`. A single run must reach 3600 seconds to reset the counter. A `crash loop` entry for `ecmp-optimizer::optimizer` can outlive a restart. Check that it follows the latest start, `running` is still `false` and `respawn` is absent. Save the preceding error locally. After correcting the cause, run `/etc/init.d/ecmp-optimizer restart` to restart the enabled service.
+Versions 1.0.0 through 1.5.0 use `respawn 3600 10 3`. A single run must reach 3600 seconds to reset the counter. A `crash loop` entry for `ecmp-optimizer::optimizer` can outlive a restart. Check that it follows the latest start, `running` is still `false` and `respawn` is absent. Save the preceding error locally. After correcting the cause, run `/etc/init.d/ecmp-optimizer restart` to restart the enabled service.
 
 ## Recover and verify
 

@@ -26,7 +26,7 @@ ubus call ecmp-optimizer status
 
 查看 `/var/run/ecmp-optimizer/last_error` 中最近一次核心报错。锁竞争等启动前错误单独保存在同目录的 `last_start_error`。文件仅 root 可读写，各保留最近一条带时间的记录，最多 2 KiB。重启服务会保留记录，重启路由器后清空。内容可能包含私有信息，核对时间后仅分享错误类别。
 
-1.2.1 至 1.5.0 使用 `respawn 3600 10 3`，单次运行满 3600 秒才重置计数。服务重启后，旧的 `ecmp-optimizer::optimizer` 记录仍可能显示 `crash loop`。核对记录晚于最近一次启动、`running` 仍为 `false` 且 `respawn` 已消失。先在本地保存之前的相关报错。排除故障后，执行 `/etc/init.d/ecmp-optimizer restart` 重启已启用的服务。
+1.0.0 至 1.5.0 使用 `respawn 3600 10 3`，单次运行满 3600 秒才重置计数。服务重启后，旧的 `ecmp-optimizer::optimizer` 记录仍可能显示 `crash loop`。核对记录晚于最近一次启动、`running` 仍为 `false` 且 `respawn` 已消失。先在本地保存之前的相关报错。排除故障后，执行 `/etc/init.d/ecmp-optimizer restart` 重启已启用的服务。
 
 ## 恢复与确认
 
