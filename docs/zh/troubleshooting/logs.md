@@ -20,11 +20,13 @@ ubus call ecmp-optimizer status
 
 ## 核心持续离线
 
-查看服务列表中 `instances.optimizer` 下的 `running` 和 `respawn`。核心停止后，独立的 `status` 进程仍可返回 `offline`。日志中出现 `ecmp-optimizer::optimizer` 的 `crash loop` 记录，表示 procd 已停止重试。
+查看服务列表中的 `instances.optimizer`。`running` 为 `false` 且仍有 `respawn` 时，核心可能正在等待重试。此时独立的 `status` 进程可返回 `offline`。
 
 `respawn 3600 20 10` 表示每次重试前等待 20 秒，最多重试 10 次。单次运行满 3600 秒后退出，计数归零。1.2.1 至 1.5.0 的重试间隔为 10 秒，最多重试 3 次。
 
-在本地保留 `crash loop` 前的报错。排除故障后，执行 `/etc/init.d/ecmp-optimizer restart` 重启已启用的服务。确认 `ubus call ecmp-optimizer status` 返回 `running`，且 `updated` 持续更新。
+`ecmp-optimizer::optimizer` 的 `crash loop` 记录表示 procd 当时已停止重试。服务重启后旧日志可能仍在。核对记录时间是否晚于最近一次服务启动，并确认 `running` 仍为 `false` 且 `respawn` 已消失。
+
+在本地保存这条记录前的相关报错。排除故障后，执行 `/etc/init.d/ecmp-optimizer restart` 重启已启用的服务。确认 `ubus call ecmp-optimizer status` 返回 `running`，且 `updated` 持续更新。
 
 ## 恢复与确认
 

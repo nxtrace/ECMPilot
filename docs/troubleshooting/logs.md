@@ -18,11 +18,13 @@ ubus call ecmp-optimizer status
 
 ## Core stays offline
 
-Check `running` and `respawn` under `instances.optimizer`. The separate `status` process can still return `offline` while the core is stopped. A `crash loop` entry for `ecmp-optimizer::optimizer` means procd has stopped retrying.
+Check `instances.optimizer` in the service list. When `running` is `false` and `respawn` is present, the core may be waiting for a retry. The separate `status` process can return `offline` during this wait.
 
 With `respawn 3600 20 10`, procd waits 20 seconds before each retry and allows 10 retries. A run lasting at least 3600 seconds resets the count on exit. Versions 1.2.1 through 1.5.0 use a 10-second delay and 3 retries.
 
-Save the error preceding `crash loop` locally. Once the cause is resolved, restart the enabled service with `/etc/init.d/ecmp-optimizer restart`. Confirm that `ubus call ecmp-optimizer status` returns `running` and `updated` advances.
+A `crash loop` entry for `ecmp-optimizer::optimizer` records when procd stopped retrying. Older entries can survive a service restart. Confirm that the entry is newer than the last service start, `running` is still `false` and `respawn` is absent.
+
+Save the preceding error from that incident locally. Once the cause is resolved, restart the enabled service with `/etc/init.d/ecmp-optimizer restart`. Confirm that `ubus call ecmp-optimizer status` returns `running` and `updated` advances.
 
 ## Recover and verify
 
