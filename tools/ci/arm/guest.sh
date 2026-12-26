@@ -174,6 +174,13 @@ ordinary 62001
 panel running
 test "$(field panel.json status.config_hash)" = "$(field panel.json revision)"
 test "$(field panel.json status.targets.lab.device)" = testwan
+phase=respawn
+ubus -S call service list '{"name":"ecmp-optimizer","verbose":true}' |
+    jsonfilter -e '@["ecmp-optimizer"].instances.optimizer' > optimizer.json
+test "$(field optimizer.json respawn.threshold)" = 3600
+test "$(field optimizer.json respawn.timeout)" = 20
+test "$(field optimizer.json respawn.retry)" = 10
+test "$(field optimizer.json term_timeout)" = 12
 phase=learn
 i=0
 while :; do

@@ -8,6 +8,7 @@
 date
 df -h / /tmp
 logread -e ecmp-optimizer
+ubus call service list '{"name":"ecmp-optimizer","verbose":true}'
 ubus call ecmp-optimizer status
 ```
 
@@ -16,6 +17,14 @@ ubus call ecmp-optimizer status
 - **磁盘空间不足**：持久分区不足会阻止写入。除预计的历史占用外，至少保留 16 MiB。
 
 **注意：** 请勿为刷新页面删除现场日志或重启路由器。
+
+## 核心持续离线
+
+查看服务列表中 `instances.optimizer` 下的 `running` 和 `respawn`。核心停止后，独立的 `status` 进程仍可返回 `offline`。日志中出现 `ecmp-optimizer::optimizer` 的 `crash loop` 记录，表示 procd 已停止重试。
+
+`respawn 3600 20 10` 表示每次重试前等待 20 秒，最多重试 10 次。单次运行满 3600 秒后退出，计数归零。1.2.1 至 1.5.0 的重试间隔为 10 秒，最多重试 3 次。
+
+在本地保留 `crash loop` 前的报错。排除故障后，执行 `/etc/init.d/ecmp-optimizer restart` 重启已启用的服务。确认 `ubus call ecmp-optimizer status` 返回 `running`，且 `updated` 持续更新。
 
 ## 恢复与确认
 
