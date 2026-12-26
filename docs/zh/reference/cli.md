@@ -1,6 +1,6 @@
 # 命令与接口
 
-按 v1.5.0 和面板 API 1 说明。快照包含端点和配置元数据，命令输出仅在本地查看。`probe_warmup` 和 `probe_limit` 分别表示预热状态与当前上限。在 `system` 中，将 `AvailableKiB` 与 `MemoryWarnKiB`、`MemoryStopKiB` 对照。按 `MemTotalKiB` 选档。`system.HighPerformance` 表示生效中的模式。`probe_warmup` 为 `false` 且未降速时，启用模式的 `probe_limit` 为 8，停用时为 4。
+按 v1.5.1 和面板 API 1 说明。快照包含端点和配置元数据，命令输出仅在本地查看。`probe_warmup` 和 `probe_limit` 分别表示预热状态与当前上限。在 `system` 中，将 `AvailableKiB` 与 `MemoryWarnKiB`、`MemoryStopKiB` 对照。按 `MemTotalKiB` 选档。`system.HighPerformance` 表示生效中的模式。`probe_warmup` 为 `false` 且未降速时，启用模式的 `probe_limit` 为 8，停用时为 4。
 
 ## 读取当前状态
 
@@ -16,7 +16,7 @@ ubus call luci.ecmp_optimizer snapshot
 
 核心 `history` 的 `kind` 默认 `target`，也可用 `resource`、`daily`、`event`。可选 `target` 名称和不含边界的 `before` 时间戳，单位为 Unix 秒。`offset` 从 0 开始。`limit` 默认 32，范围 1–128。保持筛选条件，以 `next` 作为下一页偏移。
 
-v1.2.1 起，核心状态中的 `package_version` 表示运行中的版本。核心与面板均更新后，确认该字段为 `1.5.0-r1` 且面板快照显示 `compatible: true`。旧进程尚在运行时，面板会拦截写入。
+v1.2.1 起，核心状态中的 `package_version` 表示运行中的版本。核心与面板均更新后，确认该字段为 `1.5.1-r1` 且面板快照显示 `compatible: true`。旧进程尚在运行时，面板会拦截写入。
 
 面板快照的 `core` 是已装版本，`running_version` 仅在运行状态有效时返回。`auto_update` 表示[自动更新](../start/upgrade.md#auto-update)是否开启。
 
@@ -87,6 +87,6 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"handshakes\",\"targe
 
 凭证不可分享。发生冲突后先处理未提交的 UCI 变更，核对[版本兼容性](versions.md)，勿重放写入请求。
 
-v1.5.0 的首次配置向导在 `preview` 和 `apply` 中传入相同的 `setup_ipv4`。两次均核对该线路在线，设备和出口 IPv4 与预览一致。普通编辑不传此字段，仍可停用离线目标。
+v1.5.1 的首次配置向导在 `preview` 和 `apply` 中传入相同的 `setup_ipv4`。两次均核对该线路在线，设备和出口 IPv4 与预览一致。普通编辑不传此字段，仍可停用离线目标。
 
 v1.1.0 支持手动 `anchor_check`，同样需要 `revision`、`confirm: true`、`target`，省略 `port`。使用前先配置两个回显端点并启用该目标的锚定。请求通过后查阅 `anchor.check`，详见 [TCP 自检](../guide/cgnat.md#tcp-check)。

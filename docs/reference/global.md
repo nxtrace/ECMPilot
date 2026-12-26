@@ -1,6 +1,6 @@
 # Service options
 
-One named `config service 'main'` in `/etc/config/ecmp_optimizer` controls all targets. Values follow v1.5.0. Kits through v1.0.1 lack anchor options. UCI stores values as strings. The types describe how they are interpreted.
+One named `config service 'main'` in `/etc/config/ecmp_optimizer` controls all targets. Values follow v1.5.1. Kits through v1.0.1 lack anchor options. UCI stores values as strings. The types describe how they are interpreted.
 
 `—` means unset.
 

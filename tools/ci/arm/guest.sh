@@ -174,6 +174,13 @@ ordinary 62001
 panel running
 test "$(field panel.json status.config_hash)" = "$(field panel.json revision)"
 test "$(field panel.json status.targets.lab.device)" = testwan
+phase=respawn
+ubus -S call service list '{"name":"ecmp-optimizer","verbose":true}' |
+    jsonfilter -e '@["ecmp-optimizer"].instances.optimizer' > optimizer.json
+test "$(field optimizer.json respawn.threshold)" = 120
+test "$(field optimizer.json respawn.timeout)" = 10
+test "$(field optimizer.json respawn.retry)" = 0
+test "$(field optimizer.json term_timeout)" = 12
 phase=learn
 i=0
 while :; do
@@ -182,8 +189,11 @@ while :; do
     if [ "$available" -gt 0 ] || [ $((i%10)) = 0 ]; then
         guard=$(field reading guard)
         echo "CI_LEARN $(field reading targets.lab.initial) ${guard:-clear}"
+        if [ "$guard" = cpu ]; then
+            echo "CI_CPU core=$(field reading system.CPU) helper=$(field reading system.HelperCPU) service=$(field reading system.ServiceCPU) pressure=$(field reading system.Pressure)"
+        fi
     fi
-    [ "$available" -gt 0 ] && break
+    [ "$(field reading targets.lab.contiguous)" -ge 2 ] && break
     i=$((i+1))
     test "$i" -le 190
     sleep 4
@@ -199,13 +209,18 @@ port=$(awk -F '[: ]' 'NR==1 && $1=="198.51.100.1" {print $2}' preferred.log)
 test "$port" -ge 61000
 test "$port" -le 65535
 test $((port%2)) = 0
+# Key zero still matches with swapped byte order. Check the next key on the wire.
+ip netns exec client ./peer once 32503 | awk -F '[: ]' -v first="$port" '
+    NR==1 && $1=="198.51.100.1" && $2>=61000 && $2<=65535 && $2%2==0 && $2!=first && $4==1 {ok=1}
+    END {exit !ok}'
 sleep 4
 ubus -t 15 -S call ecmp-optimizer status > after
 conflicts=$(field after targets.lab.conflicts)
 test "$conflicts" = 0
-test "$(field after targets.lab.issued)" = 1
+test "$(field after targets.lab.issued)" = 2
+test "$(field after targets.lab.fallback_empty)" = 0
 test "$(field after targets.lab.fallback_inactive)" = 1
-test "$(field after targets.lab.stats.optimized.Connected)" = 1
+test "$(field after targets.lab.stats.optimized.Connected)" = 2
 test "$(field after targets.lab.stats.ordinary.Connected)" = 1
 phase=continuity
 "$init" stop
@@ -223,4 +238,23 @@ for stream in original preferred; do
     awk -v last="$last" 'NR==1 {a=$1;b=$2} NF!=3 || $1!=a || $2!=b || $3!=NR {bad=1}
         END {exit bad || NR<=last}' "$stream.log"
 done
+phase=backoff
+# Leave the real core disabled and record the launcher's extra waits
+# without spending minutes asleep on each firmware.
+uci set ecmp_optimizer.main.enabled=0
+check_delay() {
+    echo 0 > slept
+    if (
+        sleep() { echo "$1" > slept; }
+        set -- "$PWD/retry" 120 10
+        . /usr/libexec/ecmp-optimizer-start
+    ) 2> launch-error; then exit 1; fi
+    grep -q 'service disabled' launch-error
+    test "$(cat slept)" = "$1"
+}
+for extra in 0 0 10 30 70 150 290 290; do check_delay "$extra"; done
+echo '0 300' > retry
+check_delay 0
+grep -q 'service disabled' /var/run/ecmp-optimizer/last_error
+uci revert ecmp_optimizer.main.enabled
 echo "CI_PASS $port $available $connected $conflicts $(wc -l <original.log) $(wc -l <preferred.log)"

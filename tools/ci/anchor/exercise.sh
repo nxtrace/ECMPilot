@@ -11,8 +11,9 @@ core=/usr/sbin/ecmp-optimizer
 status=/var/run/ecmp-optimizer/status.json
 cp ecmp-optimizer "$core"
 cp init "$init"
+cp ecmp-optimizer-start /usr/libexec/ecmp-optimizer-start
 cp ecmp-status.uc /usr/libexec/ecmp-status.uc
-chmod 700 "$core" "$init" pressure ecmpilot-anchor
+chmod 700 "$core" "$init" /usr/libexec/ecmp-optimizer-start pressure ecmpilot-anchor
 
 server() {
     ip netns exec "srv$1" ./ecmpilot-anchor -listen "192.0.2.$2:$3" \
