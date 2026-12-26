@@ -18,13 +18,11 @@ ubus call ecmp-optimizer status
 
 ## Core stays offline
 
-Check `instances.optimizer` in the service list. When `running` is `false` and `respawn` is present, the core may be waiting for a retry. The separate `status` process can return `offline` during this wait.
+Check `instances.optimizer` in the service list. With `respawn 120 10 0`, an enabled core keeps retrying after an unexpected exit. It waits 10 seconds the first time. Consecutive runs shorter than 120 seconds increase the wait to 20, 40, 80, 160 and then 300 seconds. A run of at least 120 seconds resets the next wait to 10 seconds. Stopping the service cancels a pending retry.
 
-With `respawn 3600 20 10`, procd waits 20 seconds before each retry and allows 10 retries. A run lasting at least 3600 seconds resets the count on exit. Versions 1.2.1 through 1.5.0 use a 10-second delay and 3 retries.
+During the first 10 seconds procd may show `running: false`. During the extra wait it tracks the launcher and can show `running: true` while the status service still reports `offline`. Confirm recovery with `ubus call ecmp-optimizer status`. Look for `running` and an advancing `updated` timestamp. Preferred ports may need to warm up again.
 
-A `crash loop` entry for `ecmp-optimizer::optimizer` records when procd stopped retrying. Older entries can survive a service restart. Confirm that the entry is newer than the last service start, `running` is still `false` and `respawn` is absent.
-
-Save the preceding error from that incident locally. Once the cause is resolved, restart the enabled service with `/etc/init.d/ecmp-optimizer restart`. Confirm that `ubus call ecmp-optimizer status` returns `running` and `updated` advances.
+Versions 1.2.1 through 1.5.0 use `respawn 3600 10 3`. A single run must reach 3600 seconds to reset the counter. A `crash loop` entry for `ecmp-optimizer::optimizer` can outlive a restart. Check that it follows the latest start, `running` is still `false` and `respawn` is absent. Save the preceding error locally. After correcting the cause, run `/etc/init.d/ecmp-optimizer restart` to restart the enabled service.
 
 ## Recover and verify
 

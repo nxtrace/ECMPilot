@@ -20,13 +20,11 @@ ubus call ecmp-optimizer status
 
 ## 核心持续离线
 
-查看服务列表中的 `instances.optimizer`。`running` 为 `false` 且仍有 `respawn` 时，核心可能正在等待重试。此时独立的 `status` 进程可返回 `offline`。
+查看服务列表中的 `instances.optimizer`。使用 `respawn 120 10 0` 时，已启用的核心意外退出后会持续重试。首次等待 10 秒。连续运行不足 120 秒就退出时，等待时间依次增加到 20、40、80、160 秒，之后每 300 秒重试一次。单次运行满 120 秒，下一次等待恢复为 10 秒。主动停止服务会取消重试。
 
-`respawn 3600 20 10` 表示每次重试前等待 20 秒，最多重试 10 次。单次运行满 3600 秒后退出，计数归零。1.2.1 至 1.5.0 的重试间隔为 10 秒，最多重试 3 次。
+前 10 秒内，procd 可能显示 `running: false`。额外等待期间，procd 跟踪启动脚本，可能显示 `running: true`，此时状态服务仍会返回 `offline`。用 `ubus call ecmp-optimizer status` 确认核心已恢复 `running`，且 `updated` 持续更新。优选端口可能需要重新预热。
 
-`ecmp-optimizer::optimizer` 的 `crash loop` 记录表示 procd 当时已停止重试。服务重启后旧日志可能仍在。核对记录时间是否晚于最近一次服务启动，并确认 `running` 仍为 `false` 且 `respawn` 已消失。
-
-在本地保存这条记录前的相关报错。排除故障后，执行 `/etc/init.d/ecmp-optimizer restart` 重启已启用的服务。确认 `ubus call ecmp-optimizer status` 返回 `running`，且 `updated` 持续更新。
+1.2.1 至 1.5.0 使用 `respawn 3600 10 3`，单次运行满 3600 秒才重置计数。服务重启后，旧的 `ecmp-optimizer::optimizer` 记录仍可能显示 `crash loop`。核对记录晚于最近一次启动、`running` 仍为 `false` 且 `respawn` 已消失。先在本地保存之前的相关报错。排除故障后，执行 `/etc/init.d/ecmp-optimizer restart` 重启已启用的服务。
 
 ## 恢复与确认
 

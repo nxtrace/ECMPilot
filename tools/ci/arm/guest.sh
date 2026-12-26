@@ -177,9 +177,9 @@ test "$(field panel.json status.targets.lab.device)" = testwan
 phase=respawn
 ubus -S call service list '{"name":"ecmp-optimizer","verbose":true}' |
     jsonfilter -e '@["ecmp-optimizer"].instances.optimizer' > optimizer.json
-test "$(field optimizer.json respawn.threshold)" = 3600
-test "$(field optimizer.json respawn.timeout)" = 20
-test "$(field optimizer.json respawn.retry)" = 10
+test "$(field optimizer.json respawn.threshold)" = 120
+test "$(field optimizer.json respawn.timeout)" = 10
+test "$(field optimizer.json respawn.retry)" = 0
 test "$(field optimizer.json term_timeout)" = 12
 phase=learn
 i=0
@@ -235,4 +235,22 @@ for stream in original preferred; do
     awk -v last="$last" 'NR==1 {a=$1;b=$2} NF!=3 || $1!=a || $2!=b || $3!=NR {bad=1}
         END {exit bad || NR<=last}' "$stream.log"
 done
+phase=backoff
+# Leave the real core disabled and record the launcher's extra waits
+# without spending minutes asleep on each firmware.
+uci set ecmp_optimizer.main.enabled=0
+check_delay() {
+    echo 0 > slept
+    if (
+        sleep() { echo "$1" > slept; }
+        set -- "$PWD/retry" 120 10
+        . /usr/libexec/ecmp-optimizer-start
+    ) 2> launch-error; then exit 1; fi
+    grep -q 'service disabled' launch-error
+    test "$(cat slept)" = "$1"
+}
+for extra in 0 0 10 30 70 150 290 290; do check_delay "$extra"; done
+echo '0 300' > retry
+check_delay 0
+uci revert ecmp_optimizer.main.enabled
 echo "CI_PASS $port $available $connected $conflicts $(wc -l <original.log) $(wc -l <preferred.log)"
