@@ -2,6 +2,16 @@
 
 [系统要求](../compatibility.md) · [安装前检查](../start/preflight.md) · [v1.1.0 路由器与服务端验证](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 复测](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 发布与验证任务](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.5.1 · 端口分配与自动恢复
+
+[Router checks · 路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/51991651448) · [Targeted checks · 单项复测 1](https://github.com/nxtrace/ECMPilot/actions/runs/51998243992)
+
+OpenWrt 24.10.8、25.12.7 与 ImmortalWrt 24.10.7、25.12.2 共 28 项验收通过。ImmortalWrt 24.10.7 通用 ARM64 在托管 QEMU 实时时钟下三次因 CPU 保护而学习超时。首轮签名 IPK 在本机单核实时时钟下通过。托管环境改用其余通用 ARM64 客户机的指令时钟后通过，保护阈值和打包输入均未变。x86_64 覆盖升级和回退。ARM64 仅经 QEMU 验证，未验证实板和硬件卸载。
+
+另在 Cortex-A53 的 ImmortalWrt SNAPSHOT 客户机上，nft 1.1.7 使用旧规则时非零槽位查找失败。第 2728 秒自然刷新时核心退出。修正后同一进程连续运行至少 3750 秒，刷新后 6 条新连接全部命中优选端口。上述时长按加速的客户机时钟计算。[另测 279 号槽位](https://github.com/nxtrace/ECMPilot/issues/4#issuecomment-8100992320)，带旧端口删除能让事务成功，但键值仍错序。改用新键类型后，服务端收到预期的 65311 端口。无法据此认定反馈中的每次退出原因。
+
+在 ImmortalWrt 25.12.2 上连续制造 11 次锁冲突，解除后第 12 次自动启动成功。稳定运行后，重试间隔恢复为 10 秒。另在 OpenWrt 25.12.7 x86_64 客户机上从 v1.4.0 升级并回退，普通和优选长连接均保持。两次切换后各新建 5 条连接，出口端口均符合预期。
+
 ## v1.5.0 · 运行版本、自动更新与快照版安装
 
 [Router checks · 路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/51978715617) · [OpenWrt 25.12 · Cortex-A72](https://github.com/nxtrace/ECMPilot/actions/runs/51980065406) · [OpenWrt 24.10 · Cortex-A53](https://github.com/nxtrace/ECMPilot/actions/runs/51981229017)

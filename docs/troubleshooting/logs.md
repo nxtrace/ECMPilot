@@ -18,7 +18,7 @@ ubus call ecmp-optimizer status
 
 ## Core stays offline
 
-Check `instances.optimizer` in the service list. With `respawn 120 10 0`, an enabled core keeps retrying after an unexpected exit. It waits 10 seconds the first time. Consecutive runs shorter than 120 seconds increase the wait to 20, 40, 80, 160 and then 300 seconds. A run of at least 120 seconds resets the next wait to 10 seconds. Stopping the service cancels a pending retry.
+Check `instances.optimizer` in the service list. Starting in v1.5.1, with `respawn 120 10 0`, an enabled core keeps retrying after an unexpected exit. It waits 10 seconds the first time. Consecutive runs shorter than 120 seconds increase the wait to 20, 40, 80, 160 and then 300 seconds. A run of at least 120 seconds resets the next wait to 10 seconds. Stopping the service cancels a pending retry.
 
 During the first 10 seconds procd may show `running: false`. During the extra wait it tracks the launcher and can show `running: true` while the status service still reports `offline`. Confirm recovery with `ubus call ecmp-optimizer status`. Look for `running` and an advancing `updated` timestamp. Preferred ports may need to warm up again.
 

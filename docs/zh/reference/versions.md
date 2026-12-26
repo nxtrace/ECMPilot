@@ -8,7 +8,8 @@
 
 | 用途 | 核心 | LuCI | 面板 API |
 | --- | --- | --- | --- |
-| [完整套件 v1.5.0](../download.md) · 运行版本、自动更新与 SNAPSHOT 安装 | `1.5.0-r1` | `1.5.0-r1`，双语 | 1 |
+| [完整套件 v1.5.1](../download.md) · 端口分配与自动恢复 | `1.5.1-r1` | `1.5.1-r1`，双语 | 1 |
+| [完整套件 v1.5.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.5.0) · 运行版本、自动更新与 SNAPSHOT 安装 | `1.5.0-r1` | `1.5.0-r1`，双语 | 1 |
 | [完整套件 v1.4.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.4.0) · 在用连接与空位补充 | `1.4.0-r1` | `1.4.0-r1`，双语 | 1 |
 | [完整套件 v1.3.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.3.0) · 高性能模式 | `1.3.0-r1` | `1.3.0-r1`，双语 | 1 |
 | [完整套件 v1.2.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.1) · 中位收益与握手异常 | `1.2.1-r1` | `1.2.1-r1`，双语 | 1 |

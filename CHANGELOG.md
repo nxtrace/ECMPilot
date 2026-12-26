@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.1](docs/releases/v1.5.1.md) · [#4](https://github.com/nxtrace/ECMPilot/issues/4)
+
+- Correct the slot keys used to allocate preferred ports on affected nft 1.1.7 builds. This prevents missed lookups with ports still available and a service exit when refreshing a slot.
+- An enabled core keeps retrying after an unexpected exit. The wait starts at 10 seconds, doubles up to 5 minutes and resets after 120 seconds of continuous operation. Stopping the service cancels the retry.
+- Keep the latest core and startup errors separately in RAM. Each root-only file holds up to 2 KiB and is cleared on reboot.
+
+- 修正部分 nft 1.1.7 构建下的端口槽位键值，避免有库存时仍回退到普通端口，以及刷新槽位失败导致核心退出。
+- 已启用的核心意外退出后会持续重试。首次等待 10 秒，之后逐次加倍，最长 5 分钟。连续运行满 120 秒后重置，主动停止服务会取消重试。
+- 在内存中分别保留最近一次核心报错和启动报错。每份最多 2 KiB，仅 root 可读写，路由器重启后清空。
+
 ## [1.5.0](docs/releases/v1.5.0.md)
 
 - Both LuCI headers show the version reported by the running core. The version disappears when status expires. Maintenance lists the installed package separately.

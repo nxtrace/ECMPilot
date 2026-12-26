@@ -2,6 +2,16 @@
 
 [System requirements](../compatibility.md) · [Pre-installation checklist](../start/preflight.md) · [v1.1.0 router and server checks](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 retry](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 builds and verification jobs](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.5.1 · Port allocation and automatic recovery
+
+[Router checks · 路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/51991651448) · [Targeted checks · 单项复测 1](https://github.com/nxtrace/ECMPilot/actions/runs/51998243992)
+
+All 28 router checks passed on OpenWrt 24.10.8 and 25.12.7 and ImmortalWrt 24.10.7 and 25.12.2. On ImmortalWrt 24.10.7 generic ARM64, three real-time hosted QEMU runs timed out during CPU protection. The original signed IPKs passed on a local single-core real-time guest. The hosted check passed using the other generic guests’ instruction clock with unchanged CPU limits and package inputs. The x86_64 guests covered upgrades and rollbacks. ARM64 checks used QEMU. Physical ARM boards and hardware offload remain unverified.
+
+In a separate ImmortalWrt SNAPSHOT guest on Cortex-A53 with nft 1.1.7, a nonzero slot lookup failed under the older rules. A natural refresh at 2,728 seconds stopped the core. After the change, the same process ran for at least 3,750 seconds and all six new connections after refresh used preferred ports. These durations use the accelerated guest clock. In a [separate check](https://github.com/nxtrace/ECMPilot/issues/4#issuecomment-8100992320), specifying the old port made the transaction succeed but left slot 279 byte-swapped. With the new key type, the TCP server observed the requested port 65311. The tests cannot establish the cause of every reported exit.
+
+On ImmortalWrt 25.12.2 the core started on its twelfth attempt after eleven lock failures. A stable run reset the retry interval to ten seconds. In an additional OpenWrt 25.12.7 x86_64 guest, both an ordinary connection and a preferred connection remained established through the upgrade from v1.4.0 and rollback. Each direction also assigned the expected ports to five new connections.
+
 ## v1.5.0 · Running version, automatic updates and SNAPSHOT
 
 [Router checks · 路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/51978715617) · [OpenWrt 25.12 · Cortex-A72](https://github.com/nxtrace/ECMPilot/actions/runs/51980065406) · [OpenWrt 24.10 · Cortex-A53](https://github.com/nxtrace/ECMPilot/actions/runs/51981229017)
