@@ -47,7 +47,7 @@ Across 9,663 seconds the service attributed bytes to 12,473 of 12,473 marked pro
 
 These are bytes visible to Conntrack. Link framing, encapsulation and unrelated traffic are outside the calculation. When byte accounting is unavailable, check `probes_accounted` alongside attempts. Missing bytes do not establish zero cost.
 
-The global warm-up limit is 8 starts per second and 8 in flight. Regular work uses 4 and 4. Each target is capped at 4 starts per second and 2 in flight. The early r1 run used four starts per second throughout. The full-day deployment began using the higher warm-up limit with r3. Count exploration, random controls and retests when estimating load.
+The global warm-up limit is 8 starts per second and 8 in flight. Routine probes share 4 starts per second and 4 in flight by default. High performance raises both limits to 8. Each target is capped at 4 starts per second and 2 in flight. The early r1 run used four starts per second throughout. The full-day deployment began using the higher warm-up limit with r3. Count exploration, random controls and retests when estimating load.
 
 ## Forwarding in the early run
 

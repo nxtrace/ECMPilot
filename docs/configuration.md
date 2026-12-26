@@ -21,6 +21,7 @@ The service and targets in these examples start disabled. For an existing setup,
 | Option | Initial value | Meaning |
 | --- | --- | --- |
 | `enabled` | `0` | `1` starts the service on reload. Boot also needs the init script enabled. |
+| `high_performance` | `0` | `1` enables [High performance](reference/global.md#high-performance) for up to 8 routine probe starts per second and 8 in flight. |
 | `mode` | `live` | Inherited by targets without their own mode. Set `observe` for a cautious first run. |
 | `stock` | `32` | Inventory floor per target. Choose 32, 64 or 128. |
 | `exclude_preferred_ports` | empty | Global exclusions in 61000–65535, e.g. `62000-62009,64500`. Leave at least 96 ports and enough for the highest floor. |

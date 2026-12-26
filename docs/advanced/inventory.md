@@ -20,7 +20,7 @@ Since v1.0.1, the core can prioritize startup using the day's new connections to
 
 Version v1.1.0 introduces [pool handoff for planned upgrades](../reference/cli.md#pool-handoff). The first upgrade from v1.0.1 still requires warm-up. The field day did not include a handoff.
 
-Routine work is capped at four starts per second and four in flight. When entries are about to expire and spares are scarce, the scheduler can [retest earlier](../development/algorithm.md). Quality, cooldown and occupancy checks still apply.
+Routine probes share 4 starts per second and 4 in flight by default. High performance raises both limits to 8. When entries are about to expire and spares are scarce, the scheduler can [retest earlier](../development/algorithm.md). Quality, cooldown and occupancy checks still apply.
 
 ## Scale up and down
 

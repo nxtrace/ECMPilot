@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.0](docs/releases/v1.3.0.md)
+
+- Turn on [High performance](docs/reference/global.md#high-performance) to raise the shared routine limits from 4 to 8 probe starts per second and from 4 to 8 in flight. Existing installations keep their current limits.
+- In this mode, service CPU or per-core soft IRQ must reach the pause threshold for three consecutive samples. Each recovery step needs 30 healthy seconds. [System, memory and Conntrack limits](docs/advanced/resources.md) still apply immediately.
+- Distinguish soft IRQ pressure from overall CPU load. A limit equal to the current schedule no longer appears as a slowdown.
+- Match [TCP Fast Open replies](https://github.com/nxtrace/ECMPilot/pull/3) that acknowledge data in the SYN. A reset in response counts as a refusal.
+
+- 可在[全局设置](docs/zh/reference/global.md#high-performance)启用高性能模式，将常规探测从每秒 4 次、并发 4 提至每秒 8 次、并发 8。升级后默认沿用原上限。
+- 高性能模式下，插件 CPU 或单核软中断连续 3 次达到暂停阈值才会暂停，连续正常 30 秒恢复一级。[整机、内存和连接跟踪保护](docs/zh/advanced/resources.md)仍即时生效。
+- 面板区分软中断与整机负载。保护上限与当前正常上限相同时，不再显示降速。
+- 修正 [TCP Fast Open 应答匹配](https://github.com/nxtrace/ECMPilot/pull/3)，支持确认 SYN 携带的数据。相应的重置包计为拒绝连接。
+
 ## [1.2.1](docs/releases/v1.2.1.md)
 
 - Compare [median gain](docs/luci/benefits.md) and mean gain over matched intervals. Use matched traffic counts or give each target equal weight.

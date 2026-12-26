@@ -2,6 +2,14 @@
 
 [系统要求](../compatibility.md) · [安装前检查](../start/preflight.md) · [v1.1.0 路由器与服务端验证](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 复测](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 发布与验证任务](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.3.0 · 高性能模式
+
+[路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/51864070128)覆盖 OpenWrt 24.10.8、25.12.7 和 ImmortalWrt 24.10.7、25.12.2。四套 x86_64 固件在升级和回退时均保留原配置，高性能模式默认关闭。升级后模拟突发的 288 次新建连接全部成功，其中 116 次使用优选端口，172 次因库存不足使用普通端口。
+
+在 OpenWrt 25.12.7 的 256、384、512 和 1024 MiB 虚拟机中，内存保护暂停期间均未启动新探测，压力解除后分两级恢复。使用默认模式，服务 CPU 采样峰值为单核的 0.756%，常驻内存采样峰值为 12.95 MiB。高性能模式另行验证短时尖峰、连续超限、即时保护和逐级恢复。
+
+16 台 ARM64 虚拟机共完成 1,536 次初始探测，均获得优选端口，未记录冲突。首轮 OpenWrt 24.10.8 Cortex-A72 虚拟机未在时限内返回结果。同一提交、模拟时钟和保护阈值下[单项复测](https://github.com/nxtrace/ECMPilot/actions/runs/51867595362)通过。结果仅覆盖虚拟环境的功能，未验证 ARM64 实板、硬件卸载或实机吞吐量。
+
 ## v1.2.1 · 业务握手与版本核对
 
 [路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/50886704244)覆盖 OpenWrt 24.10.8、25.12.7 和 ImmortalWrt 24.10.7、25.12.2。四套 x86_64 固件升级和回退均保留原配置。升级后双目标突发建连 288 次，全部成功。120 次获得优选端口，168 次在库存用尽后分配普通端口。

@@ -10,7 +10,7 @@ Open **Settings**. General options and excluded preferred ports go into a draft.
 
 | Section | What to check |
 | --- | --- |
-| General | A new installation starts disabled. The default pool floor is 32, with 64 and 128 available. DNS checks default to 30 minutes, with 15 or 60 minutes available |
+| General | A new installation starts disabled. The default pool floor is 32, with 64 and 128 available. DNS checks default to 30 minutes, with 15 or 60 minutes available. [High performance](../reference/global.md#high-performance) is off by default. Enabling it allows up to 8 routine starts per second and 8 in flight |
 | Probes | Current rate, start interval, concurrency and sampling rules. DNS checks run independently of the TCP refill schedule |
 | Ports | Exclude conflicting mappings from 61000–65535. Configure ordinary exclusions [per target](manage.md) |
 | Protection | Check pressure and [thresholds](monitoring.md). Protection parameters are read-only |

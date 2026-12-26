@@ -1,5 +1,12 @@
 # Release history
 
+## v1.3.0 · High performance
+
+- Turn on [High performance](../reference/global.md#high-performance) to raise the shared routine limits from 4 to 8 probe starts per second and from 4 to 8 in flight. Existing installations keep their current limits.
+- In this mode, service CPU or per-core soft IRQ must reach the pause threshold for three consecutive samples. Each recovery step needs 30 healthy seconds. [System, memory and Conntrack limits](../advanced/resources.md) still apply immediately.
+- Distinguish soft IRQ pressure from overall CPU load. A limit equal to the current schedule no longer appears as a slowdown.
+- Match [TCP Fast Open replies](https://github.com/nxtrace/ECMPilot/pull/3) that acknowledge data in the SYN. A reset in response counts as a refusal.
+
 ## v1.2.1 · Median gain and handshake anomalies
 
 - Compare [median gain](../luci/benefits.md) and mean gain over matched intervals. Use matched traffic counts or give each target equal weight.

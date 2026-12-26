@@ -44,7 +44,7 @@ ECMPilot Anchor 用空闲 TCP 连接尝试保持上游端口映射。它运行�
 非交互安装可直接使用验过的脚本，无需再运行菜单。下文的管理命令在 root 环境省略 `sudo`。分机时主机一选 `--instance anchor`，主机二选 `--instance check`。先安全传递同一密钥，主机二安装时增加 `--key-file /root/anchor.key`。
 
 ```sh
-sudo bash ./install-anchor.sh install --non-interactive --version 1.2.1 \
+sudo bash ./install-anchor.sh install --non-interactive --version 1.3.0 \
   --allow 198.51.100.8/32 --public-ip 203.0.113.30 --listen-ip 192.0.2.30
 ```
 
@@ -72,7 +72,7 @@ sudo bash ./install-anchor.sh install --non-interactive --version 1.2.1 \
 
 ```sh
 arch=amd64
-file="ECMPilot-Anchor-v1.2.1-linux-${arch}.tar.gz"
+file="ECMPilot-Anchor-v1.3.0-linux-${arch}.tar.gz"
 (
   set -eu
   openssl dgst -sha256 -verify ecmpilot.rsa.pub -signature SHA256SUMS.rsa.sig SHA256SUMS
@@ -86,7 +86,7 @@ file="ECMPilot-Anchor-v1.2.1-linux-${arch}.tar.gz"
 
 ```sh
 tar -xzf "$file"
-cd "ECMPilot-Anchor-v1.2.1-linux-${arch}"
+cd "ECMPilot-Anchor-v1.3.0-linux-${arch}"
 ./ecmpilot-anchor -version
 ```
 
@@ -108,7 +108,7 @@ cd "ECMPilot-Anchor-v1.2.1-linux-${arch}"
 使用 Linux Docker 主机与 Compose 插件。包内 `compose.image.yaml` 通过主机网络启动 `anchor-a` 和 `anchor-b`，容器根文件系统只读。同一端口不能与其他服务共用。以下示例适用于未启用用户命名空间重映射的 rootful Docker。
 
 <!-- anchor-published -->
-多架构镜像固定为 `ghcr.io/nxtrace/ecmpilot-anchor:v1.2.1`，支持 Linux amd64 和 arm64。在解压目录按上节准备 `anchor.key`。默认仅监听回环地址，按实际情况在私有的 `.env` 文件中填写以下内容。只有进行本机认证自检时才增加本机 /32 来源。
+多架构镜像固定为 `ghcr.io/nxtrace/ecmpilot-anchor:v1.3.0`，支持 Linux amd64 和 arm64。在解压目录按上节准备 `anchor.key`。默认仅监听回环地址，按实际情况在私有的 `.env` 文件中填写以下内容。只有进行本机认证自检时才增加本机 /32 来源。
 
 ```sh
 ANCHOR_A_LISTEN=192.0.2.30:34125
@@ -144,7 +144,7 @@ docker compose -f compose.image.yaml exec -T anchor-b /usr/local/bin/ecmpilot-an
 ```sh
 (
   set -eu
-  image=ghcr.io/nxtrace/ecmpilot-anchor:v1.2.1
+  image=ghcr.io/nxtrace/ecmpilot-anchor:v1.3.0
   bind=192.0.2.30
   allow=198.51.100.8/32,192.0.2.30/32
   docker pull "$image"

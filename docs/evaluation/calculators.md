@@ -16,7 +16,7 @@ Estimate pool size using peak connection rates and the time between refills. Adj
 
 Estimate regular maintenance only. Initial warm-up can use a shorter 126 ms interval and a different batch size. For `N` similar targets with `E` new probes, `C` controls and `R` retests per round, assume `N × (E + C + R)` attempts. Multiply by 96 nominal quarter-hours and the combined send and receive bytes per attempt. Divide by 1,048,576 for MiB/day.
 
-With 24 targets, 16 new ports, 8 controls, 8 retests and 300 B per connection, expect 768 attempts per round and about 21.09 MiB/day. At 252 ms between starts, at least 193.284 seconds separate the first and last starts. Under load protection the interval rises to 505 ms. Timeouts, startup, recovery, refill demand and the wait after each batch can change the number of daily rounds.
+With 24 targets, 16 new ports, 8 controls, 8 retests and 300 B per connection, expect 768 attempts per round and about 21.09 MiB/day. At the default 252 ms spacing, at least 193.284 seconds separate the first and last starts. High performance reduces the minimum to 96.642 seconds at 126 ms spacing. At the lowest active rate, the interval rises to 505 ms. Timeouts, startup, recovery, refill demand and the wait after each batch can change the number of daily rounds.
 
 <a id="inventory"></a>
 

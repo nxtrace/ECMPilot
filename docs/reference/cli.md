@@ -1,6 +1,6 @@
 # Commands and RPC
 
-These commands describe v1.2.1 and panel API 1. Keep command output local. Snapshots include endpoints and configuration metadata. The status fields `probe_warmup` and `probe_limit` show warm-up and the current cap. In `system`, compare `AvailableKiB` with `MemoryWarnKiB` and `MemoryStopKiB`. The tier uses `MemTotalKiB`.
+These commands describe v1.3.0 and panel API 1. Keep command output local. Snapshots include endpoints and configuration metadata. The status fields `probe_warmup` and `probe_limit` show warm-up and the current cap. In `system`, compare `AvailableKiB` with `MemoryWarnKiB` and `MemoryStopKiB`. The tier uses `MemTotalKiB`. `system.HighPerformance` identifies the active mode. When `probe_warmup` is `false` and the service is operating without throttling, `probe_limit` is 8 with this mode enabled and 4 otherwise.
 
 ## Read current status
 
@@ -16,7 +16,7 @@ The final command requires the panel. The core `status` method takes no argument
 
 Core `history` accepts `kind` (default `target`, also `resource`, `daily`, `event`), optional `target` name, exclusive `before` in Unix seconds, `offset` starting at 0 and `limit` default 32, range 1–128. Use `next` as the next offset with the same filters.
 
-Since v1.2.1, the `package_version` field in core status identifies the running binary. After updating both packages, check for `1.2.1-r1` and `compatible: true` in the panel snapshot. The panel blocks writes while an older core still runs.
+Since v1.2.1, the `package_version` field in core status identifies the running binary. After updating both packages, check for `1.3.0-r1` and `compatible: true` in the panel snapshot. The panel blocks writes while an older core still runs.
 
 ## Service controls
 
@@ -83,6 +83,6 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"handshakes\",\"targe
 
 Do not share proofs or replay writes after a conflict. Reconcile pending UCI edits and verify [version compatibility](versions.md).
 
-The v1.2.1 setup wizard passes the same `setup_ipv4` to `preview` and `apply`. Both require the selected WAN to be up with the same device and IPv4 address. Regular edits omit this field so an offline target can still be disabled.
+The v1.3.0 setup wizard passes the same `setup_ipv4` to `preview` and `apply`. Both require the selected WAN to be up with the same device and IPv4 address. Regular edits omit this field so an offline target can still be disabled.
 
 Version v1.1.0 adds manual `anchor_check` with `revision`, `confirm: true` and `target`. Omit `port`. Configure both echo endpoints and enable anchoring on this target first. After acceptance read `anchor.check`. See the [TCP check](../guide/cgnat.md#tcp-check).

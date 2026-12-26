@@ -2,6 +2,14 @@
 
 [System requirements](../compatibility.md) · [Pre-installation checklist](../start/preflight.md) · [v1.1.0 router and server checks](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 retry](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 builds and verification jobs](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.3.0 · High performance
+
+[Router checks](https://github.com/nxtrace/ECMPilot/actions/runs/51864070128) covered OpenWrt 24.10.8 and 25.12.7 and ImmortalWrt 24.10.7 and 25.12.2. All four x86_64 guests preserved their settings through upgrades and rollbacks with High performance off by default. All 288 burst connections succeeded after upgrade. Of these, 116 used preferred ports and 172 used ordinary ports when the pools ran out.
+
+On OpenWrt 25.12.7 with 256, 384, 512 and 1024 MiB, no probes started during the memory pause. Each guest recovered in two steps. With default settings the peak sampled service CPU was 0.756% of one core and peak sampled service RSS was 12.95 MiB. Separate checks for High performance covered brief spikes, consecutive overload samples, immediate stops and staged recovery.
+
+Across 16 ARM64 guests, 1,536 initial probes connected. All guests used a preferred port and reported zero conflicts. The first OpenWrt 24.10.8 Cortex-A72 guest timed out before returning a result. A [targeted retry](https://github.com/nxtrace/ECMPilot/actions/runs/51867595362) passed at the same commit with the same QEMU clock and limits. These functional checks leave physical ARM64 boards, hardware offload and hardware throughput unverified.
+
 ## v1.2.1 · Live handshakes and version checks
 
 [Router checks](https://github.com/nxtrace/ECMPilot/actions/runs/50886704244) covered OpenWrt 24.10.8 and 25.12.7 and ImmortalWrt 24.10.7 and 25.12.2. All four x86_64 images retained settings across upgrades and rollbacks. After upgrade, all 288 connections in two-target bursts succeeded. Of these, 120 received preferred ports and 168 received ordinary ports after the pools emptied.

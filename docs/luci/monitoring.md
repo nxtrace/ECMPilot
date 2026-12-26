@@ -12,23 +12,27 @@ Cards show current values. Charts track CPU and peak memory over time. In this s
 
 | Protection metric | Warning | Hard pause |
 | --- | ---: | ---: |
-| Service CPU, one core | ≥ 5% | ≥ 10% |
+| Service CPU, one core · default | ≥ 5% | ≥ 10% |
+| Service CPU, one core · High performance | ≥ 20% | ≥ 40% |
 | Service resident memory | ≥ 24 MiB | ≥ 32 MiB |
 | System CPU, average | ≥ 75% | ≥ 90% |
-| Highest per-core soft IRQ | ≥ 60% | ≥ 80% |
+| Highest per-core soft IRQ · default | ≥ 60% | ≥ 80% |
+| Highest per-core soft IRQ · High performance | ≥ 80% | ≥ 95% |
 | Available memory, [by RAM tier](../compatibility.md#memory-tiers) | Below 64–256 MiB | Below 32–128 MiB |
 | Conntrack utilization | ≥ 60% | ≥ 80% |
 
-Every 3 consecutive warnings lower the rate and concurrency by one step, from 8 to 4 to 2. The minimum gaps are 126, 252 and 505 ms. A hard limit or an unreadable Conntrack limit pauses probes and preferred assignments. New connections can use ordinary ports. Existing mappings stay in place.
+Every 3 consecutive warnings lower the shared rate and concurrency by one step. The limits of 8, 4 and 2 correspond to gaps of 126, 252 and 505 ms. A pause stops probes and preferred assignments. New connections use ordinary ports and existing mappings stay in place.
 
-Each step requires 5 continuously healthy minutes. A pause clears to 2, then 4. Only unfinished warm-up can return to 8. A new warning restarts the timer.
+By default, any hard limit pauses work immediately. In High performance mode, service CPU or per-core soft IRQ must reach a hard limit for 3 consecutive samples, taken 4 seconds apart. System CPU, memory, Conntrack usage and an unreadable Conntrack limit still trigger immediate protection.
+
+Each recovery step requires 5 healthy minutes by default or 30 healthy seconds in High performance mode. After a pause, the cap rises to 2, then 4. High performance or unfinished warm-up allows the next step to 8. A new warning restarts the timer.
 
 ## Probe cost
 
 | Field | Meaning |
 | --- | --- |
 | Global rate | Starts in the last 60 seconds divided by 60. The average can briefly exceed 4 as warm-up ends. |
-| Concurrency | Active probes and current cap. The shared cap is 8 during warm-up and 4 in normal operation. |
+| Concurrency | Active probes and current cap. The shared cap is 8 during warm-up and 4 for routine work, or 8 throughout in High performance mode. |
 | Traffic today | Metered transmit and receive bytes since midnight on the router |
 | Metered today | Metered attempts divided by all probe attempts. With partial coverage, the displayed byte total covers only metered probes |
 | WAN table | Bytes sent and received, retests and metering coverage over the selected period. The period may differ from today |

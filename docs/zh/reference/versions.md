@@ -8,7 +8,8 @@
 
 | 用途 | 核心 | LuCI | 面板 API |
 | --- | --- | --- | --- |
-| [完整套件 v1.2.1](../download.md) · 中位收益与握手异常 | `1.2.1-r1` | `1.2.1-r1`，双语 | 1 |
+| [完整套件 v1.3.0](../download.md) · 高性能模式 | `1.3.0-r1` | `1.3.0-r1`，双语 | 1 |
+| [完整套件 v1.2.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.1) · 中位收益与握手异常 | `1.2.1-r1` | `1.2.1-r1`，双语 | 1 |
 | [完整套件 v1.2.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.0) · 安装脚本与配置向导 | `1.2.0-r1` | `1.2.0-r1`，双语 | 1 |
 | [完整套件 v1.1.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.1.0) · 可选锚定 | `1.1.0-r1` | `1.1.0-r1`，双语 | 1 |
 | [完整套件 v1.0.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1) | `1.0.1-r1` | `1.0.1-r1`，双语 | 1 |
@@ -21,7 +22,7 @@
 
 以下 JSON Schema 2020-12 说明管理接口的规范化数据。构建时对照 Go 定义核对字段名和数据类型。原始备份与 UCI 文本使用其他格式。
 
-- [config.schema.json](https://ecmpilot.nxtrace.org/schemas/config.schema.json) 对应 `config`，包含 `main` 和 `targets`。服务对象开放 `enabled`、`stock`、`exclude_preferred_ports` 和 `dns_interval`。v1.1.0 另有 `anchor_limit`、`anchor_wan_limit`。
+- [config.schema.json](https://ecmpilot.nxtrace.org/schemas/config.schema.json) 对应 `config`，包含 `main` 和 `targets`。服务对象开放 `enabled`、`stock`、`exclude_preferred_ports` 和 `dns_interval`。v1.1.0 另有 `anchor_limit`、`anchor_wan_limit`。v1.3.0 增加可选布尔值 `high_performance`，省略时为 `false`。
 - [targets.schema.json](https://ecmpilot.nxtrace.org/schemas/targets.schema.json) 对应 `config.targets` 数组。目标的 `stock` 为 0 表示继承全局下限。未设置 `anchor_enabled` 时保持关闭。LuCI 批量文本导入另有格式。
 - [versions.schema.json](https://ecmpilot.nxtrace.org/schemas/versions.schema.json) 对应 `versions` 响应。`rows` 最多 10 条，含 `id`、Unix 秒时间戳 `at` 及目标数 `count`。不含私有配置正文。
 

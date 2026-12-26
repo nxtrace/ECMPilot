@@ -1,6 +1,6 @@
 # Service options
 
-One named `config service 'main'` in `/etc/config/ecmp_optimizer` controls all targets. Values follow v1.2.1. Kits through v1.0.1 lack anchor options. UCI stores values as strings. The types describe how they are interpreted.
+One named `config service 'main'` in `/etc/config/ecmp_optimizer` controls all targets. Values follow v1.3.0. Kits through v1.0.1 lack anchor options. UCI stores values as strings. The types describe how they are interpreted.
 
 `—` means unset.
 
@@ -12,6 +12,16 @@ One named `config service 'main'` in `/etc/config/ecmp_optimizer` controls all t
 | --- | --- | --- | --- |
 | `enabled` | `0 / 1` | `0` | Enable on reload. Also enable the init script for startup at boot. Stopping leaves ordinary-port isolation in place. |
 | `mode` | `observe / pilot / live` | `live` | Default mode for targets with no override. Set observe explicitly for a new installation. UCI only. |
+
+<a id="high-performance"></a>
+
+## High performance mode
+
+| Option | Type or values | Default | Effect and limits |
+| --- | --- | --- | --- |
+| `high_performance` | `0 / 1` | `0` | Available since v1.3.0. Raise routine probe starts from 4 to 8 per second and concurrency from 4 to 8. |
+
+Toggle this option under **Settings → General** and apply. All targets share the limit. Each target still has at most 4 starts per second and 2 in flight. Switching preserves ready ports and existing connections. [Protection and recovery](../advanced/resources.md)
 
 <a id="stock"></a>
 
