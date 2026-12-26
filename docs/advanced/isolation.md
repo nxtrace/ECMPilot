@@ -15,4 +15,6 @@ Check port forwards, inbound services, hairpin rules and other source NAT polici
 
 Run `nft list table ip ecmp_optimizer` and check the target’s `conflicts` and `fallback_empty` counters. Nine missed lookups on one connection cause a fallback. Compare the assigned port with the one seen by the server to [check for upstream rewriting](../troubleshooting/nat.md).
 
+For repeated fallback with stock available, inspect the target’s `ports_*` map with `nft -n list table ip ecmp_optimizer`. Keys are slot numbers from 0 to 511. With `type mark`, nft may display slot 1 as `0x00000001`. For out-of-range keys such as `16777216` on older rules, save the output of `nft -v` and [the error preceding the exit](../troubleshooting/logs.md).
+
 Disable only the affected target during a conflict. Review exclusions and the remaining capacity before enabling it again. Do not flush Conntrack. Stopping the whole process leaves ordinary isolation until [withdrawal](../start/uninstall.md).

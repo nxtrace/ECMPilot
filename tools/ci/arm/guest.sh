@@ -190,7 +190,7 @@ while :; do
         guard=$(field reading guard)
         echo "CI_LEARN $(field reading targets.lab.initial) ${guard:-clear}"
     fi
-    [ "$available" -gt 0 ] && break
+    [ "$(field reading targets.lab.contiguous)" -ge 2 ] && break
     i=$((i+1))
     test "$i" -le 190
     sleep 4
@@ -206,13 +206,18 @@ port=$(awk -F '[: ]' 'NR==1 && $1=="198.51.100.1" {print $2}' preferred.log)
 test "$port" -ge 61000
 test "$port" -le 65535
 test $((port%2)) = 0
+# Key zero still matches with swapped byte order. Check the next key on the wire.
+ip netns exec client ./peer once 32503 | awk -F '[: ]' -v first="$port" '
+    NR==1 && $1=="198.51.100.1" && $2>=61000 && $2<=65535 && $2%2==0 && $2!=first && $4==1 {ok=1}
+    END {exit !ok}'
 sleep 4
 ubus -t 15 -S call ecmp-optimizer status > after
 conflicts=$(field after targets.lab.conflicts)
 test "$conflicts" = 0
-test "$(field after targets.lab.issued)" = 1
+test "$(field after targets.lab.issued)" = 2
+test "$(field after targets.lab.fallback_empty)" = 0
 test "$(field after targets.lab.fallback_inactive)" = 1
-test "$(field after targets.lab.stats.optimized.Connected)" = 1
+test "$(field after targets.lab.stats.optimized.Connected)" = 2
 test "$(field after targets.lab.stats.ordinary.Connected)" = 1
 phase=continuity
 "$init" stop
