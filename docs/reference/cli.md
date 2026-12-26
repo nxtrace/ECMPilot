@@ -1,6 +1,6 @@
 # Commands and RPC
 
-These commands describe v1.3.0 and panel API 1. Keep command output local. Snapshots include endpoints and configuration metadata. The status fields `probe_warmup` and `probe_limit` show warm-up and the current cap. In `system`, compare `AvailableKiB` with `MemoryWarnKiB` and `MemoryStopKiB`. The tier uses `MemTotalKiB`. `system.HighPerformance` identifies the active mode. When `probe_warmup` is `false` and the service is operating without throttling, `probe_limit` is 8 with this mode enabled and 4 otherwise.
+These commands describe v1.4.0 and panel API 1. Keep command output local. Snapshots include endpoints and configuration metadata. The status fields `probe_warmup` and `probe_limit` show warm-up and the current cap. In `system`, compare `AvailableKiB` with `MemoryWarnKiB` and `MemoryStopKiB`. The tier uses `MemTotalKiB`. `system.HighPerformance` identifies the active mode. When `probe_warmup` is `false` and the service is operating without throttling, `probe_limit` is 8 with this mode enabled and 4 otherwise.
 
 ## Read current status
 
@@ -16,7 +16,7 @@ The final command requires the panel. The core `status` method takes no argument
 
 Core `history` accepts `kind` (default `target`, also `resource`, `daily`, `event`), optional `target` name, exclusive `before` in Unix seconds, `offset` starting at 0 and `limit` default 32, range 1–128. Use `next` as the next offset with the same filters.
 
-Since v1.2.1, the `package_version` field in core status identifies the running binary. After updating both packages, check for `1.3.0-r1` and `compatible: true` in the panel snapshot. The panel blocks writes while an older core still runs.
+Since v1.2.1, the `package_version` field in core status identifies the running binary. After updating both packages, check for `1.4.0-r1` and `compatible: true` in the panel snapshot. The panel blocks writes while an older core still runs.
 
 ## Service controls
 
@@ -31,7 +31,7 @@ Use `/etc/init.d/ecmp-optimizer` with one action. No additional flags are needed
 | `restart` | Rebuild the pool. New arrivals can use ordinary ports during warm-up. |
 | `withdraw` | Remove the plugin table only after shutdown. See [removal](../start/uninstall.md). |
 
-The service launches `/usr/sbin/ecmp-optimizer` without arguments. Besides the planned upgrade command below, the positional forms are `withdraw`, `legacy-target` (legacy target history stream) and `panel` (internal JSON over standard input). The latter takes `kind` with `target`, `wan`, `from`, `to`, `port` and `action` as applicable. Kinds include `version`, `resource`, `target`, `daily`, `event`, `ports`, `timeline` and `command`. Use LuCI for state changes to retain preview and permission checks.
+The service launches `/usr/sbin/ecmp-optimizer` without arguments. Besides the planned upgrade command below, the positional forms are `withdraw`, `legacy-target` (legacy target history stream) and `panel` (internal JSON over standard input). The latter takes `kind` with `target`, `wan`, `from`, `to`, `port` and `action` as applicable. Kinds include `version`, `resource`, `target`, `daily`, `event`, `ports`, `connections`, `timeline` and `command`. Use LuCI for state changes to retain preview and permission checks.
 
 <a id="pool-handoff"></a>
 
@@ -59,14 +59,16 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"target\",\"limit\":8
 
 - `snapshot` reports compatibility, settings and current status. `history` needs `kind` set to `resource`, `target`, `daily`, `event` or `handshakes`. Only target history accepts `bins: true`.
 - `distribution` and `decay` aggregate target data. `ports` and `timeline` require a known `target`. Only timeline takes a specific `port`, 61000–65535.
+- `connections` takes a target name in `target` and returns up to 512 established connections. `source` includes the original port. `port` is the WAN port. `at` and `rtt` give the handshake time and milliseconds. `retransmit` marks a repeated SYN. `previousAt` and `previous` refer only to port history.
 - Use optional `target` and `wan` names where applicable. Resource data is global. `from` is inclusive, `to` exclusive. Both are Unix seconds. Defaults span 86400 seconds ending at now + 1. The range may span up to 91 days and end up to 86400 seconds ahead of the router clock.
 - `step` ranges from 0 to 86400 seconds. Resource and target minimums are 60 and 900. Other views ignore it. `offset` is 0–2000000. `limit` defaults to 128 and is capped at 512.
 
 Target history carries paired medians in `Typical`. `Optimized.Slow` requires complete latency coverage. Treat missing values as unknown.
 
-Only the read-only LuCI `history` method accepts `handshakes`. It requires a current target and a compatible running core. Use only `target`, `from`, `to` and `limit` as filters. The default is the last 24 hours. Start within the last 7 days, request at most 86401 seconds and expect at most 50 anomalies. Replace `demo` with the target section name.
+Only the read-only LuCI `history` method accepts `handshakes`. It requires a current target and a compatible running core. Use only `target`, `from`, `to` and `limit` as filters. The default is the last 24 hours. Start within the last 7 days, request at most 86401 seconds and expect at most 50 anomalies. These commands list open connections and handshake anomalies, respectively. Replace `demo` with the target section name.
 
 ```sh
+ubus call luci.ecmp_optimizer connections '{"data":"{\"target\":\"demo\"}"}'
 ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"handshakes\",\"target\":\"demo\",\"limit\":8}"}'
 ```
 
@@ -83,6 +85,6 @@ ubus call luci.ecmp_optimizer history '{"data":"{\"kind\":\"handshakes\",\"targe
 
 Do not share proofs or replay writes after a conflict. Reconcile pending UCI edits and verify [version compatibility](versions.md).
 
-The v1.3.0 setup wizard passes the same `setup_ipv4` to `preview` and `apply`. Both require the selected WAN to be up with the same device and IPv4 address. Regular edits omit this field so an offline target can still be disabled.
+The v1.4.0 setup wizard passes the same `setup_ipv4` to `preview` and `apply`. Both require the selected WAN to be up with the same device and IPv4 address. Regular edits omit this field so an offline target can still be disabled.
 
 Version v1.1.0 adds manual `anchor_check` with `revision`, `confirm: true` and `target`. Omit `port`. Configure both echo endpoints and enable anchoring on this target first. After acceptance read `anchor.check`. See the [TCP check](../guide/cgnat.md#tcp-check).

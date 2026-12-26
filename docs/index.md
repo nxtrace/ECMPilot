@@ -19,7 +19,7 @@ If the mapping expires on disconnect, experimental TCP port anchoring may help. 
 
 ## What changes
 
-Routing selects the WAN first. Only matching new IPv4 TCP connections use the pool. An empty slot results in immediate ordinary NAT. Selection may offer no gain if latency differences do not persist. [How it works](design.md)
+Routing selects the WAN first. Only matching new IPv4 TCP connections use the pool. Each connection can skip up to eight empty slots before ordinary NAT takes over. Selection may offer no gain if latency differences do not persist. [How it works](design.md)
 
 ## 24 hours in production
 

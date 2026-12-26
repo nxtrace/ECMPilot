@@ -39,6 +39,7 @@ ECMPilot Anchor 仅安装在获准使用的 Linux 主机上。使用默认的两
 | 发布与校验 | 公钥 SHA-256 |
 | --- | --- |
 <!-- release-key -->
+| [完整套件 v1.3.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.3.0) | `b24c53bd1a4d279653ccd4dc6ad680aa3e58f8dbba598c79b83e30f83a1fb68a` |
 | [完整套件 v1.2.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.1) | `0f4ad38b2f57db7e29e0b93e274f41a2ffe4b4dfb59c40c09f51dd1b1d077159` |
 | [完整套件 v1.2.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.0) | `8b3b8bc834f507a9972a4ec310e6577e73afd85d2ce654f38b7e874cf2c9b9e6` |
 | [完整套件 v1.1.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.1.0) | `fbf5babe44299d989081eb6d964819ab622346bb5db062f7b71f975c89ba436a` |

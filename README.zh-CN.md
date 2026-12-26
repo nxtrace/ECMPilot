@@ -55,9 +55,9 @@
 | --- | --- |
 | `ecmp-optimizer` | 独立 Go 服务、UCI、procd 和 ubus |
 | `luci-app-ecmp-optimizer` | 可选 LuCI 包，含 Vue / Naive UI 新版与经典版 |
-| `ECMPilot-v1.3.0-<arch>.tar.gz` | APK、IPK、签名校验文件和安装脚本 |
+| `ECMPilot-v1.4.0-<arch>.tar.gz` | APK、IPK、签名校验文件和安装脚本 |
 
-- **安装 v1.3.0** · [一键安装](https://ecmpilot.nxtrace.org/zh/install#quick-install) · [AI 辅助](https://ecmpilot.nxtrace.org/zh/install#ai-install) · [手动与离线](https://ecmpilot.nxtrace.org/zh/install#manual-install)。核心与可选 LuCI 均为 `1.3.0-r1`，新装默认关闭。
+- **安装 v1.4.0** · [一键安装](https://ecmpilot.nxtrace.org/zh/install#quick-install) · [AI 辅助](https://ecmpilot.nxtrace.org/zh/install#ai-install) · [手动与离线](https://ecmpilot.nxtrace.org/zh/install#manual-install)。核心与可选 LuCI 均为 `1.4.0-r1`，新装默认关闭。
 - **首次配置**进入 **服务 > ECMPilot**，用[配置向导](https://ecmpilot.nxtrace.org/zh/start/first-target#guided-setup)核对出口并启用观察。单独确认优选后，新建 TCP 连接验证分配。
 - **仅更新 v1.0.0 面板 · x86_64**可用 [LuCI 1.0.0-r2](https://github.com/nxtrace/ECMPilot/releases/tag/luci-v1.0.0-r2) 增加双语帮助。要求已安装的核心和面板均为 `1.0.0-r1`。请使用[面板更新专用公钥与回退步骤](docs/zh/start/upgrade.md)。
 

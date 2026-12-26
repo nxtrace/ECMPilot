@@ -79,6 +79,6 @@ config target 'busy_rpc'
 
 ## Verify and recover
 
-Enable one target at a time. During peak traffic compare the increases in `fallback_empty` and `issued` with the lowest observed `available`. Check occupied and cooling ports, active probes and load protection. A later positive count cannot rule out an empty slot at the time of assignment.
+Enable one target at a time. During peak traffic compare the increases in `fallback_empty` and `issued` with the lowest observed `available`. Check occupied and cooling ports, active probes and load protection. Check `contiguous` at the cursor. Compare the increase in `recovered` with the number of connections that exhausted all nine lookups.
 
 Reduce that target's floor or disable the latest additions when probe work grows without useful coverage. Verify the earlier targets and established sessions. Keep the global rate and resource limits intact.

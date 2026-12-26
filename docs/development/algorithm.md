@@ -14,15 +14,15 @@ In [quality.go](../../packages/ecmp-optimizer/quality.go), sort the `n` valid ob
 
 A successful measurement is only one condition for [adding a port to the pool](../../packages/ecmp-optimizer/pool.go). The pool also checks the WAN and destination, existing mappings, cooldown, reservations and time to expiry. Check existing connections separately to verify their NAT bindings.
 
-The counters distinguish an empty slot at the cursor from an inactive pool. A slot can be assigned only once. The [business hit denominator](../evaluation/metrics.md#hit-rate) includes both forms of fallback. A control timeout supplies no RTT. Retain it in the failure count.
+The counters distinguish exhausting the lookup limit from an inactive pool. A slot can be assigned only once. The [business hit denominator](../evaluation/metrics.md#hit-rate) includes both forms of fallback. A control timeout supplies no RTT. Retain it in the failure count.
 
 ## Replenishment and startup
 
-The following scheduling changes apply from v1.0.1.
+Since v1.4.0 each matching initial SYN can make up to nine lookups. All attempts share a single atomic cursor. A successful assignment ends the search. A connection that skips one or more gaps counts once in both `issued` and `recovered`. Nine misses count once in `fallback_empty`. The cursor counts positions, including holes. Concurrent connections can interleave their lookups.
 
-The kernel consumes map entries in order. A free port farther down the queue cannot cover an empty entry at the cursor. The publisher fills gaps in place and keeps up to 8 qualified replacements when at least 16 entries are available. It never moves an unspent port to another live entry. A new SYN may have consumed the old entry while the update was being prepared.
+With at least 16 ready entries, the publisher fills gaps in place and can hold up to eight spares for the next 180 seconds. It never moves an unspent port to another live entry. A concurrent SYN may have consumed that entry before the update commits.
 
-The scheduler checks the next 16 positions for expiry within 180 seconds. During the second half of a normal 15-minute interval, it can bring the next retest forward when at least 3 entries are about to expire and the gaps plus expiring entries outnumber the replacements. This requires a full batch of 8 eligible candidates. The batch uses the next scheduled round, adds no exploration and leaves the 125-second cooldown in place. A burst or a change in the RTT distribution can still cause ordinary fallback.
+Within ten minutes of a regular round, the scheduler looks ten minutes ahead across the next 16 positions. When at least half the goal remains, it can advance the round if there is a gap or at least three expiring entries and reserves cannot cover them. A full batch of eight candidates can finish cooling first. With fewer candidates it retests those ready and can explore 16–40 ports, subject to available ports and existing limits. New percentile candidates need an independent confirmation after cooldown. The 125-second reuse guard and shared rate limits still apply.
 
 Eligible targets start in descending order of today’s new connections for the same WAN, source address and destination. At 8, 4 or 2 starts per second, the next target waits at least 15, 30 or 58 seconds after the last actual admission. A pause does not accumulate launch credits. The 125-second reuse guard still applies.
 

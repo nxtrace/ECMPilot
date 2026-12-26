@@ -39,6 +39,7 @@ Keep each release in its own directory. Download the archive, `SHA256SUMS`, `SHA
 | Release and verification files | Public key SHA-256 |
 | --- | --- |
 <!-- release-key -->
+| [Full kit v1.3.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.3.0) | `b24c53bd1a4d279653ccd4dc6ad680aa3e58f8dbba598c79b83e30f83a1fb68a` |
 | [Full kit v1.2.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.1) | `0f4ad38b2f57db7e29e0b93e274f41a2ffe4b4dfb59c40c09f51dd1b1d077159` |
 | [Full kit v1.2.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.0) | `8b3b8bc834f507a9972a4ec310e6577e73afd85d2ce654f38b7e874cf2c9b9e6` |
 | [Full kit v1.1.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.1.0) | `fbf5babe44299d989081eb6d964819ab622346bb5db062f7b71f975c89ba436a` |

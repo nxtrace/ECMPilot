@@ -8,7 +8,8 @@
 
 | 用途 | 核心 | LuCI | 面板 API |
 | --- | --- | --- | --- |
-| [完整套件 v1.3.0](../download.md) · 高性能模式 | `1.3.0-r1` | `1.3.0-r1`，双语 | 1 |
+| [完整套件 v1.4.0](../download.md) · 在用连接与空位补充 | `1.4.0-r1` | `1.4.0-r1`，双语 | 1 |
+| [完整套件 v1.3.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.3.0) · 高性能模式 | `1.3.0-r1` | `1.3.0-r1`，双语 | 1 |
 | [完整套件 v1.2.1](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.1) · 中位收益与握手异常 | `1.2.1-r1` | `1.2.1-r1`，双语 | 1 |
 | [完整套件 v1.2.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.2.0) · 安装脚本与配置向导 | `1.2.0-r1` | `1.2.0-r1`，双语 | 1 |
 | [完整套件 v1.1.0](https://github.com/nxtrace/ECMPilot/releases/tag/v1.1.0) · 可选锚定 | `1.1.0-r1` | `1.1.0-r1`，双语 | 1 |

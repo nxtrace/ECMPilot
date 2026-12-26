@@ -4,7 +4,7 @@
 
 使用独立 Linux 构建机。参考环境为 Go 1.27.5、Node.js 24、npm 11、Python 3.12、Git、OpenSSL 3 和 GNU tar。安装 C 工具链、CMake、Meson、Ninja、pkg-config、OpenSSL 和 zlib 开发包、curl、zstd、fakeroot。Ubuntu 包名见工作流。Go 模块声明最低 Go 1.23，使用标准库和本地管理模块。
 
-检出对应版本的干净源码，或按签名清单验证后解压 `ECMPilot-v1.3.0-source.tar.gz`。在项目根目录执行命令。签名密钥保存在源码树以外的新目录。
+检出对应版本的干净源码，或按签名清单验证后解压 `ECMPilot-v1.4.0-source.tar.gz`。在项目根目录执行命令。签名密钥保存在源码树以外的新目录。
 
 ```sh
 set -eu

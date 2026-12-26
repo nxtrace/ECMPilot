@@ -51,7 +51,9 @@ Take differences of cumulative counters over one uninterrupted target lifetime. 
 | Counter | Counted event |
 | --- | --- |
 | `issued` | A successful preferred lookup, including controlled pilot allocations |
-| `fallback_empty` | A live lookup reached a missing slot |
+| `fallback_empty` | No port found within the lookup limit. |
+| `recovered` | Connections assigned after a miss. Already included in `issued`. |
+| `contiguous` | Current ready entries before the first gap. |
 | `fallback_inactive` | Ordinary NAT because selection was bypassed, including warm-up, observation and lease expiry |
 | `non_initial`, `probe_nat` | Non-initial traffic and marked probes, outside the business denominator |
 

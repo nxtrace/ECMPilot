@@ -13,6 +13,6 @@ Check port forwards, inbound services, hairpin rules and other source NAT polici
 
 ## Observe a collision safely
 
-Run `nft list table ip ecmp_optimizer` and check the target’s `conflicts` and `fallback_empty` counters. An empty slot can also cause a fallback. Compare the assigned port with the one seen by the server to [check for upstream rewriting](../troubleshooting/nat.md).
+Run `nft list table ip ecmp_optimizer` and check the target’s `conflicts` and `fallback_empty` counters. Nine missed lookups on one connection cause a fallback. Compare the assigned port with the one seen by the server to [check for upstream rewriting](../troubleshooting/nat.md).
 
 Disable only the affected target during a conflict. Review exclusions and the remaining capacity before enabling it again. Do not flush Conntrack. Stopping the whole process leaves ordinary isolation until [withdrawal](../start/uninstall.md).

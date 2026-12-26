@@ -1,5 +1,12 @@
 # Release history
 
+## v1.4.0 · Open connections and slot recovery
+
+- Open a target’s **Status** or **Port pool** to match each established connection’s original address and port to its WAN port. Both LuCI interfaces separate preferred and ordinary ports. Search either port or follow a preferred port to its history.
+- Read the handshake RTT and time for the current connection. Retransmitted or unobserved handshakes stay unmeasured. A previous handshake on the same port is labeled separately. Live client addresses stay out of status snapshots and history.
+- A new connection can skip up to eight vacant positions on the same allocation cursor. See how many assignments recovered after a gap and how many ports are ready before the next gap.
+- Check the next 16 positions up to ten minutes ahead. An early round can use a partial retest batch and start a small discovery batch. Probe rate limits and the 125-second reuse guard are unchanged.
+
 ## v1.3.0 · High performance
 
 - Turn on [High performance](../reference/global.md#high-performance) to raise the shared routine limits from 4 to 8 probe starts per second and from 4 to 8 in flight. Existing installations keep their current limits.

@@ -1,6 +1,6 @@
 # Available stock stays at zero
 
-Check the mode. Observe can have candidates and spares while the ready count stays at zero. In Live, an empty slot causes a fallback even when later slots are ready.
+Check the mode. Observe can have candidates and spares while the ready count stays at zero. Since v1.4.0 each connection in Live can skip up to eight empty slots. A ninth miss sends the connection through ordinary NAT.
 
 ## Check locally
 

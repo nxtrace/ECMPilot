@@ -28,4 +28,4 @@ v1.1.0 起支持[计划内库存交接](../reference/cli.md#pool-handoff)。首�
 
 满足条件的缺货或持续压力可使目标值从 32 升至 64，再到 128。连续一天充裕时可减半，最低回到配置下限。下限设为 128 就没有收缩空间。
 
-把两次补充之间的实测间隔填入[计算器](../evaluation/calculators.md#inventory)。分别检查可用端口 `available` 和备用端口 `spare`。轮到的端口位置为空时，当次连接立即回退，即使后面还有可用端口。[排查库存空位](../troubleshooting/inventory.md)。
+把两次补充之间的实测间隔填入[计算器](../evaluation/calculators.md#inventory)。分别检查可用端口 `available` 和备用端口 `spare`。每条连接最多跳过 8 个空位，`contiguous` 显示首个空位前的连续可用数。[排查库存空位](../troubleshooting/inventory.md)。

@@ -51,7 +51,9 @@
 | 计数器 | 计入事件 |
 | --- | --- |
 | `issued` | 成功分配优选端口，包含受控验证 |
-| `fallback_empty` | 启用优选后查到空槽 |
+| `fallback_empty` | 达到查询上限后仍未取到端口的连接数。 |
+| `recovered` | 跳过空位后命中的连接数，已包含在 `issued` 中。 |
+| `contiguous` | 当前从分配位置到首个空位之前连续可用的端口数。 |
 | `fallback_inactive` | 未进入优选，走普通 NAT，含预热、观察和租约失效 |
 | `non_initial`、`probe_nat` | 非初始报文与标记探测，不计入业务分母 |
 

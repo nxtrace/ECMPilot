@@ -2,6 +2,14 @@
 
 [System requirements](../compatibility.md) · [Pre-installation checklist](../start/preflight.md) · [v1.1.0 router and server checks](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 retry](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 builds and verification jobs](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.4.0 · Open connections and slot recovery
+
+[All 28 router checks](https://github.com/nxtrace/ECMPilot/actions/runs/51915445554) passed. Four x86_64 images retained settings across upgrades and rollbacks on OpenWrt 24.10.8 and 25.12.7 and ImmortalWrt 24.10.7 and 25.12.2. All 288 connections in the upgrade bursts succeeded. Of these, 122 used preferred ports and 166 used ordinary ports after exhausting the lookup limit.
+
+In a separate isolated NAT check with six concurrent connections, v1.3.0 assigned five preferred ports. With the same gaps, v1.4.0 assigned six. Nine unsuccessful lookups counted as one fallback. The open connection list matched the six established flows on the selected WAN, excluded the probe and the other WAN, and fell to five and then zero as the connections closed. Five entries had a measured handshake RTT. A connection already open when observation began had none.
+
+On OpenWrt 25.12.7 with 256, 384, 512 and 1024 MiB, no probes started during a memory pause. With default settings the peak sampled service CPU was 0.892% of one core and the peak service RSS was 12.79 MiB. On 16 ARM64 guests, 1,536 initial probes connected. Each guest used a preferred port with no conflicts. QEMU checks do not cover physical ARM64 boards or hardware offload.
+
 ## v1.3.0 · High performance
 
 [Router checks](https://github.com/nxtrace/ECMPilot/actions/runs/51864070128) covered OpenWrt 24.10.8 and 25.12.7 and ImmortalWrt 24.10.7 and 25.12.2. All four x86_64 guests preserved their settings through upgrades and rollbacks with High performance off by default. All 288 burst connections succeeded after upgrade. Of these, 116 used preferred ports and 172 used ordinary ports when the pools ran out.

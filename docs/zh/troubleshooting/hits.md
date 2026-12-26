@@ -13,7 +13,7 @@ nft list table ip ecmp_optimizer
 | --- | --- | --- |
 | 三项计数均不增长 | 连接复用、IPv6、UDP、DNAT 或出口不匹配 | 排查代理或 DNS 改动后的远端地址与端口，确认新建的是 IPv4 TCP 连接。 |
 | `fallback_inactive` 增加 | 当时未启用优选分配 | 检查 `observe`、`pilot` 来源限制、预热、保护状态和分配规则是否到期。 |
-| `fallback_empty` 增加 | 轮到的分配位置为空 | 检查[库存与冷却](inventory.md)。 |
+| `fallback_empty` 增加 | 同一连接查找 9 次均落空 | 检查[库存与冷却](inventory.md)。 |
 | `issued` 增加 | 本机分配成功 | 进一步核实服务端看到的源端口与握手结果。 |
 
 ## 升级后命中率下降

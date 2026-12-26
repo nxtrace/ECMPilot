@@ -26,4 +26,4 @@ Routine probes share 4 starts per second and 4 in flight by default. High perfor
 
 A qualifying miss or sustained pressure can double the target through 32, 64 and 128. Sustained surplus for a day can halve it, down to the configured floor. A floor of 128 removes this room to shrink.
 
-Enter the measured time between refills in the [calculator](../evaluation/calculators.md#inventory). Check both `available` and `spare`. A connection falls back if the next slot is empty, even when later slots contain usable ports. [Investigate a stock gap](../troubleshooting/inventory.md).
+Enter the measured time between refills in the [calculator](../evaluation/calculators.md#inventory). Check both `available` and `spare`. A connection can skip up to eight empty slots. Check `contiguous` for the length of the ready prefix. [Investigate a stock gap](../troubleshooting/inventory.md).

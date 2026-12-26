@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.0](docs/releases/v1.4.0.md)
+
+- Open a target’s **Status** or **Port pool** to match each established connection’s original address and port to its WAN port. Both LuCI interfaces separate preferred and ordinary ports. Search either port or follow a preferred port to its history.
+- Read the handshake RTT and time for the current connection. Retransmitted or unobserved handshakes stay unmeasured. A previous handshake on the same port is labeled separately. Live client addresses stay out of status snapshots and history.
+- A new connection can skip up to eight vacant positions on the same allocation cursor. See how many assignments recovered after a gap and how many ports are ready before the next gap.
+- Check the next 16 positions up to ten minutes ahead. An early round can use a partial retest batch and start a small discovery batch. Probe rate limits and the 125-second reuse guard are unchanged.
+
+- 在目标的**实时状态**和**端口库存**中查看已建立连接，核对发起地址、原始端口和出口端口。新版和经典版都可区分优选与普通，按任一端口查找，点击优选端口查看历史。
+- 显示本条连接的握手 RTT 和时间。重传或未捕获时不填实测值，同端口历史单独标注。客户端地址不写入状态快照和历史。
+- 新连接最多跳过 8 个空位。新增「跳空命中」和「连续可用」，分别统计补救成功的连接数和首个空位之前可发放的端口数。
+- 提前 10 分钟检查接下来的 16 个位置。候选不足时可先复测已就绪的端口，再按缺口小批量探索。沿用原探测速率上限和 125 秒冷却时间。
+
 ## [1.3.0](docs/releases/v1.3.0.md)
 
 - Turn on [High performance](docs/reference/global.md#high-performance) to raise the shared routine limits from 4 to 8 probe starts per second and from 4 to 8 in flight. Existing installations keep their current limits.

@@ -4,9 +4,17 @@
 
 Open **Target details → Port pool** to inspect WAN source ports. The remote service keeps its listening port. Search by source port or filter by state. Select a row to check RTT, last verification and last use.
 
-![Example pool with 34 tracked ports including 31 ready, two spare and one cooling](../assets/guide/en/ports.png)
+## Open connections
+
+Open **Status** or **Port pool** in a target, or select the connection count in the overview. Search the source address, original source port or translated WAN port. The list shows up to 512 established TCP connections on this WAN, excluding probes. Ports 61000–65535 are in the preferred range. A preferred port links to its history. An upstream NAT may translate the WAN port again.
+
+**Handshake RTT** is the time from the initial SYN to its reply at setup. It stays fixed while a connection carries traffic. Repeated or unobserved handshakes have no valid measurement. **Port history** identifies a separate handshake in the past 24 hours that predates the current process and matches the target, WAN, WAN address, remote endpoint and port. The live source address is never stored in port history.
+
+![Example showing five preferred connections and one ordinary connection. Source port 50001 maps to WAN port 62001 with a handshake RTT of 34.67 ms](../assets/guide/en/connections.png)
 
 ## Why the list is larger than the ready count
+
+![Example pool with 34 tracked ports including 31 ready, two spare and one cooling](../assets/guide/en/ports.png)
 
 In the simulation, **31 / 32** means 31 ports are ready against a goal of 32. The **34** rows include two spares and one cooling port.
 
@@ -41,6 +49,6 @@ In the example, port `61100` recorded a 90.57 ms live handshake after a 90.00 ms
 
 A port can have a measured RTT while cooling. The core enforces a 125-second cooldown and checks Conntrack, probe use and reservations. The quality check still applies when the timer ends. A qualifying live handshake without retransmission can refresh port quality. Staggered replacement starts after 45 minutes when suitable reserves exist. Quality expires 60 minutes after the qualifying measurement.
 
-When fallbacks occur despite available stock, compare assignment and fallback counts for the same period. The next slot may be empty even though later ones still hold ports. A refill may also have occurred since the fallback.
+Check **Ready before first gap** alongside total stock. **Recovered after a gap** counts successful assignments after a miss. A connection falls back if all nine lookups miss. Refills can change the counts before the next refresh.
 
 For recurring gaps, [check inventory](../troubleshooting/inventory.md), bursts of new connections, cooldowns, retest pass rates and protection status. Leave Conntrack intact. An upstream NAT may rewrite the source port. [Verify it at the server](../troubleshooting/nat.md).

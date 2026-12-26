@@ -13,6 +13,6 @@
 
 ## 安全核查冲突
 
-运行 `nft list table ip ecmp_optimizer`，查看该目标的 `conflicts` 和 `fallback_empty`。后者增加也可能只是分配位置为空。到服务端确认实际源端口，排除[上游改写](../troubleshooting/nat.md)。
+运行 `nft list table ip ecmp_optimizer`，查看该目标的 `conflicts` 和 `fallback_empty`。同一连接查找 9 次均落空，后者增加 1 次。到服务端确认实际源端口，排除[上游改写](../troubleshooting/nat.md)。
 
 发现冲突先停用受影响目标，核对排除项和剩余容量再启用。保留 Conntrack。停止整个进程会留下普通端口隔离，完整恢复需[撤销专表](../start/uninstall.md)。

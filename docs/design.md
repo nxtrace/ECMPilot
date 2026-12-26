@@ -8,7 +8,7 @@ Some networks use the TCP five-tuple to choose a path. ECMPilot compares source 
 
 1. Existing routing and policy rules choose the egress. In the IPv4 `ip ecmp_optimizer` table, a postrouting NAT chain at priority 98 matches the final device, destination address and TCP port. Replies, DNAT and established traffic bypass selection.
 2. During the ten-second lease, a matching initial SYN can take one slot. The kernel assigns the source port immediately, without waiting for a probe. Conntrack keeps the mapping for the connection.
-3. When a lookup misses, ordinary NAT takes over immediately. During observation, startup, a pause or lease expiry, new matches also use ordinary ports. Disabling the service leaves this isolation until [withdrawal](install.md#troubleshooting).
+3. After an empty lookup the kernel tries up to eight more positions before using ordinary NAT. During observation, startup, a pause or lease expiry, new matches also use ordinary ports. Disabling the service leaves this isolation until [withdrawal](install.md#troubleshooting).
 4. Every four seconds the service checks the WAN, Conntrack, allocation counters and available ports. It can remove or replace an unused slot atomically, leaving other slots in place.
 
 Preferred ports occupy 61000–65535. Ordinary allocation and random controls use 1024–60999. Both respect configured exclusions. Reserve ports needed by other mappings. Avoid competing source NAT for the same traffic and avoid reusing the probe mark `0x45434d50` in policy rules.
@@ -28,7 +28,7 @@ The configured floor is 32, 64 or 128. Repeated demand pressure or a confirmed m
 
 Each pool belongs to a target, WAN, outbound address and server endpoint. A new WAN address invalidates the old pool. Busy, excluded, pending, reserved and cooling ports are ineligible. A released port must clear Conntrack and the 125-second hold. A qualifying handshake without retransmission can renew its rating.
 
-With suitable spares, rotation starts after 45 minutes. Ratings expire at 60 minutes. A slot can be retired a little earlier to cover the allocation lease. If the next slot is empty the connection falls back, even when later slots hold usable ports.
+With suitable spares, rotation starts after 45 minutes. Ratings expire at 60 minutes. A slot can be retired a little earlier to cover the allocation lease. The next 16 positions are checked for gaps and upcoming expirations. [Replenishment](development/algorithm.md) can start up to ten minutes early.
 
 <a id="anchor"></a>
 
@@ -45,7 +45,9 @@ An anchor is shared across matching groups. The scheduler retains the original s
 | Field | Meaning |
 | --- | --- |
 | `issued` | Successful preferred lookups. Confirm end-to-end preservation on your server when upstream NAT may rewrite ports. |
-| `fallback_empty` | A live lookup missed a slot. |
+| `fallback_empty` | No port found within the lookup limit. |
+| `recovered` | Connections assigned after a miss. Already included in `issued`. |
+| `contiguous` | Current ready entries before the first gap. |
 | `fallback_inactive` | Selection was bypassed, including observation, pilot bypass and lease expiry. |
 | `non_initial`, `probe_nat` | Loose tracking of non-initial traffic and marked probes. Neither belongs in the business hit rate. |
 | `stock`, `available`, `spare`, `cooling` | Goal, unspent slots, eligible reserves and held inventory. |

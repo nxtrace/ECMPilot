@@ -6,6 +6,8 @@ Select a name in **Overview** or open **Details** from the row menu. Check the r
 
 ![Fictional Gateway on WAN A with separate values for the selected period and recent handshakes](../assets/guide/en/details.png)
 
+See [Open connections](ports.md) at the top of **Status**. The RTT is measured at setup. A connection can keep carrying traffic without adding a new point to the gain chart.
+
 ## Read the state
 
 | State | Meaning and next check |
