@@ -189,6 +189,9 @@ while :; do
     if [ "$available" -gt 0 ] || [ $((i%10)) = 0 ]; then
         guard=$(field reading guard)
         echo "CI_LEARN $(field reading targets.lab.initial) ${guard:-clear}"
+        if [ "$guard" = cpu ]; then
+            echo "CI_CPU core=$(field reading system.CPU) helper=$(field reading system.HelperCPU) service=$(field reading system.ServiceCPU) pressure=$(field reading system.Pressure)"
+        fi
     fi
     [ "$(field reading targets.lab.contiguous)" -ge 2 ] && break
     i=$((i+1))
