@@ -51,6 +51,8 @@ python3 tools/release.py --packages "$work/packages" --keys "$work/keys" --out "
 
 The release tool also builds both Linux Anchor binaries and archives. The installer pins the RSA public key digest for this release. Both usign and OpenSSL verify the same manifest. A [separate workflow](../.github/workflows/anchor-image.yml) packages the verified executables into a multi-platform image.
 
+Signed router kits include the automatic upgrade script and the historical key fingerprints in `packaging/rollback-keys`. After publication, `node tools/docs/release.mjs` verifies the release manifest and installers and appends the new fingerprint. Commit the file with the website metadata. Retain old entries for routers that skip releases.
+
 The source archive uses Git-tracked names. The release tool verifies each npm archive against `package-lock.json`. To reuse the verified npm archives, pass `--npm-cache /path/to/vendor/npm`. Keep private keys separate, never in packages, the checkout, CI artifacts or logs. A local build uses your key. Check the public-key fingerprint through an authenticated channel before installing.
 
 All Go builds remove local paths and VCS stamps. The default package timestamp is 1767225600. Retain the same tool versions, source and `SOURCE_DATE_EPOCH` when comparing builds. Different keys change signatures, public keys and signed archives. Compare IPK bytes and the unsigned content identity printed by `apk adbdump` on verified APKs, or compare the unpacked files.

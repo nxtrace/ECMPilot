@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased · 未发布
+
+- Scheduled updates verify a rollback kit before stopping the service, hand off eligible ports and check the running core and installed dashboard. A failed installation or health check restores the previous packages offline and disables further updates.
+- 自动更新在停服前验签回退包，交接仍可使用的优选端口，并核对核心和已装面板。安装或健康检查失败时自动离线回退，暂停后续更新。
+
 ## [1.5.1](docs/releases/v1.5.1.md) · [#4](https://github.com/nxtrace/ECMPilot/issues/4)
 
 - Correct the slot keys used to allocate preferred ports on affected nft 1.1.7 builds. This prevents missed lookups with ports still available and a service exit when refreshing a slot.

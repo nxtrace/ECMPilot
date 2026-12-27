@@ -12,7 +12,16 @@ Updates are off by default. Confirm **Settings → Maintenance → Enable auto-u
 
 Enabling updates trusts the stable tag, public key digest and installer digest in the [official release metadata](https://ecmpilot.nxtrace.org/releases.json). The router needs a correct clock, trusted CAs, `uclient-fetch` and `jsonfilter`. It verifies the GitHub downloads and signed manifest before running the new installer. Keep manual upgrades for independent review of each key.
 
-Updates may restart the service and sign you out of LuCI. Keep a configuration backup and the previous signed kit. Pending settings, insufficient space or failed verification defer installation. A manual recovery requirement disables automatic updates. Turn off updates before rolling back.
+Updates may restart the service and sign you out of LuCI. Keep a configuration backup and the previous signed kit. Turn off updates before rolling back manually.
+
+### Automatic update safeguards
+
+The signed installer in the **destination release** provides these safeguards. The v1.5.0 and v1.5.1 schedulers can use them directly. The installers already published with those two versions retain their original behavior.
+
+1. **Before stopping the service**, the installer checks the installed components and files and verifies both signed kits. The new kit pins the previous release key. An unavailable rollback kit, local program edits, pending settings or insufficient space defer the update. Allow at least 48 MiB free in `/tmp` and 64 MiB of available RAM. The installer requires `flock`.
+2. **During the switch**, the running core prepares a [port handoff](../reference/cli.md#pool-handoff) bound to the new executable's SHA-256. Established connections retain their mappings. Expired, anchored or otherwise ineligible inventory warms up again. New connections can use ordinary ports during warm-up.
+3. **After installation**, the installer checks package versions, files, configuration and boot settings. A previously running core must report successive fresh heartbeats from the same process and have its NAT chain in place. An installed LuCI dashboard must report compatibility. Individual offline or warming targets are allowed. Stopped services stay stopped.
+4. **If installation or health checks fail**, the installer restores the staged packages offline, checks the previous version and disables scheduled updates. Read the log before re-enabling them. Concurrent configuration changes or a failed recovery check require manual intervention. Save the logged `/tmp/ecmpilot-recovery.*` directory before rebooting. Power loss or reboot clears this temporary copy.
 
 | Command | Action |
 | --- | --- |
