@@ -51,6 +51,8 @@ python3 tools/release.py --packages "$work/packages" --keys "$work/keys" --out "
 
 发行工具同时构建两个 Linux 架构的 Anchor 独立程序与压缩包，安装脚本固定该版 RSA 公钥摘要。usign 和 OpenSSL 验证同一份清单。镜像由[独立工作流](../../.github/workflows/anchor-image.yml)读取已验签的程序打包。
 
+路由器签名套件包含自动升级脚本和 `packaging/rollback-keys` 中的历史公钥指纹。正式发布后，`node tools/docs/release.mjs` 在核对发行清单及安装器后追加本版指纹。将该文件与官网更新清单一并提交，保留旧记录以支持跨版本回退。
+
 发行工具按 Git 跟踪清单收集源码，逐个对照 `package-lock.json` 核验依赖。可用 `--npm-cache /path/to/vendor/npm` 复用已核验的 npm 归档。私钥单独保存，禁止写入安装包、源码、CI 产物和日志。本机构建使用自己的签名，安装前通过可信渠道核实公钥指纹。
 
 Go 构建移除本地路径及版本库信息。默认包时间戳为 1767225600。比较构建时保持工具版本、源码和 `SOURCE_DATE_EPOCH` 一致。更换密钥会改变签名、公钥以及带签名的归档。可以比较 IPK 原始字节，核对已验签 APK 的 `apk adbdump` 内容标识，或直接比较解包后的文件。

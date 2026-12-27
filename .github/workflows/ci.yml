@@ -39,6 +39,9 @@ jobs:
           test -z "$(gofmt -l packages/ecmp-optimizer packages/luci-app-ecmp-optimizer/rpc)"
           go -C packages/ecmp-optimizer test ./...
           go -C packages/luci-app-ecmp-optimizer/rpc test ./...
+          sh -n packaging/install-router.sh
+          sh -n packages/ecmp-optimizer/files/usr/libexec/ecmpilot-update
+          sh tools/ci/auto-upgrade.sh
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             test "$GITHUB_REF_NAME" = "v$(cat VERSION)"
           fi

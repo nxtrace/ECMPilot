@@ -38,10 +38,19 @@ function publishedInstallers(tag, assets) {
     const router = routerAssets({ tag, assets })
     if (!router?.installer) throw Error('Unsupported router installer release')
     const bytes = download(routerScript)
+    const routerKey = sha256(download('ecmpilot.pub'))
     const expectedRouter = readFileSync('packaging/install-router.sh', 'utf8')
-      .replaceAll('@VERSION@', tag.slice(1)).replaceAll('@KEY_SHA256@', sha256(download('ecmpilot.pub')))
+      .replaceAll('@VERSION@', tag.slice(1)).replaceAll('@KEY_SHA256@', routerKey)
     if (!bytes.equals(Buffer.from(expectedRouter))) throw Error('Router installer differs from source')
     scripts.push([scriptPath, bytes])
+    // Preserve verified publisher pins for skipped releases in future signed kits.
+    const pins = 'packaging/rollback-keys'
+    const history = readFileSync(pins, 'utf8')
+    const entry = tag.slice(1) + ' ' + routerKey
+    const matches = history.split('\n').filter(line => line.startsWith(tag.slice(1) + ' '))
+    if (matches.length && (matches.length !== 1 || matches[0] !== entry))
+      throw Error('Conflicting rollback key for ' + tag)
+    if (!matches.length) scripts.push([pins, Buffer.from(history.trimEnd() + '\n' + entry + '\n')])
   }
   if (checking) {
     for (const [file, bytes] of scripts)

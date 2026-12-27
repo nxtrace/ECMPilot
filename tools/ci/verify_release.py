@@ -74,7 +74,7 @@ def identity(folder, name, arch):
 
 def check_kit(release, kit, arch):
     prefix = f"./ECMPilot-{VERSION}-{arch}/"
-    scripts = {"install.sh", "QUICKSTART.md"}
+    scripts = {"install.sh", "QUICKSTART.md", "auto-upgrade.sh", "rollback-keys"}
     with tempfile.TemporaryDirectory() as tmp, tarfile.open(release / kit) as archive:
         folder = Path(tmp)
         for entry in archive:
@@ -95,6 +95,13 @@ def check_kit(release, kit, arch):
 
 def check_router(release):
     router = (ROOT / "packaging/install-router.sh").read_text()
+    # Never publish a kit that cannot stage a rollback for the current stable release.
+    stable = json.loads((ROOT / "docs/public/releases.json").read_text())
+    previous = stable["tag"].removeprefix("v")
+    public_key, = (item["sha256"] for item in stable["assets"] if item["name"] == "ecmpilot.pub")
+    pins = (ROOT / "packaging/rollback-keys").read_text().splitlines()
+    require([line for line in pins if line.startswith(previous + " ")] == [previous + " " + public_key],
+            f"Missing or conflicting rollback key for {previous}")
     for key, name in [("core_deps", CORE), ("panel_deps", PANEL)]:
         expected = set(DEPS[name].split())
         if name == PANEL:

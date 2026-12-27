@@ -63,7 +63,7 @@ def kit(packages, version, revision, arch, keys):
         for name in (CORE, PANEL):
             for package in (f"{name}-{revision}-{arch}.apk", f"{name}_{revision}_{arch}.ipk"):
                 shutil.copyfile(packages / package, staging / package)
-        for script in ["QUICKSTART.md", "install.sh"]:
+        for script in ["QUICKSTART.md", "install.sh", "auto-upgrade.sh", "rollback-keys"]:
             text = (ROOT / "packaging" / script).read_text()
             text = text.replace("@ARCH@", arch).replace("@SEMVER@", version).replace("@VERSION@", revision)
             (staging / script).write_text(text)
