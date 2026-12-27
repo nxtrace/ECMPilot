@@ -171,7 +171,8 @@ def qemu(tmp, system, cpu, icount):
 
 def console(tmp, cmd, stage, expect, evidence):
     machine = cmd[cmd.index("-machine") + 1]
-    pi_clock = machine.startswith("raspi") and "-icount" in cmd
+    # The Pi and the single-core ImmortalWrt 24.10 guest can miss early input.
+    confirm_uart = "-icount" in cmd and (machine.startswith("raspi") or evidence.get("system") == "iw24")
     evidence["machine"] = machine
     proc = subprocess.Popen(cmd, cwd=tmp, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, bufsize=0)
@@ -196,10 +197,10 @@ def console(tmp, cmd, stage, expect, evidence):
             time.sleep(0.025)
 
     def launch(line):
-        if not pi_clock:
+        if not confirm_uart:
             send(line)
             return
-        # The Pi UART may drop bytes during boot. Only press Enter after
+        # The UART may drop bytes during boot. Only press Enter after
         # checking the entire echoed command, allowing for terminal wrapping.
         data = line.encode()
         for _ in range(3):
@@ -221,21 +222,21 @@ def console(tmp, cmd, stage, expect, evidence):
             offset = len(log)
             proc.stdin.write(b"\x03")
             wait(rb"root@.*?# ", 10, offset)
-        raise RuntimeError("Pi UART did not echo the full command")
+        raise RuntimeError("UART did not echo the full command")
 
     try:
-        wait(rb"Please press Enter|init complete|root@.*?# ", 360 if pi_clock else 180)
-        # Serial input may arrive while the Pi UART is still being initialized.
-        attempts = 6 if pi_clock else 1
+        wait(rb"Please press Enter|init complete|root@.*?# ", 360 if confirm_uart else 180)
+        # Serial input may arrive while the UART is still being initialized.
+        attempts = 6 if confirm_uart else 1
         for attempt in range(attempts):
             send("")
             try:
-                wait(rb"root@.*?# ", 20 if pi_clock else 45)
+                wait(rb"root@.*?# ", 20 if confirm_uart else 45)
                 break
             except RuntimeError:
                 if proc.poll() is not None or attempt + 1 == attempts:
                     raise
-        if pi_clock:
+        if confirm_uart:
             wait(rb"done loading kernel modules from /etc/modules\.d/", 90)
         time.sleep(0.4)
         for _ in range(3):

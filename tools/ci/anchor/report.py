@@ -130,7 +130,7 @@ def silent_evidence(directory, stages, samples):
     def published(phase, name):
         text = (directory/f'{phase}-nft.txt').read_text()
         section = text.split('map ports_'+name+' {', 1)[1].split('}', 1)[0]
-        return set(map(int, re.findall(r'\b\d+\s*:\s*(\d+)', section)))
+        return set(map(int, re.findall(r'\b(?:0x[0-9a-fA-F]+|\d+)\s*:\s*(\d+)', section)))
 
     before, after, down = [status(s)['targets'] for s in ('joint', 'withdrawn', 'group_down')]
     victim = int((directory/'victim.txt').read_text())

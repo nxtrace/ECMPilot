@@ -177,8 +177,9 @@ jobs:
               apt-get install -qq --no-install-recommends qemu-system-arm device-tree-compiler \
                 mtools curl ca-certificates python3 golang-go
               # Keep the accepted clock model for each board on full and targeted runs.
-              case "$ARCH:$SYSTEM" in
-                aarch64_cortex-a76:*|aarch64_generic:iw24) set -- ;;
+              # Host TCG load can keep the single-core generic guest above CPU recovery limits.
+              case "$ARCH" in
+                aarch64_cortex-a76) set -- ;;
                 *) set -- --icount ;;
               esac
               python3 tools/ci/arm/check.py "$@" --system "$SYSTEM" --arch "$ARCH" \

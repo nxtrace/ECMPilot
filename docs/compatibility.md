@@ -19,7 +19,7 @@ For OpenWrt and ImmortalWrt, match both `DISTRIB_RELEASE` and `DISTRIB_ARCH` in 
 
 Use Linux 6.6 or later with fw4, nftables NAT and Conntrack. Check kernel modules and package feeds on other patch releases. The installer checks architecture and release family. Verify the firmware and network stack separately.
 
-Use the [v1.5.0 kit](download.md) for a new installation or a full upgrade. Both packages are `1.5.0-r1`. The [standalone LuCI update](download.md#panel-update) only applies to the original `1.0.0-r1` pair.
+Use the [v1.5.1 kit](download.md) for a new installation or a full upgrade. Both packages are `1.5.1-r1`. The [standalone LuCI update](download.md#panel-update) only applies to the original `1.0.0-r1` pair.
 
 ## Experimental ARM64
 

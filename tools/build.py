@@ -152,7 +152,8 @@ def payload(stage, name, version, arch):
     for path in [stage, *stage.rglob("*")]:
         if path.is_symlink():
             raise SystemExit(f"Unexpected symlink: {path}")
-        executable = path.is_dir() or path == target or path.parent == stage / "etc/init.d"
+        executable = (path.is_dir() or path == target or path.parent == stage / "etc/init.d" or
+                      path == stage / "usr/libexec/ecmp-optimizer-start")
         path.chmod(0o755 if executable else 0o644)
         os.utime(path, (EPOCH, EPOCH))
 

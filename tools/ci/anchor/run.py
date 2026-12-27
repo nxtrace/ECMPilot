@@ -67,6 +67,7 @@ def programs(work, payload, args):
     build('pressure', FIXTURE.parent/'memory/fixture.go')
     build('ecmpilot-anchor', './cmd/ecmpilot-anchor')
     shutil.copyfile(CORE/'files/etc/init.d/ecmp-optimizer', payload/'init')
+    shutil.copyfile(CORE/'files/usr/libexec/ecmp-optimizer-start', payload/'ecmp-optimizer-start')
     shutil.copyfile(CORE/'files/usr/libexec/ecmp-status.uc', payload/'ecmp-status.uc')
     shutil.copyfile(FIXTURE/'exercise.sh', payload/'exercise.sh')
     if args.case in ('limits', 'silent'):

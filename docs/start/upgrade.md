@@ -1,6 +1,6 @@
 # Upgrade or roll back a package pair
 
-For [v1.5.0](../install.md), follow [In-place upgrade](#full-upgrade) to replace both packages. Bilingual help is included. The standalone LuCI update below applies only to the original x86_64 pair. A saved configuration can be restored separately in **Settings**.
+For [v1.5.1](../install.md), follow [In-place upgrade](#full-upgrade) to replace both packages. Bilingual help is included. The standalone LuCI update below applies only to the original x86_64 pair. A saved configuration can be restored separately in **Settings**.
 
 The header shows the running version while the core is online and its status is fresh. **Installed core** in Maintenance comes from the package database.
 

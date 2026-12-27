@@ -1,5 +1,11 @@
 # Release history
 
+## v1.5.1 · Port allocation and automatic recovery
+
+- Correct the slot keys used to allocate preferred ports on affected nft 1.1.7 builds. This prevents missed lookups with ports still available and a service exit when refreshing a slot.
+- An enabled core keeps retrying after an unexpected exit. The wait starts at 10 seconds, doubles up to 5 minutes and resets after 120 seconds of continuous operation. Stopping the service cancels the retry.
+- Keep the latest core and startup errors separately in RAM. Each root-only file holds up to 2 KiB and is cleared on reboot.
+
 ## v1.5.0 · Running version, automatic updates and SNAPSHOT
 
 - Both LuCI headers show the version reported by the running core. The version disappears when status expires. Maintenance lists the installed package separately.

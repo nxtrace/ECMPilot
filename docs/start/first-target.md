@@ -4,7 +4,7 @@ After the [pre-installation checks](preflight.md), choose one WAN and one servic
 
 ## Guided setup
 
-After a fresh v1.5.0 installation, open **Services → ECMPilot** with write access. The wizard opens with the default settings. **Skip** leaves the service and configuration untouched. Select **Guided setup** to reopen it while the target list is empty.
+After a fresh v1.5.1 installation, open **Services → ECMPilot** with write access. The wizard opens with the default settings. **Skip** leaves the service and configuration untouched. Select **Guided setup** to reopen it while the target list is empty.
 
 ![First setup with the public address, remote TCP port and WAN fields](../assets/guide/en/first-setup.png)
 
