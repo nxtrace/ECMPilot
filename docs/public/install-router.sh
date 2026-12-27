@@ -8,8 +8,8 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 unset CDPATH
 lang=${LC_ALL:-${LANG:-}}
 export LC_ALL=C
-version='1.5.1'
-key_sha='6a62a62327a8384f1c4c680f7c4e2eba7721e297a12da1be413db44fdccea47b'
+version='1.6.0'
+key_sha='d3441c62af3e387ca4ba3418aa5f53e606742d644f100f48a26278365b64ca42'
 revision=$version-r1
 repo=https://github.com/nxtrace/ECMPilot/releases/download/v$version
 init=/etc/init.d/ecmp-optimizer
@@ -22,7 +22,7 @@ action= scope=full assets= batch=0 yes=0 json=0
 system= firmware= arch= manager= core= panel= missing= install_deps=
 ram=0 available=0 root_kib=0 tmp_kib=0
 pending=false running=false boot_hook=false luci=false enabled=false
-work= backup= locked=0 changing=0 result=error detail=
+work= backup= locked=0 changing=0 automatic=0 result=error detail=
 
 say() {
     [ "$json" = 0 ] || return 0
@@ -39,12 +39,13 @@ sh install-router.sh [preflight|verify|install|core|upgrade|status|uninstall]
   upgrade              update installed components only
   uninstall            stop, withdraw and remove packages, keep settings and history
   --core-only          omit LuCI for preflight, verify or install
+  --auto-update        require protected upgrade and an enabled scheduler
   --assets DIR         use local release files instead of GitHub
   --non-interactive    never prompt, requires an action
   --json               one JSON result, implies --non-interactive
   --yes                confirm changes, including service restarts and rpcd reloads
 Exit: 0 success, 2 usage, 3 unsupported system, 4 not ready, 5 verification/download,
-      6 not confirmed, 7 operation failed, 8 manual recovery required.
+      6 not confirmed, 7 operation failed or rolled back, 8 manual recovery required.
 EOF
 }
 
@@ -156,6 +157,12 @@ ready() {
         else fail 4 downloader 'Install uclient-fetch or use --assets.' '请安装 uclient-fetch 或使用 --assets。'
         fi
     fi
+    if [ "$automatic" = 1 ]; then
+        for tool in flock jsonfilter pidof cmp; do
+            command -v "$tool" >/dev/null || fail 4 tools "Missing command: $tool" "缺少命令 $tool"
+        done
+        [ "$tmp_kib" -ge 49152 ] || fail 4 space 'Need 48 MiB free in /tmp for rollback.' '自动回退需要 48 MiB 临时空间。'
+    fi
     [ "$tmp_kib" -ge 32768 ] && [ "$available" -ge 65536 ] ||
         fail 4 memory 'Need 32 MiB free in /tmp and 64 MiB available RAM.' '可用空间不足，至少需要 32 MiB 临时空间和 64 MiB 可用内存。'
     [ "$action" != verify ] || return 0
@@ -190,6 +197,7 @@ verify_kit() (
     (ulimit -f 32768 && get_asset "$kit") || exit 1
     sha256sum -c selected || exit 1
     tar xzf "$kit" || exit 1
+    rm -f "$kit" || exit 1
     cd "$directory" || exit 1
     printf '%s  ecmpilot.pub\n' "$key_sha" | sha256sum -c - || exit 1
     usign -V -p ecmpilot.pub -m SHA256SUMS -x SHA256SUMS.sig || exit 1
@@ -279,7 +287,9 @@ child() (
 )
 
 stop_core() {
-    if pidof ecmp-optimizer >/dev/null 2>&1; then
+    # A failed replacement can be between procd retries with no PID.
+    if pidof ecmp-optimizer >/dev/null 2>&1 ||
+        { [ "$automatic" = 1 ] && [ "$before_running" = true ] && [ -x "$init" ]; }; then
         child "$init" stop || return 1
         n=0
         while pidof ecmp-optimizer >/dev/null 2>&1; do
@@ -333,6 +343,9 @@ recover() {
         detail=config
     elif [ "$pending" = true ]; then
         detail=pending
+    elif [ "$automatic" = 1 ]; then
+        if rollback_upgrade; then detail=$failure; return 0; fi
+        detail=rollback_failed
     elif [ "$core" = "$before_core" ] && [ "$panel" = "$before_panel" ] && [ "$(state)" = "$before_files" ]; then
         if restore_service; then detail=unchanged; return 0; fi
         detail=service
@@ -364,14 +377,28 @@ finish() {
     if [ "$changing" = 1 ]; then
         if recover >/dev/null 2>&1; then
             result=retry rc=7
-            say 'Operation failed. Check status, correct the cause, then retry the same command.' \
-                '操作失败。请检查 status，处理后重试原命令。' >&2
+            if [ "$automatic" = 1 ]; then
+                result=rolled_back
+            else
+                say 'Operation failed. Check status, correct the cause, then retry the same command.' \
+                    '操作失败。请检查 status，处理后重试原命令。' >&2
+            fi
         else
             result=recovery_required rc=8
             say 'Check service state. Restore verified matching packages and settings before starting.' \
                 '请检查服务状态。重新启动前，请先恢复已通过验签的原配套软件包及配置。' >&2
         fi
-    elif [ -n "$backup" ]; then
+        if [ "$automatic" = 1 ]; then
+            child /etc/init.d/ecmpilot-update disable >/dev/null 2>&1 || rc=8
+            if [ "$rc" = 8 ]; then
+                result=recovery_required
+                logger -t ecmpilot-update "Manual recovery required after $failure ($detail). Recovery files: $backup"
+            else
+                logger -t ecmpilot-update "Rolled back to $before_core after $failure. Automatic updates disabled."
+            fi
+        fi
+    fi
+    if [ -n "$backup" ] && { [ "$changing" = 0 ] || [ "$result" = rolled_back ]; }; then
         rm -rf "$backup"
         backup=
     fi
@@ -476,10 +503,19 @@ change() {
         if [ -f "$path" ]; then cp -p "$path" "$backup/"; fi
     done
     printf 'core=%s\npanel=%s\nrunning=%s\nboot_hook=%s\n' "$core" "$panel" "$running" "$boot_hook" > "$backup/before"
+    if [ "$automatic" = 1 ]; then
+        # Keep the verified kit with the private settings until either version passes.
+        mv "$previous" "$backup/"
+        previous=$backup/ECMPilot-$old_version-$arch
+        prepare_handoff >/dev/null 2>&1 ||
+            fail 4 handoff 'Cannot safely hand off the running installation.' '当前状态不适合交接，已跳过更新。'
+    fi
     changing=1
     if [ "$action" = uninstall ]; then
         remove_packages >/dev/null 2>&1 || exit 7
         restore_files || exit 7
+    elif [ "$automatic" = 1 ]; then
+        protected_upgrade >/dev/null 2>&1 || exit 7
     else
         apply_kit >/dev/null 2>&1 || exit 7
     fi
@@ -501,6 +537,7 @@ while [ "$#" -gt 0 ]; do
             action=$1
             if [ "$action" = --verify-only ]; then action=verify; fi ;;
         --json|--non-interactive) batch=1 ;;
+        --auto-update) automatic=1 ;;
         --yes) yes=1 ;;
         --core-only) scope=core ;;
         --assets)
@@ -530,6 +567,15 @@ case "$action" in
     core) scope=core ;;
     upgrade|uninstall|status) [ "$scope" = full ] || fail 2 usage 'Cannot override installed scope.' '升级、卸载和状态查询将按已安装组件自动执行，无需指定 --core-only。' ;;
 esac
+# v1.5.0 and v1.5.1 run the signed script from a temporary update directory.
+# A manual invocation elsewhere must not inherit an active scheduler's mode.
+if [ "$action" = upgrade ] && [ "$batch" = 1 ] && [ "$yes" = 1 ]; then
+    case "$PWD" in /tmp/ecmpilot-update.??????) automatic=1;; esac
+fi
+if [ "$automatic" = 1 ]; then
+    [ "$action" = upgrade ] || fail 2 usage 'Expected upgrade.' '自动更新仅支持升级。'
+    /etc/init.d/ecmpilot-update enabled || fail 4 disabled 'Automatic updates are off.' '自动更新已关闭。'
+fi
 platform
 if [ "$action" = status ]; then result=status; exit 0; fi
 if [ "$action" = uninstall ] && [ -z "$core$panel" ]; then result=unchanged; exit 0; fi
@@ -550,5 +596,10 @@ directory=$work/ECMPilot-$version-$arch
 if [ "$action" != uninstall ]; then
     verify_kit >/dev/null 2>&1 || fail 5 verification 'Download or signature verification failed.' '下载或验签失败。'
     if [ "$action" = verify ]; then result=verified; exit 0; fi
+    if [ "$automatic" = 1 ]; then
+        . "$directory/auto-upgrade.sh"
+        stage_rollback >/dev/null 2>&1 ||
+            fail 5 rollback_unavailable 'Cannot verify rollback packages. Skipping upgrade.' '无法验证回退包，已跳过更新。'
+    fi
 fi
 change
