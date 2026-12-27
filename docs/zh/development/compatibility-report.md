@@ -2,6 +2,14 @@
 
 [系统要求](../compatibility.md) · [安装前检查](../start/preflight.md) · [v1.1.0 路由器与服务端验证](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 复测](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 发布与验证任务](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.6.0 · 自动更新保护
+
+[Router checks · 路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/52091153190) · [OpenWrt 25.12.7 ARM64](https://github.com/nxtrace/ECMPilot/actions/runs/52091756112)
+
+OpenWrt 24.10.8、25.12.7 与 ImmortalWrt 24.10.7、25.12.2 共 28 项验收通过。OpenWrt 25.12.7 通用 ARM64 虚拟机在测试启动前丢失部分串口命令，同一提交单项复测通过。x86_64 覆盖升级和回退。ARM64 仅经 QEMU 验证，未验证实板和硬件卸载。
+
+在隔离的 OpenWrt 25.12.5 x86_64 虚拟机上，v1.5.1 原版定时任务通过本地模拟下载源安装签名候选包。模拟 LuCI 不兼容后，系统离线回退、复查旧版并关闭自动更新。高性能模式下，旧版回退时恢复 157 个端口。再次开启更新后，新版接回剩余的 154 个端口。两次切换均保留原配置和两条既有 TCP 连接。默认模式下，一次回退时旧版未接回库存，另一次回退已接回库存，但 CPU 保护期间新连接使用了普通端口。健康检查通过后仍可能需要重新预热。
+
 ## v1.5.1 · 端口分配与自动恢复
 
 [Router checks · 路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/51991651448) · [Targeted checks · 单项复测 1](https://github.com/nxtrace/ECMPilot/actions/runs/51998243992)

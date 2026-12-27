@@ -1,9 +1,14 @@
 # Changelog
 
-## Unreleased · 未发布
+## [1.6.0](docs/releases/v1.6.0.md) · [#6](https://github.com/nxtrace/ECMPilot/pull/6)
 
-- Scheduled updates verify a rollback kit before stopping the service, hand off eligible ports and check the running core and installed dashboard. A failed installation or health check restores the previous packages offline and disables further updates.
-- 自动更新在停服前验签回退包，交接仍可使用的优选端口，并核对核心和已装面板。安装或健康检查失败时自动离线回退，暂停后续更新。
+- Before stopping the service, the updater checks the installed files and verifies both the new kit and the kit needed to roll back. It skips the update if either kit cannot be verified or the installed program files have local changes.
+- The core hands off eligible preferred ports and keeps established connections on their existing mappings. The installer checks the running version, advancing heartbeats, configuration, NAT chain and LuCI compatibility when the panel is installed.
+- If installation or a health check fails, the installer restores the previous packages offline, checks them again and disables automatic updates. Check `logread -e ecmpilot-update` before re-enabling updates.
+
+- 停服前核对已装文件，下载并验签新旧套件。程序文件有本地改动或任一套件无法验签时跳过更新。
+- 交接可用的优选端口，保留已有连接的端口映射。升级后检查运行版本、连续心跳、配置和 NAT 链，已装 LuCI 时一并检查面板兼容性。
+- 安装或健康检查失败时，离线恢复旧包，复查旧版并关闭自动更新。再次开启前请用 `logread -e ecmpilot-update` 查看记录。
 
 ## [1.5.1](docs/releases/v1.5.1.md) · [#4](https://github.com/nxtrace/ECMPilot/issues/4)
 

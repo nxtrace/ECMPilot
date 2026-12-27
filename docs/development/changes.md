@@ -1,5 +1,11 @@
 # Release history
 
+## v1.6.0 · Automatic update safeguards
+
+- Before stopping the service, the updater checks the installed files and verifies both the new kit and the kit needed to roll back. It skips the update if either kit cannot be verified or the installed program files have local changes.
+- The core hands off eligible preferred ports and keeps established connections on their existing mappings. The installer checks the running version, advancing heartbeats, configuration, NAT chain and LuCI compatibility when the panel is installed.
+- If installation or a health check fails, the installer restores the previous packages offline, checks them again and disables automatic updates. Check `logread -e ecmpilot-update` before re-enabling updates.
+
 ## v1.5.1 · Port allocation and automatic recovery
 
 - Correct the slot keys used to allocate preferred ports on affected nft 1.1.7 builds. This prevents missed lookups with ports still available and a service exit when refreshing a slot.

@@ -2,6 +2,14 @@
 
 [System requirements](../compatibility.md) · [Pre-installation checklist](../start/preflight.md) · [v1.1.0 router and server checks](https://github.com/nxtrace/ECMPilot/actions/runs/50854042244) · [ARM64 retry](https://github.com/nxtrace/ECMPilot/actions/runs/50859432834) · [v1.0.1 builds and verification jobs](https://github.com/nxtrace/ECMPilot/releases/tag/v1.0.1)
 
+## v1.6.0 · Automatic update safeguards
+
+[Router checks · 路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/52091153190) · [OpenWrt 25.12.7 ARM64](https://github.com/nxtrace/ECMPilot/actions/runs/52091756112)
+
+All 28 router checks passed on OpenWrt 24.10.8 and 25.12.7 and ImmortalWrt 24.10.7 and 25.12.2. The OpenWrt 25.12.7 generic ARM64 guest dropped part of its serial command before the test started. That case passed separately on the same commit. The x86_64 tests covered upgrades and rollbacks. ARM64 checks used QEMU. Physical ARM boards and hardware offload remain unverified.
+
+In an isolated OpenWrt 25.12.5 x86_64 guest, the v1.5.1 scheduler used a local download mirror and signed candidate packages. An incompatible LuCI response triggered offline rollback, a second health check and automatic suspension of updates. In high-performance mode, the old core recovered 157 ports on rollback. Re-enabling updates transferred the 154 remaining ports to v1.6.0. Both open TCP connections and the configuration survived the two changes. With default limits, one rollback started with no restored ports. In another run, CPU protection temporarily sent new traffic to ordinary ports despite restored stock. A healthy core may still need to rebuild its inventory.
+
 ## v1.5.1 · Port allocation and automatic recovery
 
 [Router checks · 路由器验收](https://github.com/nxtrace/ECMPilot/actions/runs/51991651448) · [Targeted checks · 单项复测 1](https://github.com/nxtrace/ECMPilot/actions/runs/51998243992)
